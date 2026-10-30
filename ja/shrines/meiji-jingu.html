@@ -157,11 +157,36 @@
   .footer-support a:hover { color: var(--gold); }
   .tip-glyph { width: 1.1em; height: 1.1em; vertical-align: -0.15em; margin-right: 0.15em; }
 
+  /* 依頼CH（2026-10-29）：境内の地図（目安の図）。文字は画像に焼かず、図には番号と記号の札だけを描き、名前は下の凡例（HTML）に置く */
+  .section-title[id], .section h3[id] { scroll-margin-top: 80px; }
+  .grounds-map { margin: 18px auto 0; max-width: 440px; }
+  .grounds-map svg { display: block; width: 100%; height: auto; }
+  .grounds-map figcaption { font-size: 12px; color: var(--gold-muted); text-align: center; line-height: 1.7; margin-top: 10px; }
+  .gm-forest { fill: rgba(110,150,80,0.15); stroke: rgba(130,165,95,0.32); stroke-width: 1.5; }
+  .gm-gyoen { fill: rgba(120,170,90,0.14); stroke: rgba(150,185,110,0.55); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .gm-precinct { fill: rgba(245,208,138,0.06); stroke: #907040; stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .gm-pond { fill: rgba(110,165,205,0.42); stroke: rgba(140,190,225,0.7); stroke-width: 1.2; }
+  .gm-road { fill: none; stroke: #d9b86a; stroke-linecap: round; stroke-linejoin: round; }
+  .gm-road.wide { stroke-width: 8; opacity: 0.9; }
+  .gm-road.main { stroke-width: 5; opacity: 0.9; }
+  .gm-place { fill: rgba(245,208,138,0.28); stroke: #f5d08a; stroke-width: 1.5; }
+  .gm-torii { stroke: #f5d08a; stroke-width: 4; stroke-linecap: round; fill: none; }
+  .gm-torii-post { fill: #f5d08a; }
+  .gm-badge circle, .gm-badge rect { fill: #1a1209; stroke: #f5d08a; stroke-width: 1.8; }
+  .gm-badge text { fill: #f5d08a; font: 700 17px -apple-system, 'Hiragino Kaku Gothic ProN', sans-serif; text-anchor: middle; dominant-baseline: central; }
+  .gm-north { stroke: rgba(221,208,160,0.6); stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .gm-legend { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px 22px; }
+  .gm-legend li { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; line-height: 1.55; color: var(--tan-text); }
+  .gm-key { flex: none; width: 22px; height: 22px; box-sizing: border-box; border: 1.5px solid var(--gold); border-radius: 50%; color: var(--gold); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; line-height: 1; margin-top: 1px; }
+  .gm-key.road { border-radius: 6px; }
+  .gm-text { min-width: 0; }
+  .gm-legend + p { margin-top: 18px; }
+
   @media (prefers-reduced-motion: reduce) {
     .section, .photo-block { opacity: 1 !important; transform: none !important; transition: none !important; }
   }
 </style>
-<link href="https://nocta-works.github.io/chiyonomori/ja/shrines/meiji-jingu.html" rel="canonical"/><link href="https://nocta-works.github.io/chiyonomori/shrines/meiji-jingu.html" hreflang="en" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/ja/shrines/meiji-jingu.html" hreflang="ja" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/shrines/meiji-jingu.html" hreflang="x-default" rel="alternate"/><meta content="明治神宮（東京都渋谷区）。神宮。大正9年（1920）、明治天皇と昭憲皇太后を祀る神社として創建。" name="description"/><meta content="article" property="og:type"/><meta content="Chiyo no Mori" property="og:site_name"/><meta content="明治神宮（東京）｜千代の杜" property="og:title"/><meta content="明治神宮（東京都渋谷区）。神宮。大正9年（1920）、明治天皇と昭憲皇太后を祀る神社として創建。" property="og:description"/><meta content="https://nocta-works.github.io/chiyonomori/ja/shrines/meiji-jingu.html" property="og:url"/><meta content="https://nocta-works.github.io/chiyonomori/assets/og/meiji-jingu.jpg" property="og:image"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta content="明治神宮（東京）｜千代の杜" property="og:image:alt"/><meta content="ja_JP" property="og:locale"/><meta content="en_US" property="og:locale:alternate"/><meta content="summary_large_image" name="twitter:card"/><meta content="明治神宮（東京）｜千代の杜" name="twitter:title"/><meta content="明治神宮（東京都渋谷区）。神宮。大正9年（1920）、明治天皇と昭憲皇太后を祀る神社として創建。" name="twitter:description"/><meta content="https://nocta-works.github.io/chiyonomori/assets/og/meiji-jingu.jpg" name="twitter:image"/><style>
+<link href="https://nocta-works.github.io/chiyonomori/ja/shrines/meiji-jingu.html" rel="canonical"/><link href="https://nocta-works.github.io/chiyonomori/shrines/meiji-jingu.html" hreflang="en" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/ja/shrines/meiji-jingu.html" hreflang="ja" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/shrines/meiji-jingu.html" hreflang="x-default" rel="alternate"/><meta content="明治神宮（東京都渋谷区）。神宮。大正9年（1920）、明治天皇と昭憲皇太后を祀る神社として創建。鎮座地一帯はもともと荒地に近い状態だったが、いまは人の手で植えた森に包まれている。" name="description"/><meta content="article" property="og:type"/><meta content="Chiyo no Mori" property="og:site_name"/><meta content="明治神宮（東京）｜千代の杜" property="og:title"/><meta content="明治神宮（東京都渋谷区）。神宮。大正9年（1920）、明治天皇と昭憲皇太后を祀る神社として創建。鎮座地一帯はもともと荒地に近い状態だったが、いまは人の手で植えた森に包まれている。" property="og:description"/><meta content="https://nocta-works.github.io/chiyonomori/ja/shrines/meiji-jingu.html" property="og:url"/><meta content="https://nocta-works.github.io/chiyonomori/assets/og/meiji-jingu.jpg" property="og:image"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta content="明治神宮（東京）｜千代の杜" property="og:image:alt"/><meta content="ja_JP" property="og:locale"/><meta content="en_US" property="og:locale:alternate"/><meta content="summary_large_image" name="twitter:card"/><meta content="明治神宮（東京）｜千代の杜" name="twitter:title"/><meta content="明治神宮（東京都渋谷区）。神宮。大正9年（1920）、明治天皇と昭憲皇太后を祀る神社として創建。鎮座地一帯はもともと荒地に近い状態だったが、いまは人の手で植えた森に包まれている。" name="twitter:description"/><meta content="https://nocta-works.github.io/chiyonomori/assets/og/meiji-jingu.jpg" name="twitter:image"/><style>
   /* 依頼BP-2：共有のボタン（外部の部品は使わない） */
   .share-row { max-width: 860px; margin: 56px auto 0; padding: 0 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   .share-label { font-size: 11px; letter-spacing: 0.14em; color: var(--gold); opacity: 0.75; margin-right: 6px; }
@@ -196,27 +221,69 @@
 <div class="section">
 <span class="section-label">History</span>
 <h2 class="section-title">由緒・創建</h2>
-<p>大正9年（1920）、明治天皇と昭憲皇太后を祀る神社として創建。鎮座地一帯はもともと荒地に近い状態だったが、全国から献木された約10万本を植え、「永遠の杜」を目指して造成された人工の森である。</p>
-<p>現在は自然林とほとんど見分けがつかないほどに生育し、「代々木の杜」と呼ばれる都市林の代表例になっている。</p>
+<p>大正9年（1920）、明治天皇と昭憲皇太后を祀る神社として創建。鎮座地一帯はもともと荒地に近い状態だったが、いまは人の手で植えた森に包まれている。</p>
+<p><span>この森の成り立ちは、</span><a href="#planted-forest">人の手で植えた森</a><span>の節で。</span></p>
 </div>
 <!-- 以下、写真は撮影順（＝実際に参拝した順）に配置。本人指定・2026-09-09 -->
 <div class="photo-block portrait">
-<img alt="明治神宮の大鳥居" src="../../assets/meiji-torii.jpg"/>
-<p class="photo-block-caption">参道の入口にそびえる大鳥居。台湾産ヒノキで作られている。</p>
+<img alt="明治神宮の南の入口近くの鳥居" src="../../assets/meiji-torii.jpg"/>
+<p class="photo-block-caption">原宿の側の、南の入口近くの鳥居。</p>
 </div>
 <div class="photo-block landscape">
 <img alt="奉納されたワイン樽" src="../../assets/meiji-wine.jpg"/>
 <p class="photo-block-caption">境内に並ぶ、フランス・ブルゴーニュから奉納されたワイン樽。「和魂洋才」を掲げた明治天皇の御精神を今に伝える。</p>
 </div>
 <div class="photo-block landscape">
-<img alt="大鳥居を離れた位置から見た様子" src="../../assets/meiji-torii2.jpg"/>
-<p class="photo-block-caption">大鳥居を参道側からやや離れて捉えた一枚。行き交う参拝者の姿がその大きさを物語る。</p>
+<img alt="南参道と北参道が合わさる所の大鳥居" src="../../assets/meiji-torii2.jpg"/>
+<p class="photo-block-caption">南参道と北参道が合わさる所に立つ大鳥居。台湾産ヒノキで、高さ約12メートル。行き交う参拝者の姿がその大きさを物語る。</p>
 </div>
 <div class="section">
 <span class="section-label">Highlights</span>
 <h2 class="section-title">見どころ</h2>
 <h3 id="great-torii">大鳥居と参道</h3>
-<p>JR原宿駅からすぐの大鳥居（高さ約12m、台湾産ヒノキ材）をくぐり、参道の先に南神門・本殿が現れる。</p>
+<p>JR原宿駅からすぐ。第一鳥居をくぐり、南参道を進む。南参道と北参道が合わさる所に、台湾産ヒノキ材の高さ約12mの大鳥居が立ち、その先に南神門・本殿がある。</p>
+<h3 id="grounds-map">境内の地図</h3>
+<p>境内には3本の参道がつながる。南参道と北参道は大鳥居で合わさり、そこから本殿へ続く正参道が始まる。</p>
+<figure class="grounds-map">
+<svg aria-labelledby="gm-cap" role="img" viewbox="20 8 470 652" xmlns="http://www.w3.org/2000/svg">
+<path class="gm-forest" d="M40,100 C80,50 200,25 300,30 C380,35 430,60 438,130 L440,330 C448,380 455,430 445,500 C440,550 420,600 380,622 C300,640 220,620 170,560 C130,510 160,470 140,420 C110,370 130,330 90,280 C60,230 30,160 40,100 Z"></path>
+<rect class="gm-gyoen" height="136" rx="30" width="152" x="188" y="384"></rect>
+<ellipse class="gm-pond" cx="300" cy="498" rx="30" ry="14"></ellipse>
+<ellipse class="gm-pond" cx="306" cy="100" rx="30" ry="13"></ellipse>
+<rect class="gm-precinct" height="134" rx="14" width="182" x="190" y="196"></rect>
+<rect class="gm-place" height="30" rx="3" width="46" x="218" y="214"></rect>
+<rect class="gm-place" height="30" rx="3" width="42" x="322" y="216"></rect>
+<rect class="gm-place" height="34" rx="3" width="44" x="408" y="334"></rect>
+<rect class="gm-place" height="32" rx="3" width="54" x="412" y="462"></rect>
+<path class="gm-road wide" d="M396,622 C392,560 388,490 386,430 C385,395 388,375 385,360"></path>
+<path class="gm-road wide" d="M402,38 C406,100 408,180 404,250 C400,310 392,340 385,360"></path>
+<path class="gm-road wide" d="M46,172 C78,214 120,254 158,298 C186,330 215,342 252,340"></path>
+<path class="gm-road main" d="M385,360 C340,366 295,362 255,338"></path>
+<path class="gm-torii" d="M366,342 L366,386"></path>
+<circle class="gm-torii-post" cx="366" cy="342" r="4.5"></circle><circle class="gm-torii-post" cx="366" cy="386" r="4.5"></circle>
+<path class="gm-north" d="M64,86 L64,40 M64,40 L56,52 M64,40 L72,52"></path>
+<g class="gm-badge"><rect height="26" rx="7" width="26" x="383" y="623"></rect><text x="396" y="637">S</text></g><g class="gm-badge"><rect height="26" rx="7" width="26" x="389" y="9"></rect><text x="402" y="23">N</text></g><g class="gm-badge"><rect height="26" rx="7" width="26" x="21" y="151"></rect><text x="34" y="165">W</text></g>
+<g class="gm-badge"><circle cx="350" cy="412" r="14"></circle><text x="350" y="413">1</text></g>
+<g class="gm-badge"><circle cx="241" cy="229" r="14"></circle><text x="241" y="230">2</text></g><g class="gm-badge"><circle cx="343" cy="231" r="14"></circle><text x="343" y="232">3</text></g><g class="gm-badge"><circle cx="430" cy="351" r="14"></circle><text x="430" y="352">4</text></g><g class="gm-badge"><circle cx="439" cy="478" r="14"></circle><text x="439" y="479">5</text></g>
+<g class="gm-badge"><circle cx="258" cy="442" r="14"></circle><text x="258" y="443">6</text></g><g class="gm-badge"><circle cx="200" cy="398" r="14"></circle><text x="200" y="399">7</text></g><g class="gm-badge"><circle cx="300" cy="498" r="14"></circle><text x="300" y="499">8</text></g><g class="gm-badge"><circle cx="306" cy="100" r="14"></circle><text x="306" y="101">9</text></g>
+</svg>
+<figcaption id="gm-cap">境内の目安の図（北が上）。縮尺はなく、位置は簡略にしてある。</figcaption>
+</figure>
+<ul class="gm-legend">
+<li><span aria-hidden="true" class="gm-key road">S</span><span class="gm-text"><span>南参道（原宿駅・明治神宮前駅の側）</span></span></li>
+<li><span aria-hidden="true" class="gm-key road">N</span><span class="gm-text"><span>北参道（代々木駅・北参道駅の側）</span></span></li>
+<li><span aria-hidden="true" class="gm-key road">W</span><span class="gm-text"><span>西参道（参宮橋駅の側）</span></span></li>
+<li><span aria-hidden="true" class="gm-key">1</span><span class="gm-text"><a href="#great-torii">大鳥居</a><span>。北参道と南参道が合わさる所で、本殿へ続く正参道の入口</span></span></li>
+<li><span aria-hidden="true" class="gm-key">2</span><span class="gm-text"><span>本殿</span></span></li>
+<li><span aria-hidden="true" class="gm-key">3</span><span class="gm-text"><span>神楽殿</span></span></li>
+<li><span aria-hidden="true" class="gm-key">4</span><span class="gm-text"><span>参集殿</span></span></li>
+<li><span aria-hidden="true" class="gm-key">5</span><span class="gm-text"><span>明治神宮ミュージアム</span></span></li>
+<li><span aria-hidden="true" class="gm-key">6</span><span class="gm-text"><span>御苑</span></span></li>
+<li><span aria-hidden="true" class="gm-key">7</span><span class="gm-text"><a href="#kiyomasas-well">清正井</a></span></li>
+<li><span aria-hidden="true" class="gm-key">8</span><span class="gm-text"><span>南池</span></span></li>
+<li><span aria-hidden="true" class="gm-key">9</span><span class="gm-text"><span>北池</span></span></li>
+</ul>
+<p>原宿駅・明治神宮前駅から近いのは、南参道。</p>
 <h3 id="kiyomasas-well">清正井</h3>
 <p>明治神宮御苑には縁結びのパワースポットとして知られる「清正井」もある。</p>
 </div>
@@ -242,6 +309,16 @@
 <img alt="夫婦楠" src="../../assets/meiji-meotokusu.jpg"/>
 <p class="photo-block-caption">2本の楠を注連縄で結んだ「夫婦楠」。縁結びの象徴として親しまれる。</p>
 </div>
+<div class="section">
+<span class="section-label">Forest</span>
+<h2 class="section-title" id="planted-forest">人の手で植えた森</h2>
+<p>この森は、人が計画して植えたもの。植えた時より木の数は減った。だから森になった。淘汰を経て、残った一本一本が大きく育ったからだ。</p>
+<p><span>造営の時、森は</span><strong>365種・約12万本</strong><span>あった。鎮座百年の調査（報告書は2013年）では</span><strong>234種・約3万6千本</strong><span>。同じ調査では約3千種の生き物が報告され、新種や絶滅危惧種も含まれていた。</span></p>
+<p>現在は自然林とほとんど見分けがつかないほどに生育し、「代々木の杜」と呼ばれる都市林の代表例になっている。境内は約70万平方メートル。</p>
+<p>植えた木のほとんどは、全国から献木された約10万本。造営には、のべ11万人の青年が勤労奉仕で加わり、植林や参道づくりをした。</p>
+<p>計画したのは、林学者の本多静六・本郷高徳・上原敬二ら。大正時代、東京の大木・老木が枯れていくのを見て、百年先を見越して、椎・樫・楠などの常緑広葉樹を主にすることにした。これが「永遠の杜」である。</p>
+<p>1945年4月の空襲で、社殿の多くが焼けた。だが森は避難の場になり、大きな被害は無かった。</p>
+</div>
 <div class="photo-block landscape">
 <img alt="明治神宮の杜の梢" src="../../assets/meiji-canopy.jpg"/>
 <p class="photo-block-caption">100年をかけて育った杜の梢。都心とは思えない木漏れ日が差し込む。</p>
@@ -262,6 +339,15 @@
 <div class="photo-block landscape">
 <img alt="参集殿と見られる建物" src="../../assets/meiji-sanshuden.jpg"/>
 <p class="photo-block-caption">参集殿と見られる建物。旗竿に掲げられた社旗と、手入れされた植込みが並ぶ前庭。</p>
+</div>
+<div class="section">
+<span class="section-label">Gaien</span>
+<h2 class="section-title" id="naien-and-gaien">内苑と外苑</h2>
+<p><span>明治神宮は、2つの場所からなる。本殿と森のある</span><strong>内苑</strong><span>（ここまで見てきた場所）と、別の場所にある</span><strong>外苑</strong><span>。</span></p>
+<p>外苑は、旧青山練兵場の跡に、全国からの寄付金と献木、青年団の勤労奉仕で造られ、1926年10月に明治神宮に奉献された。</p>
+<p>中心は聖徳記念絵画館。ほかに陸上競技場（今の国立競技場）や神宮球場などがある。</p>
+<p>いちょう並木は、青山通りの入口から絵画館の前の広場へ向かう、4列のいちょう。並木の先に、絵画館が見える。秋には黄葉する。</p>
+<p><span>外苑は、神社とは別の場所として訪ねる。行き方は、</span><a href="https://www.meijijingugaien.jp/" rel="noopener noreferrer" target="_blank">外苑の公式サイト</a><span>で。</span></p>
 </div>
 </div>
 <div class="share-row" data-share=""><span class="share-label">このページを共有</span><button class="share-btn" data-goatcounter-click="share" data-share-native="" hidden="" type="button">共有</button><button class="share-btn" data-done="コピーしました" data-goatcounter-click="share" data-share-copy="" type="button">リンクをコピー</button><a class="share-btn" data-goatcounter-click="share" data-share-pin="" href="https://www.pinterest.com/pin/create/button/?url=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fja%2Fshrines%2Fmeiji-jingu.html&amp;media=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fassets%2Fog%2Fmeiji-jingu.jpg&amp;description=%E6%98%8E%E6%B2%BB%E7%A5%9E%E5%AE%AE%EF%BC%88%E6%9D%B1%E4%BA%AC%EF%BC%89%EF%BD%9C%E5%8D%83%E4%BB%A3%E3%81%AE%E6%9D%9C" rel="noopener noreferrer" target="_blank">Pinterestに保存</a></div><div class="next-shrines">

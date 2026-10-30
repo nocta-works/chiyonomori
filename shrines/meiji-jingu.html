@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Meiji Shrine (Meiji Jingu), Tokyo — Chiyo no Mori</title>
+<title>Meiji Shrine (Meiji Jingu): Map, Forest and Gaien — Chiyo no Mori</title>
 <link href="../assets/favicon.svg" rel="icon" type="image/svg+xml"/>
 <style>
   /* design-lab/shrines/meiji-jingu.html — 伊勢神宮.html と同一テンプレート・内容差し替え版 */
@@ -157,11 +157,36 @@
   .footer-support a:hover { color: var(--gold); }
   .tip-glyph { width: 1.1em; height: 1.1em; vertical-align: -0.15em; margin-right: 0.15em; }
 
+  /* 依頼CH（2026-10-29）：境内の地図（目安の図）。文字は画像に焼かず、図には番号と記号の札だけを描き、名前は下の凡例（HTML）に置く */
+  .section-title[id], .section h3[id] { scroll-margin-top: 80px; }
+  .grounds-map { margin: 18px auto 0; max-width: 440px; }
+  .grounds-map svg { display: block; width: 100%; height: auto; }
+  .grounds-map figcaption { font-size: 12px; color: var(--gold-muted); text-align: center; line-height: 1.7; margin-top: 10px; }
+  .gm-forest { fill: rgba(110,150,80,0.15); stroke: rgba(130,165,95,0.32); stroke-width: 1.5; }
+  .gm-gyoen { fill: rgba(120,170,90,0.14); stroke: rgba(150,185,110,0.55); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .gm-precinct { fill: rgba(245,208,138,0.06); stroke: #907040; stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .gm-pond { fill: rgba(110,165,205,0.42); stroke: rgba(140,190,225,0.7); stroke-width: 1.2; }
+  .gm-road { fill: none; stroke: #d9b86a; stroke-linecap: round; stroke-linejoin: round; }
+  .gm-road.wide { stroke-width: 8; opacity: 0.9; }
+  .gm-road.main { stroke-width: 5; opacity: 0.9; }
+  .gm-place { fill: rgba(245,208,138,0.28); stroke: #f5d08a; stroke-width: 1.5; }
+  .gm-torii { stroke: #f5d08a; stroke-width: 4; stroke-linecap: round; fill: none; }
+  .gm-torii-post { fill: #f5d08a; }
+  .gm-badge circle, .gm-badge rect { fill: #1a1209; stroke: #f5d08a; stroke-width: 1.8; }
+  .gm-badge text { fill: #f5d08a; font: 700 17px -apple-system, 'Hiragino Kaku Gothic ProN', sans-serif; text-anchor: middle; dominant-baseline: central; }
+  .gm-north { stroke: rgba(221,208,160,0.6); stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .gm-legend { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px 22px; }
+  .gm-legend li { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; line-height: 1.55; color: var(--tan-text); }
+  .gm-key { flex: none; width: 22px; height: 22px; box-sizing: border-box; border: 1.5px solid var(--gold); border-radius: 50%; color: var(--gold); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; line-height: 1; margin-top: 1px; }
+  .gm-key.road { border-radius: 6px; }
+  .gm-text { min-width: 0; }
+  .gm-legend + p { margin-top: 18px; }
+
   @media (prefers-reduced-motion: reduce) {
     .section, .photo-block { opacity: 1 !important; transform: none !important; transition: none !important; }
   }
 </style>
-<link href="https://nocta-works.github.io/chiyonomori/shrines/meiji-jingu.html" rel="canonical"/><link href="https://nocta-works.github.io/chiyonomori/shrines/meiji-jingu.html" hreflang="en" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/ja/shrines/meiji-jingu.html" hreflang="ja" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/shrines/meiji-jingu.html" hreflang="x-default" rel="alternate"/><meta content="Meiji Shrine in Tokyo: a Jingu founded in 1920, in a forest of about 100,000 donated trees. The great torii, the Meoto Kusu and the sake casks. Photos from a visit." name="description"/><meta content="article" property="og:type"/><meta content="Chiyo no Mori" property="og:site_name"/><meta content="Meiji Shrine (Meiji Jingu), Tokyo — Chiyo no Mori" property="og:title"/><meta content="Meiji Shrine in Tokyo: a Jingu founded in 1920, in a forest of about 100,000 donated trees. The great torii, the Meoto Kusu and the sake casks. Photos from a visit." property="og:description"/><meta content="https://nocta-works.github.io/chiyonomori/shrines/meiji-jingu.html" property="og:url"/><meta content="https://nocta-works.github.io/chiyonomori/assets/og/meiji-jingu.jpg" property="og:image"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta content="Meiji Shrine (Meiji Jingu), Tokyo — Chiyo no Mori" property="og:image:alt"/><meta content="en_US" property="og:locale"/><meta content="ja_JP" property="og:locale:alternate"/><meta content="summary_large_image" name="twitter:card"/><meta content="Meiji Shrine (Meiji Jingu), Tokyo — Chiyo no Mori" name="twitter:title"/><meta content="Meiji Shrine in Tokyo: a Jingu founded in 1920, in a forest of about 100,000 donated trees. The great torii, the Meoto Kusu and the sake casks. Photos from a visit." name="twitter:description"/><meta content="https://nocta-works.github.io/chiyonomori/assets/og/meiji-jingu.jpg" name="twitter:image"/><style>
+<link href="https://nocta-works.github.io/chiyonomori/shrines/meiji-jingu.html" rel="canonical"/><link href="https://nocta-works.github.io/chiyonomori/shrines/meiji-jingu.html" hreflang="en" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/ja/shrines/meiji-jingu.html" hreflang="ja" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/shrines/meiji-jingu.html" hreflang="x-default" rel="alternate"/><meta content="Meiji Jingu in Tokyo: a simple map of the grounds and its three approaches, the hand-planted forest of 100,000 donated trees, and the Gaien outer garden." name="description"/><meta content="article" property="og:type"/><meta content="Chiyo no Mori" property="og:site_name"/><meta content="Meiji Shrine (Meiji Jingu): Map, Forest and Gaien — Chiyo no Mori" property="og:title"/><meta content="Meiji Jingu in Tokyo: a simple map of the grounds and its three approaches, the hand-planted forest of 100,000 donated trees, and the Gaien outer garden." property="og:description"/><meta content="https://nocta-works.github.io/chiyonomori/shrines/meiji-jingu.html" property="og:url"/><meta content="https://nocta-works.github.io/chiyonomori/assets/og/meiji-jingu.jpg" property="og:image"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta content="Meiji Shrine (Meiji Jingu): Map, Forest and Gaien — Chiyo no Mori" property="og:image:alt"/><meta content="en_US" property="og:locale"/><meta content="ja_JP" property="og:locale:alternate"/><meta content="summary_large_image" name="twitter:card"/><meta content="Meiji Shrine (Meiji Jingu): Map, Forest and Gaien — Chiyo no Mori" name="twitter:title"/><meta content="Meiji Jingu in Tokyo: a simple map of the grounds and its three approaches, the hand-planted forest of 100,000 donated trees, and the Gaien outer garden." name="twitter:description"/><meta content="https://nocta-works.github.io/chiyonomori/assets/og/meiji-jingu.jpg" name="twitter:image"/><style>
   /* 依頼BP-2：共有のボタン（外部の部品は使わない） */
   .share-row { max-width: 860px; margin: 56px auto 0; padding: 0 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   .share-label { font-size: 11px; letter-spacing: 0.14em; color: var(--gold); opacity: 0.75; margin-right: 6px; }
@@ -196,27 +221,69 @@
 <div class="section">
 <span class="section-label">History</span>
 <h2 class="section-title">History &amp; Founding</h2>
-<p>Founded in 1920 to enshrine Emperor Meiji and Empress Shoken, the shrine sits on land that was once little more than wasteland. About 100,000 trees, donated from across Japan, were planted here to create an artificial forest, made as an “eternal forest”.</p>
-<p>Today it has grown so dense it is nearly indistinguishable from a natural forest, and stands as a landmark example of urban woodland known as the Yoyogi Forest.</p>
+<p>Founded in 1920 to enshrine Emperor Meiji and Empress Shoken, the shrine sits on land that was once little more than wasteland, and is now wrapped in a forest planted by hand.</p>
+<p><span>The story of that forest is told in </span><a href="#planted-forest">A forest planted by hand</a><span> below.</span></p>
 </div>
 <!-- 以下、写真は撮影順（＝実際に参拝した順）に配置。本人指定・2026-09-09 -->
 <div class="photo-block portrait">
-<img alt="The great torii of Meiji Jingu" src="../assets/meiji-torii.jpg"/>
-<p class="photo-block-caption">The great torii at the entrance to the approach, built from Taiwanese cypress.</p>
+<img alt="A torii near the south entrance of Meiji Jingu" src="../assets/meiji-torii.jpg"/>
+<p class="photo-block-caption">A torii near the south entrance, on the way in from Harajuku.</p>
 </div>
 <div class="photo-block landscape">
 <img alt="Wine casks donated to the shrine" src="../assets/meiji-wine.jpg"/>
 <p class="photo-block-caption">Wine casks donated from Burgundy, France, lined up on the grounds — a living reminder of Emperor Meiji's spirit of wakon-yosai, "Japanese soul, Western learning."</p>
 </div>
 <div class="photo-block landscape">
-<img alt="The great torii seen from further back" src="../assets/meiji-torii2.jpg"/>
-<p class="photo-block-caption">The great torii seen from further back along the approach — the stream of visitors passing beneath it gives a sense of its scale.</p>
+<img alt="The great torii where the north and south approaches meet" src="../assets/meiji-torii2.jpg"/>
+<p class="photo-block-caption">The great torii, where the north and south approaches meet. Built from Taiwanese cypress, it is about 12 meters tall — the stream of visitors passing beneath it gives a sense of its scale.</p>
 </div>
 <div class="section">
 <span class="section-label">Highlights</span>
 <h2 class="section-title">Highlights</h2>
 <h3 id="great-torii">Great torii and the approach</h3>
-<p>Just steps from JR Harajuku Station, pass beneath the roughly 12-meter torii of Taiwanese cypress, and the Minami-shinmon gate and main hall appear at the end of the approach.</p>
+<p>Just steps from JR Harajuku Station, pass beneath the first torii and follow the south approach. The roughly 12-meter torii of Taiwanese cypress stands where it meets the north approach, and the Minami-shinmon gate and main hall lie beyond.</p>
+<h3 id="grounds-map">Grounds map</h3>
+<p>Three approaches lead into the grounds. The south and north approaches meet at the great torii, where the main approach to the shrine begins.</p>
+<figure class="grounds-map">
+<svg aria-labelledby="gm-cap" role="img" viewbox="20 8 470 652" xmlns="http://www.w3.org/2000/svg">
+<path class="gm-forest" d="M40,100 C80,50 200,25 300,30 C380,35 430,60 438,130 L440,330 C448,380 455,430 445,500 C440,550 420,600 380,622 C300,640 220,620 170,560 C130,510 160,470 140,420 C110,370 130,330 90,280 C60,230 30,160 40,100 Z"></path>
+<rect class="gm-gyoen" height="136" rx="30" width="152" x="188" y="384"></rect>
+<ellipse class="gm-pond" cx="300" cy="498" rx="30" ry="14"></ellipse>
+<ellipse class="gm-pond" cx="306" cy="100" rx="30" ry="13"></ellipse>
+<rect class="gm-precinct" height="134" rx="14" width="182" x="190" y="196"></rect>
+<rect class="gm-place" height="30" rx="3" width="46" x="218" y="214"></rect>
+<rect class="gm-place" height="30" rx="3" width="42" x="322" y="216"></rect>
+<rect class="gm-place" height="34" rx="3" width="44" x="408" y="334"></rect>
+<rect class="gm-place" height="32" rx="3" width="54" x="412" y="462"></rect>
+<path class="gm-road wide" d="M396,622 C392,560 388,490 386,430 C385,395 388,375 385,360"></path>
+<path class="gm-road wide" d="M402,38 C406,100 408,180 404,250 C400,310 392,340 385,360"></path>
+<path class="gm-road wide" d="M46,172 C78,214 120,254 158,298 C186,330 215,342 252,340"></path>
+<path class="gm-road main" d="M385,360 C340,366 295,362 255,338"></path>
+<path class="gm-torii" d="M366,342 L366,386"></path>
+<circle class="gm-torii-post" cx="366" cy="342" r="4.5"></circle><circle class="gm-torii-post" cx="366" cy="386" r="4.5"></circle>
+<path class="gm-north" d="M64,86 L64,40 M64,40 L56,52 M64,40 L72,52"></path>
+<g class="gm-badge"><rect height="26" rx="7" width="26" x="383" y="623"></rect><text x="396" y="637">S</text></g><g class="gm-badge"><rect height="26" rx="7" width="26" x="389" y="9"></rect><text x="402" y="23">N</text></g><g class="gm-badge"><rect height="26" rx="7" width="26" x="21" y="151"></rect><text x="34" y="165">W</text></g>
+<g class="gm-badge"><circle cx="350" cy="412" r="14"></circle><text x="350" y="413">1</text></g>
+<g class="gm-badge"><circle cx="241" cy="229" r="14"></circle><text x="241" y="230">2</text></g><g class="gm-badge"><circle cx="343" cy="231" r="14"></circle><text x="343" y="232">3</text></g><g class="gm-badge"><circle cx="430" cy="351" r="14"></circle><text x="430" y="352">4</text></g><g class="gm-badge"><circle cx="439" cy="478" r="14"></circle><text x="439" y="479">5</text></g>
+<g class="gm-badge"><circle cx="258" cy="442" r="14"></circle><text x="258" y="443">6</text></g><g class="gm-badge"><circle cx="200" cy="398" r="14"></circle><text x="200" y="399">7</text></g><g class="gm-badge"><circle cx="300" cy="498" r="14"></circle><text x="300" y="499">8</text></g><g class="gm-badge"><circle cx="306" cy="100" r="14"></circle><text x="306" y="101">9</text></g>
+</svg>
+<figcaption id="gm-cap">A rough guide to the grounds, north at the top. Not to scale; positions are simplified.</figcaption>
+</figure>
+<ul class="gm-legend">
+<li><span aria-hidden="true" class="gm-key road">S</span><span class="gm-text"><span>South approach (Minami-sando): the Harajuku and Meiji-jingumae side</span></span></li>
+<li><span aria-hidden="true" class="gm-key road">N</span><span class="gm-text"><span>North approach (Kita-sando): the Yoyogi and Kita-sando side</span></span></li>
+<li><span aria-hidden="true" class="gm-key road">W</span><span class="gm-text"><span>West approach (Nishi-sando): the Sangubashi side</span></span></li>
+<li><span aria-hidden="true" class="gm-key">1</span><span class="gm-text"><a href="#great-torii">Great torii</a><span>: where the north and south approaches meet, at the start of the main approach (Sei-sando) to the shrine</span></span></li>
+<li><span aria-hidden="true" class="gm-key">2</span><span class="gm-text"><span>Honden (main sanctuary)</span></span></li>
+<li><span aria-hidden="true" class="gm-key">3</span><span class="gm-text"><span>Kaguraden</span></span></li>
+<li><span aria-hidden="true" class="gm-key">4</span><span class="gm-text"><span>Sanshuden (reception hall)</span></span></li>
+<li><span aria-hidden="true" class="gm-key">5</span><span class="gm-text"><span>Meiji Jingu Museum</span></span></li>
+<li><span aria-hidden="true" class="gm-key">6</span><span class="gm-text"><span>Inner Garden (Gyoen)</span></span></li>
+<li><span aria-hidden="true" class="gm-key">7</span><span class="gm-text"><a href="#kiyomasas-well">Kiyomasa's Well</a></span></li>
+<li><span aria-hidden="true" class="gm-key">8</span><span class="gm-text"><span>South Pond (Minami-ike)</span></span></li>
+<li><span aria-hidden="true" class="gm-key">9</span><span class="gm-text"><span>North Pond (Kita-ike)</span></span></li>
+</ul>
+<p>The south approach is the closest way in from Harajuku Station and Meiji-jingumae Station.</p>
 <h3 id="kiyomasas-well">Kiyomasa's Well</h3>
 <p>Within the Meiji Jingu Inner Garden lies Kiyomasa's Well, known as a spot for good fortune in love.</p>
 </div>
@@ -242,6 +309,16 @@
 <img alt="The Meoto Kusu, a pair of joined camphor trees" src="../assets/meiji-meotokusu.jpg"/>
 <p class="photo-block-caption">Meoto Kusu, two camphor trees joined by a sacred shimenawa rope — beloved as a symbol of marital bonds.</p>
 </div>
+<div class="section">
+<span class="section-label">Forest</span>
+<h2 class="section-title" id="planted-forest">A forest planted by hand</h2>
+<p>The forest was planned and planted by people, and it has fewer trees now than when it was new. That is how it became a forest: after nearly a century of natural thinning, each surviving tree has grown large.</p>
+<p><span>When it was built, the forest had </span><strong>365 species and about 120,000 trees</strong><span>. A survey for the shrine's 100th anniversary (report published in 2013) counted </span><strong>234 species and about 36,000 trees</strong><span>. The same survey recorded about 3,000 species of living things, including new species and endangered ones.</span></p>
+<p>Today it is nearly indistinguishable from a natural forest, a landmark example of urban woodland known as the Yoyogi Forest. The grounds cover about 700,000 square meters.</p>
+<p>Most of the trees, about 100,000 of them, were donated from across Japan. Youth groups put in a total of 110,000 person-days of volunteer labor, planting trees and building the approaches.</p>
+<p>The plan was drawn up by foresters including Seiroku Honda, Takanori Hongo and Keiji Uehara. In the Taisho era they saw the large old trees of Tokyo dying back, and looked a hundred years ahead: the forest would be mainly evergreen broadleaf trees such as shii, kashi (evergreen oaks) and camphor. This is the “eternal forest”.</p>
+<p>In the air raids of April 1945, most of the shrine buildings burned down. The forest, however, became a place of refuge and did not suffer major damage.</p>
+</div>
 <div class="photo-block landscape">
 <img alt="The forest canopy of Meiji Jingu" src="../assets/meiji-canopy.jpg"/>
 <p class="photo-block-caption">The canopy of a forest a century in the making, filtering light in a way that feels nothing like the city around it.</p>
@@ -263,8 +340,17 @@
 <img alt="A building believed to be the Sanshuden reception hall" src="../assets/meiji-sanshuden.jpg"/>
 <p class="photo-block-caption">A building believed to be the Sanshuden reception hall, its shrine banner raised on a flagpole above a neatly tended forecourt.</p>
 </div>
+<div class="section">
+<span class="section-label">Gaien</span>
+<h2 class="section-title" id="naien-and-gaien">Naien and Gaien: the shrine and its outer garden</h2>
+<p><span>Meiji Jingu is made up of two places: the </span><strong>Naien</strong><span>, the inner precinct with the main sanctuary and the forest (everything above), and the </span><strong>Gaien</strong><span>, the outer garden, which lies elsewhere.</span></p>
+<p>The Gaien was built on the site of the former Aoyama Parade Ground, with donations and trees from across Japan and the labor of youth associations. It was dedicated to Meiji Jingu in October 1926.</p>
+<p>At its center is the Seitoku Memorial Picture Gallery. The Gaien also has an athletics stadium (today's National Stadium) and Jingu Stadium.</p>
+<p>The ginkgo avenue runs from the entrance on Aoyama-dori to the plaza in front of the Picture Gallery, in four rows of trees, with the gallery visible at the far end. The leaves turn yellow in autumn.</p>
+<p><span>The Gaien is visited as a place of its own, separate from the shrine. For directions, see the </span><a href="https://www.meijijingugaien.jp/" rel="noopener noreferrer" target="_blank">official Meiji Jingu Gaien site</a><span>.</span></p>
 </div>
-<div class="share-row" data-share=""><span class="share-label">Share this page</span><button class="share-btn" data-goatcounter-click="share" data-share-native="" hidden="" type="button">Share</button><button class="share-btn" data-done="Copied" data-goatcounter-click="share" data-share-copy="" type="button">Copy link</button><a class="share-btn" data-goatcounter-click="share" data-share-pin="" href="https://www.pinterest.com/pin/create/button/?url=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fshrines%2Fmeiji-jingu.html&amp;media=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fassets%2Fog%2Fmeiji-jingu.jpg&amp;description=Meiji%20Shrine%20%28Meiji%20Jingu%29%2C%20Tokyo%20%E2%80%94%20Chiyo%20no%20Mori" rel="noopener noreferrer" target="_blank">Save to Pinterest</a></div><div class="next-shrines">
+</div>
+<div class="share-row" data-share=""><span class="share-label">Share this page</span><button class="share-btn" data-goatcounter-click="share" data-share-native="" hidden="" type="button">Share</button><button class="share-btn" data-done="Copied" data-goatcounter-click="share" data-share-copy="" type="button">Copy link</button><a class="share-btn" data-goatcounter-click="share" data-share-pin="" href="https://www.pinterest.com/pin/create/button/?url=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fshrines%2Fmeiji-jingu.html&amp;media=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fassets%2Fog%2Fmeiji-jingu.jpg&amp;description=Meiji%20Shrine%20%28Meiji%20Jingu%29%3A%20Map%2C%20Forest%20and%20Gaien%20%E2%80%94%20Chiyo%20no%20Mori" rel="noopener noreferrer" target="_blank">Save to Pinterest</a></div><div class="next-shrines">
 <div class="next-shrines-title">WHERE TO GO NEXT</div>
 <p class="next-shrines-lead">A notable shrine you can visit the same day, and a Jingu that takes half a day.</p>
 <div class="next-shrine-grid">
