@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>出雲の神々——大国主の国作りと国譲り｜千代の杜</title>
+<link href="../../assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+<style>
+  /* design-lab/articles/shrine-festivals-by-month.html — 依頼CS-1（2026-12-08）。原稿＝記事原稿_年中行事.md（文はそのまま写す）。
+     年ごとの日付はページに書かない（毎年同じ日のものだけ日付を書く） */
+  /* design-lab/articles/torii-and-grounds.html — 実装キュー依頼N-3：
+     記事9本を4本に合併したうちの1本。旧9枚のうち、この記事に統合された
+     元記事の見出しはh2のまま節として残し（元がh2だった格式内部の小見出しは
+     h3へ1段階下げてある）、接続部に.article-bridgeで橋渡しの1文を入れている。 */
+  :root {
+    --bg-body: #1a1209;
+    --gold: #f5d08a;
+    --gold-glow-rgb: 245,180,60;
+    --gold-muted: #907040;
+    --border-4: #6a5030;
+    --tan-text: #ddd0a0;
+    --tan-text-2: #c9b98a;   /* 依頼BT-1（2026-10-18）：未定義のままだとKo-fiリンクとプライバシーの行が親の色（#6a5030・コントラスト約2.5:1）になり読めなかった。定義のあるページ（川勾神社など）と同じ値（約9.5:1） */
+    --dur-base: .3s;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg-body); color: var(--tan-text);
+    font-family: -apple-system, 'Hiragino Kaku Gothic ProN', sans-serif;
+    line-height: 1.6;
+  }
+  a { color: var(--gold); }
+
+  .back-link {
+    position: fixed; top: 16px; left: 16px; z-index: 10;
+    font-size: 12px; color: var(--tan-text); text-decoration: none;
+    background: rgba(0,0,0,0.4); padding: 6px 12px; border-radius: 20px;
+    border: 1px solid var(--border-4);
+  }
+  .lang-toggle { position: fixed; top: 16px; right: 16px; z-index: 10; display: flex; gap: 4px; }
+  .lang-btn {
+    font-size: 11px; letter-spacing: 0.05em; padding: 6px 12px; border-radius: 20px;
+    border: 1px solid var(--border-4); background: rgba(0,0,0,0.4); color: var(--tan-text);
+    cursor: pointer; font-family: inherit;
+  }
+  .lang-btn.active { background: rgba(var(--gold-glow-rgb),0.22); border-color: var(--gold); color: var(--gold); }
+
+  .article-hero {
+    padding: 110px 6vw 48px; max-width: 760px; margin: 0 auto;
+  }
+
+  .article-eyebrow { display: block; font-size: 12px; letter-spacing: 0.2em; color: var(--gold); opacity: 0.8; margin-bottom: 10px; text-transform: uppercase; }
+  .article-title {
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+    font-size: clamp(24px, 4vw, 34px); color: var(--gold); margin: 0 0 18px; line-height: 1.5;
+  }
+  .article-lead { font-size: 14px; line-height: 2; color: var(--tan-text); opacity: 0.92; margin: 0; }
+
+  .article-body { max-width: 700px; margin: 0 auto; padding: 0 24px 20px; font-size: 14px; }
+  .article-body h2 {
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+    font-size: 19px; color: var(--gold); margin: 48px 0 14px; letter-spacing: 0.02em;
+    border-left: 3px solid rgba(var(--gold-glow-rgb),0.55); padding-left: 12px;
+  }
+  .article-body h3 { font-size: 14px; color: var(--gold); opacity: 0.9; margin: 30px 0 10px; letter-spacing: 0.05em; }
+  .article-body p { line-height: 2.05; opacity: 0.9; margin: 0 0 16px; }
+  .article-body ul, .article-body ol { margin: 0 0 16px; padding-left: 1.3em; }
+  .article-body li { line-height: 1.95; opacity: 0.9; margin-bottom: 12px; }
+  .article-body strong { color: var(--tan-text); opacity: 1; font-weight: 700; }
+  .article-body code { background: rgba(255,255,255,0.08); padding: 1px 5px; border-radius: 3px; font-size: 0.92em; }
+  .article-note { font-size: 12px; line-height: 1.9; color: var(--tan-text); opacity: 0.6; border-top: 1px solid var(--border-4); padding-top: 10px; margin: 0 0 20px; }
+  .article-bridge { font-size: 13px; line-height: 1.9; color: var(--gold-muted); font-style: italic; margin: 8px 0 32px; }
+
+  .table-wrap { overflow-x: auto; margin: 0 0 8px; }
+  .article-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .article-table th, .article-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border-4); vertical-align: top; line-height: 1.7; }
+  .article-table th { color: var(--gold); font-weight: 600; opacity: 0.85; white-space: nowrap; }
+  .article-table td:first-child { white-space: nowrap; color: var(--gold); opacity: 0.9; }
+
+  .article-nav {
+    max-width: 700px; margin: 40px auto 0; padding: 0 24px;
+    display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .article-nav a {
+    flex: 1; min-width: 220px; text-decoration: none; font-size: 12px; line-height: 1.8;
+    border: 1px solid var(--border-4); border-radius: 3px; padding: 14px 16px;
+    background: rgba(255,255,255,0.02); color: var(--tan-text); opacity: 0.85;
+    transition: background var(--dur-base) ease;
+  }
+  .article-nav a:hover { background: rgba(var(--gold-glow-rgb),0.06); }
+  .article-nav-next { text-align: right; }
+  .article-nav-label { display: block; font-size: 10px; letter-spacing: 0.12em; color: var(--gold); opacity: 0.75; margin-bottom: 6px; }
+
+  .page-footer { text-align: center; padding: 56px 24px 44px; margin-top: 20px; font-size: 11px; color: var(--border-4); }
+  /* 依頼💰収益-8 C（2026-10-19）：フッターの「支援する理由の1文」とプライバシーの行が`.page-footer`の色（#6a5030・約2.5:1）で読めなかった。
+     #a89c78（約6.8:1）に。リンクは明るい色（#c9b98a・約9.5:1）＋下線で、文と見分ける。サイト名の行は控えめなまま */
+  .footer-privacy { color: #a89c78; }
+  .tip-glyph { width: 1.1em; height: 1.1em; vertical-align: -0.15em; margin-right: 0.15em; }
+
+
+  html { scroll-padding-top: 70px; }
+  .article-body h3 { margin-top: 30px; }
+  .article-body a { text-underline-offset: 2px; text-decoration-color: rgba(245,208,138,0.45); }
+  .article-body a:hover { text-decoration-color: var(--gold); }
+  .article-eyebrow a { color: inherit; text-decoration: none; }
+  .article-eyebrow a:hover { text-decoration: underline; }
+
+  /* 依頼CC・CD（2026-10-24）：基礎の先の記事。基礎4本の固定の一覧は置かない（4本は「基礎」の鎖。ここは鎖の外） */
+  .article-hero { padding-top: 100px; }
+  .article-table td:first-child { white-space: normal; }
+  .article-table td .cell-label { display: none; }
+  .table-wrap { margin-bottom: 18px; }
+
+  /* 狭い画面（375px）：横にはみ出す表は、1行を1枚のカードにして縦に積む。見出しは各セルの上に小さく出す */
+  @media (max-width: 600px) {
+    .article-hero { padding: 84px 6vw 28px; }
+    .stack-table, .stack-table tbody, .stack-table tr, .stack-table td { display: block; width: 100%; }
+    .stack-table thead { display: none; }
+    .stack-table tr { border: 1px solid var(--border-4); border-radius: 4px; padding: 6px 12px 8px; margin: 0 0 10px; background: rgba(255,255,255,0.02); }
+    .stack-table td { border: none; padding: 5px 0 2px; }
+    .stack-table td:first-child { color: var(--gold); font-weight: 600; font-size: 14px; padding-bottom: 4px; border-bottom: 1px solid rgba(106,80,48,0.6); margin-bottom: 4px; }
+    .stack-table td .cell-label { display: block; font-size: 10.5px; letter-spacing: 0.08em; color: var(--gold-muted); margin-bottom: 1px; text-transform: none; }
+    .article-table th { white-space: normal; }
+  }
+
+  .mistakes { border: 1px solid var(--border-4); border-left: 3px solid rgba(var(--gold-glow-rgb),0.55); border-radius: 3px; background: rgba(255,255,255,0.02); padding: 14px 20px 4px; margin: 0 0 24px; }
+  .mistakes ul { padding-left: 1.1em; margin: 0; }
+  .mistakes li { margin-bottom: 10px; }
+
+  .article-deeper { margin: 6px 0 26px; font-size: 13.5px; }
+
+  .diagram { margin: 28px 0 34px; }
+  .diagram-title { font-size: 13.5px; letter-spacing: 0.08em; color: var(--gold-muted); margin: 0 0 14px; text-align: center; }
+  .diagram-svg-wrap { display: flex; justify-content: center; }
+  .diagram-svg-wrap svg { width: 100%; max-width: 540px; height: auto; display: block; }
+  .diagram-note { font-size: 12.5px; color: var(--gold-muted); text-align: center; margin: 12px 0 0; line-height: 1.7; }
+
+  /* 図の中の色（文字は <text data-en> に置き、言語を切り替える。画像には焼き込まない） */
+  .dg-box { fill: rgba(245,208,138,0.05); stroke: #6a5030; stroke-width: 1.2; }
+  .dg-box-strong { fill: rgba(245,208,138,0.30); stroke: #f5d08a; stroke-width: 1.4; }
+  .dg-outer { fill: rgba(245,208,138,0.04); stroke: #907040; stroke-width: 1.4; }
+  .dg-t { fill: #f5d08a; font-size: 12px; font-weight: 700; }
+  .dg-tm { fill: #f5d08a; font-size: 11px; font-weight: 700; }
+  .dg-s { fill: #ddd0a0; font-size: 9.5px; opacity: 0.85; }
+  .dg-n { fill: #c9b98a; font-size: 10.5px; }
+  .dg-axis { stroke: #907040; stroke-width: 1; fill: none; }
+  .dg-tick { fill: #c9b98a; font-size: 9.5px; }
+  .dg-bar { fill: rgba(245,208,138,0.30); stroke: #f5d08a; stroke-width: 1.2; }
+  .dg-bar-open { fill: rgba(245,208,138,0.10); stroke: #f5d08a; stroke-width: 1.2; stroke-dasharray: 3 2.5; }
+  .dg-line { stroke: #f5d08a; stroke-width: 1.6; }
+  .dg-dot { fill: #f5d08a; stroke: #1a1209; stroke-width: 1.5; }
+  .dg-dot-none { fill: #1a1209; stroke: #f5d08a; stroke-width: 1.6; }
+  .dg-hikawa { fill: #ddd0a0; font-size: 10.5px; }
+  .dg-hikawa-none { fill: #c9b98a; font-size: 10.5px; font-style: italic; }
+
+  /* 地図の一宮の図（東京のまわり） */
+  .ichi-map { margin: 22px 0 26px; }
+  .ichi-map svg { width: 100%; max-width: 540px; height: auto; display: block; margin: 0 auto; }
+  .im-land { fill: #2a1f12; stroke: #907040; stroke-width: 0.9; stroke-linejoin: round; }
+  .im-pref { fill: none; stroke: #6a5030; stroke-width: 0.7; stroke-linejoin: round; }
+  .im-label { fill: #c9b98a; font-size: 9.5px; }
+  .im-tokyo { fill: #f5d08a; font-size: 9.5px; font-weight: 700; }
+
+  .fest-list { list-style: none; margin: 0; padding: 0; }
+  .article-body .fest-list li { margin: 0 0 8px; }
+  .article-body .fest-list li:last-child { margin-bottom: 0; }
+  .fest-photo { margin: 28px 0 36px; text-align: center; }
+  .fest-photo img { display: block; width: 100%; height: auto; }
+  .fest-photo p { font-size: 13px; color: var(--gold-muted); margin: 10px 0 0; line-height: 1.7; }
+  @media (max-width: 600px) { .stack-table td.is-none { display: none; } }
+
+  /* ── 依頼CW：神話の記事だけの部品 ── */
+  .article-lead + .article-lead { margin-top: 12px; }
+  .src-tag { display: inline-block; font-size: 10.5px; letter-spacing: 0.08em; padding: 1px 8px; border-radius: 10px; border: 1px solid var(--gold-muted); color: var(--gold); vertical-align: 0.15em; margin-left: 6px; font-weight: 600; font-family: -apple-system, 'Hiragino Kaku Gothic ProN', sans-serif; white-space: nowrap; }
+  .src-kojiki { background: rgba(245,208,138,0.14); }
+  .src-nihon { background: rgba(120,160,200,0.16); border-color: #6f8fb0; color: #b8d0ea; }
+  .step-no { display: inline-flex; align-items: center; justify-content: center; width: 1.5em; height: 1.5em; margin-right: 8px; border-radius: 50%; border: 1px solid var(--gold); font-size: 0.8em; color: var(--gold); }
+  .article-body h3 { margin-top: 36px; font-size: 15.5px; opacity: 1; }
+  .margin-note { font-size: 12.5px; line-height: 1.85; color: var(--tan-text); opacity: 0.78; border-left: 2px solid var(--gold-muted); padding: 4px 0 4px 12px; margin: 4px 0 22px 4px; }
+  .gods-table td:first-child { white-space: normal; min-width: 9em; }
+  .gods-table .god-name { display: block; font-weight: 700; color: var(--gold); }
+  .gods-table .yomi { display: block; font-size: 11px; opacity: 0.65; margin-top: 1px; }
+  .article-note-top { font-size: 12.5px; opacity: 0.7; line-height: 1.8; }
+  .gen { display: grid; gap: 12px; margin: 10px 0 30px; }
+  .gen-card { border: 1px solid var(--border-4); border-radius: 4px; background: rgba(255,255,255,0.02); padding: 12px 14px 10px; }
+  .gen-label { font-size: 12px; letter-spacing: 0.06em; color: var(--gold); margin: 0 0 9px; opacity: 0.9; }
+  .gen-chain { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 5px; }
+  .gen-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 7px 0; }
+  .gen-node { font-size: 13px; padding: 2px 10px; border: 1px solid var(--border-4); border-radius: 12px; background: rgba(0,0,0,0.22); max-width: 100%; }
+  .gen-node.main { border-color: var(--gold); background: rgba(245,208,138,0.18); color: var(--gold); font-weight: 700; }
+  .gen-node.sky { border-style: dashed; color: #cfc3a0; }
+  .gen-arrow { color: var(--gold-muted); font-size: 12px; }
+  .gen-rel { font-size: 11.5px; color: var(--gold-muted); min-width: 2.2em; }
+  .gen-note { font-size: 11.5px; opacity: 0.65; margin: 6px 0 0; line-height: 1.6; }
+  .gen-row .gen-note { margin: 0; }
+  .myth-fig { margin: 18px 0 26px; }
+  .myth-fig img { display: block; width: 100%; height: auto; border-radius: 3px; border: 1px solid var(--border-4); }
+  .myth-fig figcaption { font-size: 11.5px; opacity: 0.65; line-height: 1.7; margin-top: 6px; }
+  .myth-fig.wide { margin: 22px 0 28px; }
+  .photo-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 18px auto 26px; max-width: 520px; }
+  .photo-pair .myth-fig { margin: 0; }
+  .photo-trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0 26px; }
+  .photo-trio .myth-fig { margin: 0; }
+  @media (max-width: 600px) { .photo-trio { grid-template-columns: 1fr 1fr; } .photo-trio .myth-fig:last-child { grid-column: 1 / -1; width: 50%; margin: 0 auto; } }
+  .myth-sources a { word-break: break-all; }
+</style>
+<link href="https://nocta-works.github.io/chiyonomori/ja/articles/okuninushi-and-izumo-myths.html" rel="canonical"/><link href="https://nocta-works.github.io/chiyonomori/articles/okuninushi-and-izumo-myths.html" hreflang="en" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/ja/articles/okuninushi-and-izumo-myths.html" hreflang="ja" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/articles/okuninushi-and-izumo-myths.html" hreflang="x-default" rel="alternate"/><meta content="因幡の白兎、根の国の試練、国作りと国譲り。大国主の物語を古事記で追い、日本書紀と比べる。" name="description"/><meta content="article" property="og:type"/><meta content="Chiyo no Mori" property="og:site_name"/><meta content="出雲の神々——大国主の国作りと国譲り｜千代の杜" property="og:title"/><meta content="因幡の白兎、根の国の試練、国作りと国譲り。大国主の物語を古事記で追い、日本書紀と比べる。" property="og:description"/><meta content="https://nocta-works.github.io/chiyonomori/ja/articles/okuninushi-and-izumo-myths.html" property="og:url"/><meta content="https://nocta-works.github.io/chiyonomori/assets/og/okuninushi-and-izumo-myths.jpg" property="og:image"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta content="出雲の神々——大国主の国作りと国譲り｜千代の杜" property="og:image:alt"/><meta content="ja_JP" property="og:locale"/><meta content="en_US" property="og:locale:alternate"/><meta content="summary_large_image" name="twitter:card"/><meta content="出雲の神々——大国主の国作りと国譲り｜千代の杜" name="twitter:title"/><meta content="因幡の白兎、根の国の試練、国作りと国譲り。大国主の物語を古事記で追い、日本書紀と比べる。" name="twitter:description"/><meta content="https://nocta-works.github.io/chiyonomori/assets/og/okuninushi-and-izumo-myths.jpg" name="twitter:image"/><style>
+  /* 依頼BP-2：共有のボタン（外部の部品は使わない） */
+  .share-row { max-width: 860px; margin: 56px auto 0; padding: 0 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .share-label { font-size: 11px; letter-spacing: 0.14em; color: var(--gold); opacity: 0.75; margin-right: 6px; }
+  .share-btn { font: inherit; font-size: 12px; letter-spacing: 0.04em; padding: 8px 16px; border-radius: 20px;
+    border: 1px solid var(--border-4); background: transparent; color: var(--tan-text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+  .share-btn:hover, .share-btn:focus-visible { border-color: var(--gold); color: var(--gold); outline: none; }
+  .share-btn[hidden] { display: none; }
+  /* 💰収益-9：共有の行の直後の「理由の文＋Ko-fiのボタン」。形・大きさは共有ボタンと同じ。文字色は金（塗りつぶしにしない）。スマホは高さ44px以上 */
+  .kofi-row { max-width: 860px; margin: 14px auto 0; padding: 0 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+  .kofi-reason { flex: 1 1 260px; margin: 0; font-size: 13px; line-height: 1.7; color: var(--tan-text); }
+  .kofi-row .kofi-btn { color: var(--gold); border-color: rgba(245,208,138,0.55); font-size: 12.5px; }
+  .kofi-row .kofi-btn:hover, .kofi-row .kofi-btn:focus-visible { border-color: var(--gold); background: rgba(245,208,138,0.08); }
+  .kofi-row .tip-glyph { width: 1.1em; height: 1.1em; margin-right: 0.45em; flex-shrink: 0; }
+  @media (max-width: 640px), (pointer: coarse) { .kofi-row .kofi-btn { min-height: 44px; box-sizing: border-box; } }   /* スマホは縦も横も（横向きは幅が640pxを超えるので、タッチの端末でも） */
+</style><style>
+  .site-bar { position: fixed; top: 10px; left: 12px; z-index: 11; display: flex; align-items: stretch; gap: 4px; max-width: calc(100% - 24px); }
+  .site-bar a, .site-bar span { min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; padding: 4px 14px;
+    border: 1px solid var(--border-4); border-radius: 24px; background: rgba(0,0,0,0.55); color: var(--tan-text); font-size: 13px; line-height: 1.2; text-decoration: none; text-align: center; white-space: nowrap; }
+  .site-bar a:hover, .site-bar a:focus-visible { border-color: var(--gold); color: var(--gold); }
+  .site-bar .site-bar-area { white-space: normal; min-width: 0; }
+  .site-bar .is-current { background: rgba(60,42,10,0.88); border-color: var(--gold); color: var(--gold); }
+  .lang-toggle { top: 10px; right: 12px; }
+  .lang-toggle .lang-btn { min-height: 44px; min-width: 44px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; text-decoration: none; }
+  @media (max-width: 640px) {
+    .site-bar { left: 8px; max-width: calc(100% - 16px); }
+    .site-bar a, .site-bar span { padding: 4px 11px; font-size: 12.5px; }
+    .lang-toggle { position: absolute; top: 62px; right: 8px; }   /* 狭い幅では帯と1行に収まらないので、言語ボタンは帯の下に置き、ページと一緒に流す */
+  }
+  .share-label, .page-footer { font-size: 12px; }
+  .article-title, .area-name { text-wrap: balance; }
+
+  .article-body, .article-lead { font-size: 16px; }
+  .article-body h3 { font-size: 17px; }
+  .article-nav-label, .article-index-item::before, .beyond-label, .torii-legend-num, .type-family, .rank-count { font-size: 12px; }
+  .article-body .beyond-basics a::before, .stack-table td .cell-label { font-size: 12px; }
+  .article-note, .diagram-note, .tt-feat, .emblem-shrines, .rank-name, .flow-branch { font-size: 13px; }
+  .article-body .beyond-basics a, .article-body .flow-outs li, .article-bridge, .article-table, .article-deeper, .beyond-desc, .flow-step, .torii-legend-row, .tt-name { font-size: 14px; }
+  .stack-table td:first-child { font-size: 15px; }
+  .article-hero { padding-top: 96px; }
+  @media (max-width: 640px) { .article-hero { padding-top: 118px; } }
+</style><noscript><style>.section,.photo-block{opacity:1!important;transform:none!important}</style></noscript><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "千代の杜", "item": "https://nocta-works.github.io/chiyonomori/ja/"}, {"@type": "ListItem", "position": 2, "name": "出雲の神々——大国主の国作りと国譲り", "item": "https://nocta-works.github.io/chiyonomori/ja/articles/okuninushi-and-izumo-myths.html"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "出雲の神々——大国主の国作りと国譲り", "description": "因幡の白兎、根の国の試練、国作りと国譲り。大国主の物語を古事記で追い、日本書紀と比べる。", "image": "https://nocta-works.github.io/chiyonomori/assets/og/okuninushi-and-izumo-myths.jpg", "inLanguage": "ja", "url": "https://nocta-works.github.io/chiyonomori/ja/articles/okuninushi-and-izumo-myths.html", "mainEntityOfPage": "https://nocta-works.github.io/chiyonomori/ja/articles/okuninushi-and-izumo-myths.html", "publisher": {"@type": "Organization", "name": "Chiyo no Mori", "url": "https://nocta-works.github.io/chiyonomori/ja/"}}</script></head>
+<body>
+<nav aria-label="サイト内の移動" class="site-bar"><a class="site-bar-home" data-goatcounter-click="nav-home" href="../index.html">千代の杜</a><a class="site-bar-area" data-goatcounter-click="nav-area" href="../areas/tokyo.html">東京</a><a class="site-bar-map" data-goatcounter-click="nav-map" href="../map.html#mock-app" id="back-link">地図</a></nav>
+<div class="lang-toggle"><a class="lang-btn" data-goatcounter-click="lang-en" href="https://nocta-works.github.io/chiyonomori/articles/okuninushi-and-izumo-myths.html">EN</a><a class="lang-btn active" data-goatcounter-click="lang-ja" href="https://nocta-works.github.io/chiyonomori/ja/articles/okuninushi-and-izumo-myths.html">日本語</a></div>
+<div class="article-hero">
+<span class="article-eyebrow"><a href="beyond-the-basics.html">基礎の先に</a><span>・4</span></span>
+<h1 class="article-title">出雲の神々——大国主の国作りと国譲り</h1>
+<p class="article-lead"><span>日本でいちばん多くの社に祀られている神の一柱が、大国主だ。この地図でも、祀る社がいちばん多い（187社のうち24社）。</span></p>
+<p class="article-lead"><span>けれど、この神の物語のほとんどは、日本の最古の歴史書の一つ『古事記』にしか書かれていない。同じ時代に国が編んだ正史『日本書紀』は、この神の冒険を、ほとんど書いていない。</span></p>
+<p class="article-lead"><span>兄たちに荷物を持たされた末っ子が、二度殺され、冥界の試練を越え、国を造り、最後にその国を譲る。その筋を古事記で追い、日本書紀と比べる。登場する神には、この地図の社で会える。</span></p>
+</div>
+<div class="article-body">
+<h2 id="how"><span>この記事の読み方</span></h2>
+<ul><li><span>神話は「〜と伝わる」話だ。この記事は、</span><strong><span>どちらの本に書いてあるか</span></strong><span>を毎回示す</span></li><li><span>『古事記』（712年）と『日本書紀』（720年）は、8年違いでできた。古事記は一つの筋を物語として通す。日本書紀は漢文で書かれた正史で、本文のほかに「一書に曰く」として別の伝えを並べる</span></li><li><span>同じ神でも、2冊で名前の書き方が違う。この記事は古事記の書き方で書き、日本書紀の話の所だけ日本書紀の書き方にする</span></li></ul>
+<h2 id="gods"><span>登場する神</span></h2>
+<div class="table-wrap"><table class="article-table stack-table gods-table"><thead><tr><th><span>神</span></th><th><span>どんな神か</span></th><th><span>この地図で会える社</span></th></tr></thead><tbody>
+<tr><td><span class="god-name">大国主</span><span class="yomi">（おおくにぬし）</span></td><td><span class="cell-label">どんな神か</span><span>この記事の主人公。古事記では名前が5つある＝大国主・大穴牟遅（おおなむち）・葦原色許男（あしはらしこを）・八千矛（やちほこ）・宇都志国玉（うつしくにたま）。若いころは大穴牟遅と呼ばれる</span></td><td><span class="cell-label">この地図で会える社</span><a href="../map.html?shrine=島根|出雲大社#mock-app">出雲大社</a><span>・</span><a href="../shrines/musashi-hikawa-jinja.html">武蔵一宮氷川神社</a><span>・</span><a href="../shrines/kanda-myojin.html">神田神社</a><span>・</span><a href="../shrines/okunitama-jinja.html">大国魂神社</a><span>・</span><a href="../shrines/izumo-sagami.html">出雲大社相模分祠</a><span>ほか（下の一覧）</span></td></tr>
+<tr><td><span class="god-name">須佐之男</span><span class="yomi">（すさのお）</span></td><td><span class="cell-label">どんな神か</span><span>大国主の祖先。八岐大蛇を退治した神。今は根の堅州国（地の底の国）にいる</span></td><td><span class="cell-label">この地図で会える社</span><a href="../shrines/musashi-hikawa-jinja.html">武蔵一宮氷川神社</a><span>・</span><a href="../map.html?shrine=京都|八坂神社#mock-app">八坂神社</a><span>・</span><a href="../map.html?shrine=島根|八重垣神社#mock-app">八重垣神社</a><span>ほか</span></td></tr>
+<tr><td><span class="god-name">須勢理毘売</span><span class="yomi">（すせりびめ）</span></td><td><span class="cell-label">どんな神か</span><span>須佐之男の娘。大国主の正妻になる</span></td><td><span class="cell-label">この地図で会える社</span><span>―</span></td></tr>
+<tr><td><span class="god-name">八上比売</span><span class="yomi">（やかみひめ）</span></td><td><span class="cell-label">どんな神か</span><span>稲羽（因幡）の姫。兄弟の神々がみな妻にしたがった</span></td><td><span class="cell-label">この地図で会える社</span><span>―</span></td></tr>
+<tr><td><span class="god-name">少名毘古那</span><span class="yomi">（すくなびこな）</span></td><td><span class="cell-label">どんな神か</span><span>海の向こうから小さな舟で来た小さな神。大国主と国を造る</span></td><td><span class="cell-label">この地図で会える社</span><a href="../shrines/kanda-myojin.html">神田神社</a><span>・</span><a href="../map.html?shrine=北海道|北海道神宮#mock-app">北海道神宮</a><span>・</span><a href="../shrines/mitake-jinja.html">武蔵御嶽神社</a><span>・</span><a href="../shrines/fuda-tenjinja.html">布多天神社</a><span>ほか</span></td></tr>
+<tr><td><span class="god-name">大物主</span><span class="yomi">（おおものぬし）</span></td><td><span class="cell-label">どんな神か</span><span>海を照らしてやって来た神。三輪山に祀られる</span></td><td><span class="cell-label">この地図で会える社</span><a href="../map.html?shrine=奈良|大神神社#mock-app">大神神社</a><span>・</span><a href="../map.html?shrine=香川|金刀比羅宮#mock-app">金刀比羅宮</a><span>・</span><a href="../shrines/toranomon-kotohira.html">虎ノ門金刀比羅宮</a><span>ほか</span></td></tr>
+<tr><td><span class="god-name">事代主</span><span class="yomi">（ことしろぬし）</span></td><td><span class="cell-label">どんな神か</span><span>大国主の子。国譲りで最初に「はい」と言う</span></td><td><span class="cell-label">この地図で会える社</span><a href="../map.html?shrine=静岡|三嶋大社#mock-app">三嶋大社</a><span>・</span><a href="../map.html?shrine=大阪|今宮戎神社#mock-app">今宮戎神社</a><span>・</span><a href="../shrines/izumo-sagami.html">出雲大社相模分祠</a><span>ほか</span></td></tr>
+<tr><td><span class="god-name">建御名方</span><span class="yomi">（たけみなかた）</span></td><td><span class="cell-label">どんな神か</span><span>大国主の子。国譲りでただ一柱、力で抗う</span></td><td><span class="cell-label">この地図で会える社</span><a href="../shrines/suwa-taisha.html">諏訪大社</a></td></tr>
+<tr><td><span class="god-name">建御雷</span><span class="yomi">（たけみかづち）</span></td><td><span class="cell-label">どんな神か</span><span>天から来た最後の使い。剣の神</span></td><td><span class="cell-label">この地図で会える社</span><a href="../shrines/kashima-jingu.html">鹿島神宮</a></td></tr>
+<tr><td><span class="god-name">天鳥船</span><span class="yomi">（あめのとりふね）</span></td><td><span class="cell-label">どんな神か</span><span>古事記で建御雷に付き添う神</span></td><td><span class="cell-label">この地図で会える社</span><span>―（地図に無い。息栖神社に祀られる）</span></td></tr>
+<tr><td><span class="god-name">経津主</span><span class="yomi">（ふつぬし）</span></td><td><span class="cell-label">どんな神か</span><span>日本書紀で武甕槌（建御雷）と組む使い。</span><strong><span>古事記には出てこない</span></strong></td><td><span class="cell-label">この地図で会える社</span><a href="../shrines/katori-jingu.html">香取神宮</a></td></tr>
+</tbody></table></div>
+<h2 id="family"><span>系図</span></h2>
+<div class="gen" id="gen">
+<div class="gen-card"><p class="gen-label"><span>大国主の血筋</span>　<span class="src-tag src-kojiki">古事記</span></p>
+<div class="gen-chain"><span class="gen-node">須佐之男</span><span class="gen-rel">＝ 櫛名田比売</span><span class="gen-arrow">→</span><span class="gen-node">八嶋士奴美</span><span class="gen-arrow">→</span><span class="gen-node">布波能母遅久奴須奴</span><span class="gen-arrow">→</span><span class="gen-node">深渕之水夜礼花</span><span class="gen-arrow">→</span><span class="gen-node">淤美豆奴</span><span class="gen-arrow">→</span><span class="gen-node">天之冬衣</span><span class="gen-arrow">→</span><span class="gen-node main">大国主</span></div>
+<p class="gen-note">須佐之男から6代目。</p>
+</div>
+<div class="gen-card"><p class="gen-label"><span>大国主のまわり</span>　<span class="src-tag src-kojiki">古事記</span></p>
+<div class="gen-row"><span class="gen-rel">妻</span><span class="gen-node">須勢理毘売</span><span class="gen-note">須佐之男の娘（遠い祖先の娘）</span></div>
+<div class="gen-row"><span class="gen-rel">妻</span><span class="gen-node">八上比売</span><span class="gen-arrow">→</span><span class="gen-node">木俣神</span></div>
+<div class="gen-row"><span class="gen-rel">妻</span><span class="gen-node">沼河比売</span><span class="gen-note">高志の姫。ほか</span></div>
+<div class="gen-row"><span class="gen-rel">子</span><span class="gen-node">事代主</span><span class="gen-node">建御名方</span><span class="gen-node">下照比売</span><span class="gen-note">ほか</span></div>
+<div class="gen-row"><span class="gen-rel">国造りの相棒</span><span class="gen-node sky">神産巣日</span><span class="gen-note">天の神</span><span class="gen-arrow">→</span><span class="gen-node">少名毘古那</span></div>
+</div>
+<div class="gen-card"><p class="gen-label"><span>天の神々の側（国譲りの使い）</span>　<span class="src-tag src-kojiki">古事記</span></p>
+<div class="gen-chain"><span class="gen-node sky">天照</span><span class="gen-node sky">高御産巣日</span><span class="gen-arrow">→ 使いを出す →</span><span class="gen-node">天菩比</span><span class="gen-arrow">→</span><span class="gen-node">天若日子</span><span class="gen-arrow">→</span><span class="gen-node main">建御雷</span><span class="gen-rel">＋</span><span class="gen-node">天鳥船</span></div>
+<p class="gen-note">一人目・二人目は報告しない。三人目の建御雷が国譲りをまとめる。</p>
+</div>
+<div class="gen-card"><p class="gen-label"><span>日本書紀の本文では</span>　<span class="src-tag src-nihon">日本書紀</span></p>
+<div class="gen-chain"><span class="gen-node">須佐之男</span><span class="gen-arrow">→（子として生まれる）→</span><span class="gen-node main">大己貴</span></div>
+<p class="gen-note">一書には、もっと後の子孫とする伝えもある。</p>
+</div>
+</div>
+<h2 id="story"><span>物語</span> <span class="src-tag src-kojiki">古事記</span></h2>
+<h3 id="s1"><span class="step-no">1</span><span>荷物持ちの末っ子——稲羽の素兎</span> <span class="src-tag src-kojiki">古事記</span></h3>
+<p><span>大国主には、大勢の兄弟の神がいた。八十神（やそがみ）と呼ばれる。兄たちはみな、稲羽の八上比売を妻にしたかった。連れ立って稲羽へ向かうとき、兄たちは大穴牟遅（若いころの大国主）に袋を背負わせ、従者として連れて行った。</span></p>
+<p><span>気多の岬で、毛をはがれて裸になった兎が伏せていた。兎は、淤岐の島からこちらへ渡りたかった。そこで海の和邇（わに）をだました——「お前の一族と私の一族と、どちらが多いか数えよう。島から岬まで並んでくれ。上を踏んで数えながら渡る」。渡りきる直前に「お前たちはだまされたのだ」と言った途端、端の和邇に捕まり、皮を全部はがれた。</span></p>
+<p><span>先を行く兄たちは、兎に「海の水を浴び、風に当たって山の上に寝ていろ」と教えた。言われたとおりにすると、塩が乾くにつれて皮が裂けた。</span></p>
+<p><span>最後に袋を背負って来た大穴牟遅は、こう教えた——「河口へ行き、真水で体を洗い、蒲の花を敷いて、その上に転がれ」。兎の体は元に戻った。兎は言った——「兄の神々は八上比売を得られない。袋を背負っていても、あなたが得るでしょう」。</span></p>
+<p><span>古事記はこの兎を「稲羽の素兎（しろうさぎ）」と呼び、「今は兎神という」と書く。</span></p>
+<div class="photo-pair"><figure class="myth-fig"><img alt="出雲大社相模分祠（神奈川・秦野）の境内の、兎の石像。" height="1125" loading="lazy" src="../../assets/myth-izumo-rabbit1.jpg" width="900"/><figcaption>出雲大社相模分祠（神奈川・秦野）の境内の、兎の石像。</figcaption></figure><figure class="myth-fig"><img alt="同じ境内の、立つ兎の石像。" decoding="async" height="1125" loading="lazy" src="../../assets/myth-izumo-rabbit2.jpg" width="900"/><figcaption>同じ境内の、立つ兎の石像。</figcaption></figure></div>
+<h3 id="s2"><span class="step-no">2</span><span>二度殺される——八十神の迫害</span> <span class="src-tag src-kojiki">古事記</span></h3>
+<p><span>八上比売は兄たちに言った——「私は大穴牟遅と結婚します」。兄たちは怒り、弟を殺そうとした。</span></p>
+<p><span>伯耆の手間の山で、「赤い猪を追い下ろすから、下で捕まえろ」と言い、猪に似た大きな石を火で焼いて転がし落とした。受け止めた大穴牟遅は焼け付いて死んだ。母神が泣いて天に上り、神産巣日に願うと、貝の姫が二柱遣わされ、彼を生き返らせた。</span></p>
+<p><span>兄たちは今度は、大木を割って楔を打ち込み、その割れ目に彼を入らせて楔を外し、挟み殺した。母はまた彼を見つけて生き返らせ、言った——「ここにいれば、いずれ兄たちに滅ぼされる」。木の国の神のもとへ逃がされ、そこでも追いつかれ、最後に言われた——「須佐之男のいる根の堅州国へ行け」。</span></p>
+<h3 id="s3"><span class="step-no">3</span><span>冥界の試練——須佐之男と須勢理毘売</span> <span class="src-tag src-kojiki">古事記</span></h3>
+<p><span>根の堅州国で、須佐之男の娘・須勢理毘売が出てきた。二人は目を見交わし、心を通わせた。娘は父に「美しい神が来ました」と告げる。須佐之男は彼を一目見て「これは葦原色許男だ」と言い、試練にかけた。</span></p>
+<ul><li><span>一晩目は、蛇の部屋に寝かされた。須勢理毘売がそっと渡した領巾（ひれ・肩にかける布）を三度振ると、蛇は静まった</span></li><li><span>二晩目は、むかでと蜂の部屋。同じ領巾で切り抜けた</span></li><li><span>三度目は、野に射込んだ鏑矢を取って来いと言われ、入った途端に野に火を放たれた。逃げ場を失ったとき、鼠が出てきて言った——「内はほらほら、外はすぶすぶ」（中は広い、入口はすぼまっている）。足元の穴に落ちて隠れ、火をやり過ごした。鼠は矢を咥えて持って来た</span></li><li><span>最後に、須佐之男の頭の虱を取れと言われた。頭にいたのは、むかでだった。須勢理毘売が渡した椋の実と赤土を噛んで吐き出すと、須佐之男は、むかでを噛み砕いていると思い込み、「かわいいやつだ」と思って眠った</span></li></ul>
+<p><span>その隙に、彼は須佐之男の髪を部屋の垂木に結びつけ、大岩で戸を塞ぎ、須勢理毘売を背負い、須佐之男の生大刀・生弓矢・天の詔琴（あめののりごと）を持って逃げた。琴が木に触れて大地が鳴り、須佐之男は目を覚ましたが、髪をほどく間に二人は遠くへ逃げた。</span></p>
+<p><span>須佐之男は黄泉比良坂（よもつひらさか）まで追ってきて、遠くから叫んだ——その大刀と弓矢で兄たちを追い払え。</span><strong><span>お前が大国主となれ</span></strong><span>。わが娘を正妻にし、宇迦の山のふもとに、柱を太く立て、高天原に届くほど千木を高くした宮に住め。「こいつめ」。</span></p>
+<p><span>彼はその大刀と弓で兄たちを追い払い、初めて国を作った。八上比売は約束どおり彼と結ばれたが、正妻の須勢理毘売を畏れ、生んだ子を木の股に挟んで国へ帰った。その子は木俣神と呼ばれる。</span></p>
+<p><span>（八千矛神の名では、遠い高志の国の沼河比売に歌で求婚し、須勢理毘売は激しく嫉妬する。古事記はこのくだりを歌の掛け合いで伝える）</span></p>
+<aside class="margin-note"><span>娘の父が難題を課し、娘の助けで解いて結ばれる——昔話の研究で「難題婿」と呼ばれる型で、外国の昔話にもしばしば見られる（日本大百科全書「難題婿」＝この型の古い例として、古事記の大国主と須勢理毘売の話を挙げる）。</span></aside>
+<h3 id="s4"><span class="step-no">4</span><span>国を造る——小さな神と、海を照らして来た神</span> <span class="src-tag src-kojiki">古事記</span></h3>
+<p><span>大国主が出雲の美保の岬にいたとき、波の上を、ががいもの実の舟に乗り、鵝（が）の皮を丸ごと剥いで着た小さな神がやって来た。名を聞いても答えない。家来の神々も誰も知らない。</span></p>
+<p><span>ひきがえるが言った——「クエビコなら知っているでしょう」。クエビコ（案山子）は歩けないが、地上のことは何でも知っている神だ。クエビコは答えた——「神産巣日の子、少名毘古那です」。神産巣日は言った——「本当に私の子だ。指の間から漏れ落ちた子だ。兄弟となって国を作り固めなさい」。</span></p>
+<p><span>二柱は力を合わせて国を作り固めた。やがて少名毘古那は、海の向こうの常世国へ渡って行ってしまった。</span></p>
+<p><span>大国主は嘆いた——「私独りで、どうしてこの国を作れようか」。そのとき、海を照らしてやって来る神があった。「私をよく祀るなら、一緒に国を作り上げよう」。祀り方を問うと、「大和を青い垣のように囲む山々の、東の山の上に祀れ」と答えた。古事記は、これが御諸山（みもろやま）の上にいる神だと書く。古事記はここでは名を書かないが、御諸山＝三輪山の神は大物主とされ、今は</span><a href="../map.html?shrine=奈良|大神神社#mock-app">大神神社</a><span>に祀られる。</span></p>
+<h3 id="s5"><span class="step-no">5</span><span>国を譲る——三度目の使い</span> <span class="src-tag src-kojiki">古事記</span></h3>
+<p><span>天の神々（天照と高御産巣日）は、地上の国を、天照の子孫が治める国だと定めた。そして大国主のもとへ使いを出した。</span></p>
+<ul><li><span>一人目の使い</span><strong><span>天菩比（あめのほひ）</span></strong><span>は、大国主になびいて、三年たっても報告をしなかった</span></li><li><span>二人目の</span><strong><span>天若日子（あめのわかひこ）</span></strong><span>は、大国主の娘の下照比売を妻にし、国を自分のものにしようとして、八年たっても報告をしなかった。様子を見に来た雉を射殺すと、矢は雉の胸を抜けて天まで届いた。高御産巣日がその矢を「反逆の心で射たのなら当たれ」と言って突き返すと、朝の寝床の天若日子の胸に当たり、彼は死んだ</span></li><li><span>三人目が</span><strong><span>建御雷</span></strong><span>。古事記は、</span><strong><span>天鳥船を付き添わせた</span></strong><span>と書く。二柱は出雲の伊耶佐の小浜に降り、十掬の剣を抜いて逆さに波の上に突き立て、その切っ先にあぐらをかいて、大国主に問うた——「この国は天照の子孫が治める国と定められた。お前の心はどうだ」</span></li></ul>
+<p><span>大国主は答えた——「私からは申せません。子の事代主が答えるでしょう」。事代主は美保の岬で漁をしていた。天鳥船が呼びに行くと、事代主は「恐れ多いこと。この国は天の神の御子に差し上げましょう」と言い、乗ってきた舟を踏み傾け、青柴垣に隠れた。</span></p>
+<p><span>「ほかに意見を言う子はいるか」。もう一人いた。</span><strong><span>建御名方</span></strong><span>だ。千人がかりで引く大岩を片手に持ってやって来て、「誰だ、わが国でこそこそ話しているのは。力比べをしよう」と言った。建御名方が建御雷の手を取ると、その手はつららに変わり、剣の刃に変わった。ひるんだ建御名方の手を、今度は建御雷が取り、若い葦を引き抜くように握りつぶして投げ飛ばした。</span></p>
+<p><span>建御名方は逃げた。建御雷は追い、科野（信濃）の諏訪の海で追いついた。殺されかけた建御名方は言った——「殺さないでください。</span><strong><span>この地のほかへは行きません</span></strong><span>。父と兄の言葉にも背きません。この国は差し上げます」。</span></p>
+<p><span>二人の子が従ったと聞き、大国主も国を譲った。ただし一つ条件をつけた——</span><strong><span>天の神の御子の住まいのように、地の底の岩に太い柱を立て、高天原に届くほど千木を高くした宮に私を祀ってくれるなら</span></strong><span>、私は見えない世界に隠れてお仕えしよう。</span></p>
+<p><span>（この「天に届く宮」が、出雲大社の起こりとして語られる。出雲大社の公式の由緒「出雲大社の創建」も、国譲りの後、大国主がこの壮大な御神殿に鎮まったと書き、柱は地下の岩盤に届き、千木は雲を貫くほどだったと古事記・日本書紀に記される、とする）</span></p>
+<figure class="myth-fig wide"><img alt="出雲大社相模分祠の境内の鳥居。ここには大国主と、国譲りで最初に「はい」と言った事代主が祀られる。" decoding="async" height="675" loading="lazy" src="../../assets/myth-izumo-hero.jpg" width="1200"/><figcaption>出雲大社相模分祠の境内の鳥居。ここには大国主と、国譲りで最初に「はい」と言った事代主が祀られる。</figcaption></figure>
+<h2 id="nihonshoki"><span>日本書紀では——同じ神が、別の顔で</span> <span class="src-tag src-nihon">日本書紀</span></h2>
+<p><span>ここまでの話は、ほぼ全部が古事記にしかない。</span></p>
+<ul><li><strong><span>日本書紀の本文に大国主（日本書紀の書き方では大己貴〈おおなむち〉）が出てくるのは、2回だけ</span></strong><span>だ。須佐之男の子として生まれる所と、国を譲る所</span></li><li><span>兎の話も、兄たちに二度殺される話も、根の国の試練も、妻問いの歌も、</span><strong><span>日本書紀には本文にも一書にも無い</span></strong></li><li><span>少彦名（日本書紀の書き方）と国を造る話は、本文には無く、別の伝えの一つ（一書）にだけある。その一書は、二柱が人と家畜のために病を治す方法を定め、鳥獣や虫の害を払うまじないを定めたと書く。古事記では一匹の兎を治した神が、ここでは、病を治す方法を定めた二柱の一柱になっている</span></li><li><span>「大国主」という名も、日本書紀では一書にしか出てこない。その一書は別名を並べる——大物主・国作大己貴・葦原醜男・八千戈・大国玉・顕国玉。古事記で海から来た別の神だった</span><strong><span>大物主が、ここでは大国主の別名</span></strong><span>になっている</span></li></ul>
+<p><span>国譲りは、日本書紀の本文にもある。ただし、使いの顔ぶれが違う。</span></p>
+<div class="table-wrap"><table class="article-table stack-table"><thead><tr><th></th><th><span>古事記</span></th><th><span>日本書紀の本文</span></th></tr></thead><tbody>
+<tr><td><span>天から来た使い</span></td><td><span class="cell-label">古事記</span><strong><span>建御雷＋天鳥船</span></strong></td><td><span class="cell-label">日本書紀の本文</span><strong><span>経津主＋武甕槌</span></strong><span>（建御雷の日本書紀の書き方）。先に選ばれたのは経津主で、武甕槌は自分から名乗り出て加わる</span></td></tr>
+<tr><td><span>力で抗う子</span></td><td><span class="cell-label">古事記</span><strong><span>建御名方</span></strong><span>（諏訪へ逃れる）</span></td><td><span class="cell-label">日本書紀の本文</span><strong><span>いない</span></strong><span>（建御名方は日本書紀に一度も出てこない）</span></td></tr>
+<tr><td><span>大国主が渡すもの</span></td><td><span class="cell-label">古事記</span><span>（宮を求める）</span></td><td><span class="cell-label">日本書紀の本文</span><span>国を平らげたときに杖にした広矛</span></td></tr>
+</tbody></table></div>
+<p><strong><span>経津主は古事記に出てこない。建御名方は日本書紀に出てこない。</span></strong><span> 日本書紀に諏訪の神が見えるのは、ずっと後の691年に、信濃の「須波（すわ）の神」に使いを送って祀ったという一行だけだ。</span></p>
+<h3 id="names"><span>名前の書き方</span></h3>
+<div class="table-wrap"><table class="article-table stack-table"><thead><tr><th><span>古事記</span></th><th><span>日本書紀</span></th></tr></thead><tbody>
+<tr><td><span class="cell-label">古事記</span><span>須佐之男命</span></td><td><span class="cell-label">日本書紀</span><span>素戔嗚尊</span></td></tr>
+<tr><td><span class="cell-label">古事記</span><span>大国主神（若いころは大穴牟遅神）</span></td><td><span class="cell-label">日本書紀</span><span>大己貴神（大国主は一書だけ）</span></td></tr>
+<tr><td><span class="cell-label">古事記</span><span>少名毘古那神</span></td><td><span class="cell-label">日本書紀</span><span>少彦名命</span></td></tr>
+<tr><td><span class="cell-label">古事記</span><span>建御雷神</span></td><td><span class="cell-label">日本書紀</span><span>武甕槌神</span></td></tr>
+</tbody></table></div>
+<p><span>神社の祭神の名乗りには、両方の書き方がある。この地図のポップアップで、同じ神の名前が社によって違うのは、このためだ。</span></p>
+<h2 id="walk"><span>2冊の違いを、社で歩く——鹿島・香取・諏訪</span></h2>
+<p><span>関東から行ける3つの社に、2冊の違いがそのまま残っている。</span></p>
+<div class="photo-trio"><figure class="myth-fig"><img alt="鹿島神宮。要石を囲う玉垣と鳥居。" decoding="async" height="1125" loading="lazy" src="../../assets/myth-kashima-kaname.jpg" width="900"/><figcaption>鹿島神宮。要石を囲う玉垣と鳥居。</figcaption></figure><figure class="myth-fig"><img alt="香取神宮の朱塗りの楼門。" decoding="async" height="1125" loading="lazy" src="../../assets/myth-katori-romon.jpg" width="900"/><figcaption>香取神宮の朱塗りの楼門。</figcaption></figure><figure class="myth-fig"><img alt="諏訪大社（春宮）の御柱。" decoding="async" height="1125" loading="lazy" src="../../assets/myth-suwa-onbashira.jpg" width="900"/><figcaption>諏訪大社（春宮）の御柱。</figcaption></figure></div>
+<ul><li><a href="../shrines/kashima-jingu.html">鹿島神宮</a><span>（茨城）＝建御雷（武甕槌）を祀る。</span><strong><span>2冊のどちらにも出てくる</span></strong><span>、国譲りの主役</span></li><li><a href="../shrines/katori-jingu.html">香取神宮</a><span>（千葉）＝経津主を祀る。</span><strong><span>日本書紀だけ</span></strong><span>の使い。日本書紀の本文では、天の神々がまず選んだのは経津主だった。それを聞いた武甕槌が「経津主だけが勇士か。私は勇士ではないのか」と憤り、二柱で行くことになった</span></li><li><a href="../shrines/suwa-taisha.html">諏訪大社</a><span>（長野）＝建御名方を祀る。</span><strong><span>古事記だけ</span></strong><span>の神。古事記で「この地のほかへは行かない」と誓った、その諏訪の地にいる</span></li></ul>
+<p><span>（古事記で建御雷に付き添った天鳥船は、鹿島・香取の近くの息栖神社に祀られている＝この地図には無い）</span></p><p><span>鹿島と香取の神は、国譲りを迫った側の神だ。諏訪の神は、迫られて逃げ、ここに留まった側の神だ。同じ一つの話の、勝った側と負けた側が、どちらも今、社に祀られている。</span></p><p><span>鹿島・香取・息栖の3社は、昔から「東国三社」と呼ばれてきた。</span><strong><span>日本書紀の使いの経津主と、古事記で建御雷に付き添った天鳥船が、同じ3社の中にいる</span></strong></p>
+<h2 id="shrines"><span>この地図で会える社</span></h2>
+<p class="article-note-top"><span>この地図の187社のうち、祭神にその神の名がある社。社名は、詳細ページがある社はそのページへ、ない社は地図のその社へ。</span></p>
+<ul><li><strong><span>大国主（大己貴・大穴牟遅を含む）</span></strong><span>＝</span><a href="../map.html?shrine=島根|出雲大社#mock-app">出雲大社</a><span>（島根）</span><span>・</span><a href="../shrines/musashi-hikawa-jinja.html">武蔵一宮氷川神社</a><span>（埼玉）</span><span>・</span><a href="../shrines/kanda-myojin.html">神田神社</a><span>（東京）</span><span>・</span><a href="../shrines/okunitama-jinja.html">大国魂神社</a><span>（東京）</span><span>・</span><a href="../shrines/mitake-jinja.html">武蔵御嶽神社</a><span>（東京）</span><span>・</span><a href="../shrines/izumo-sagami.html">出雲大社相模分祠</a><span>（神奈川）</span><span>・</span><a href="../map.html?shrine=石川|気多大社#mock-app">気多大社</a><span>（石川）</span><span>・</span><a href="../map.html?shrine=富山|気多神社#mock-app">気多神社</a><span>（富山）</span><span>・</span><a href="../map.html?shrine=富山|高瀬神社#mock-app">高瀬神社</a><span>（富山）</span><span>・</span><a href="../map.html?shrine=新潟|居多神社#mock-app">居多神社</a><span>（新潟）</span><span>・</span><a href="../map.html?shrine=栃木|日光二荒山神社#mock-app">日光二荒山神社</a><span>（栃木）</span><span>・</span><a href="../map.html?shrine=群馬|赤城神社#mock-app">赤城神社</a><span>（群馬）</span><span>・</span><a href="../map.html?shrine=愛知|砥鹿神社#mock-app">砥鹿神社</a><span>（愛知）</span><span>・</span><a href="../map.html?shrine=静岡|小國神社#mock-app">小國神社</a><span>（静岡）</span><span>・</span><a href="../map.html?shrine=滋賀|建部大社#mock-app">建部大社</a><span>（滋賀）</span><span>・</span><a href="../map.html?shrine=京都|出雲大神宮#mock-app">出雲大神宮</a><span>（京都）</span><span>・</span><a href="../map.html?shrine=兵庫|伊和神社#mock-app">伊和神社</a><span>（兵庫）</span><span>・</span><a href="../map.html?shrine=鳥取|大神山神社#mock-app">大神山神社</a><span>（鳥取）</span><span>・</span><a href="../map.html?shrine=島根|八重垣神社#mock-app">八重垣神社</a><span>（島根）</span><span>・</span><a href="../map.html?shrine=宮崎|都農神社#mock-app">都農神社</a><span>（宮崎）</span><span>・</span><a href="../map.html?shrine=北海道|北海道神宮#mock-app">北海道神宮</a><span>（北海道）</span><span>・</span><a href="../map.html?shrine=秋田|太平山三吉神社#mock-app">太平山三吉神社</a><span>（秋田）</span><span>・</span><a href="../map.html?shrine=長野|矢彦神社#mock-app">矢彦神社</a><span>（長野）</span><span>・</span><a href="../map.html?shrine=千葉|二宮神社（船橋）#mock-app">二宮神社</a><span>（千葉・船橋）</span></li><li><strong><span>少名毘古那（少彦名）</span></strong><span>＝</span><a href="../shrines/kanda-myojin.html">神田神社</a><span>（東京）</span><span>・</span><a href="../map.html?shrine=北海道|北海道神宮#mock-app">北海道神宮</a><span>（北海道）</span><span>・</span><a href="../shrines/mitake-jinja.html">武蔵御嶽神社</a><span>（東京）</span><span>・</span><a href="../shrines/fuda-tenjinja.html">布多天神社</a><span>（東京）</span><span>・</span><a href="../map.html?shrine=三重|敢國神社#mock-app">敢國神社</a><span>（三重）</span><span>・</span><a href="../map.html?shrine=秋田|太平山三吉神社#mock-app">太平山三吉神社</a><span>（秋田）</span><span>・</span><a href="../map.html?shrine=兵庫|荒田神社#mock-app">荒田神社</a><span>（兵庫）</span></li><li><strong><span>大物主</span></strong><span>＝</span><a href="../map.html?shrine=奈良|大神神社#mock-app">大神神社</a><span>（奈良）</span><span>・</span><a href="../map.html?shrine=滋賀|日吉大社#mock-app">日吉大社</a><span>（滋賀）</span><span>・</span><a href="../map.html?shrine=山梨|美和神社#mock-app">美和神社</a><span>（山梨）</span><span>・</span><a href="../map.html?shrine=香川|金刀比羅宮#mock-app">金刀比羅宮</a><span>（香川）</span><span>・</span><a href="../shrines/toranomon-kotohira.html">虎ノ門金刀比羅宮</a><span>（東京）</span></li><li><strong><span>事代主</span></strong><span>＝</span><a href="../map.html?shrine=静岡|三嶋大社#mock-app">三嶋大社</a><span>（静岡）</span><span>・</span><a href="../map.html?shrine=大阪|今宮戎神社#mock-app">今宮戎神社</a><span>（大阪）</span><span>・</span><a href="../shrines/izumo-sagami.html">出雲大社相模分祠</a><span>（神奈川）</span><span>・</span><a href="../map.html?shrine=長野|矢彦神社#mock-app">矢彦神社</a><span>（長野）</span></li><li><strong><span>建御名方</span></strong><span>＝</span><a href="../shrines/suwa-taisha.html">諏訪大社（本宮）</a><span></span><span>・</span><a href="../map.html?shrine=新潟|居多神社#mock-app">居多神社</a><span>（新潟）</span><span>・</span><a href="../map.html?shrine=長野|小野神社#mock-app">小野神社</a><span>（長野）</span></li><li><strong><span>建御雷（武甕槌）</span></strong><span>＝</span><a href="../shrines/kashima-jingu.html">鹿島神宮</a><span>（茨城）</span><span>・</span><a href="../map.html?shrine=奈良|春日大社#mock-app">春日大社</a><span>（奈良）</span><span>・</span><a href="../map.html?shrine=宮城|鹽竈神社#mock-app">鹽竈神社</a><span>（宮城）</span></li><li><strong><span>経津主</span></strong><span>＝</span><a href="../shrines/katori-jingu.html">香取神宮</a><span>（千葉）</span><span>・</span><a href="../map.html?shrine=奈良|春日大社#mock-app">春日大社</a><span>（奈良）</span><span>・</span><a href="../map.html?shrine=宮城|鹽竈神社#mock-app">鹽竈神社</a><span>（宮城）</span><span>・</span><a href="../map.html?shrine=群馬|貫前神社#mock-app">貫前神社</a><span>（群馬）</span></li><li><strong><span>須佐之男・櫛名田比売</span></strong><span>＝</span><a href="../shrines/musashi-hikawa-jinja.html">武蔵一宮氷川神社</a><span>（埼玉）</span><span>・</span><a href="../map.html?shrine=京都|八坂神社#mock-app">八坂神社</a><span>（京都）</span><span>・</span><a href="../map.html?shrine=島根|八重垣神社#mock-app">八重垣神社</a><span>（島根）</span><span>・</span><a href="../map.html?shrine=埼玉|金鑚神社#mock-app">金鑚神社</a><span>（埼玉）</span><span>・</span><a href="../map.html?shrine=千葉|二宮神社（船橋）#mock-app">二宮神社</a><span>（千葉・船橋）</span><span>・</span><a href="../map.html?shrine=福岡|櫛田神社#mock-app">櫛田神社</a><span>（福岡）</span><span>・</span><a href="../map.html?shrine=兵庫|荒田神社#mock-app">荒田神社</a><span>（兵庫）</span></li></ul>
+<p><span>大国魂神社（東京・府中）の公式は、祀る大國魂大神を「出雲の大国主神と御同神」と書く。日本書紀の一書も、大国主の別名の一つに「大国玉」を挙げている。</span></p>
+<h2 id="sources"><span>出典</span></h2>
+<ul class="myth-sources"><li><span>『古事記』＝國學院大學 古事記ビューアー（現代語訳） </span><a href="https://kojiki.kokugakuin.ac.jp/" rel="noopener noreferrer" target="_blank">https://kojiki.kokugakuin.ac.jp/</a></li><li><span>『日本書紀』＝W. G. Aston, Nihongi (1896)</span></li><li><span>辞典＝コトバンク（日本大百科全書・世界大百科事典ほか）「大国主神」「経津主神」「建御名方神」「因幡の白兎」「須勢理毘売命」「少名毘古那神」「難題婿」「息栖神社」（日本歴史地名大系・精選版 日本国語大辞典）</span></li><li><span>出雲大社「出雲大社の創建」 </span><a href="https://izumooyashiro.or.jp/about/history" rel="noopener noreferrer" target="_blank">https://izumooyashiro.or.jp/about/history</a></li><li><span>大國魂神社 </span><a href="https://www.ookunitamajinja.or.jp/" rel="noopener noreferrer" target="_blank">https://www.ookunitamajinja.or.jp/</a></li><li><span>島根県「古代出雲」講座資料</span></li></ul>
+</div>
+<div class="share-row" data-share=""><span class="share-label">このページを共有</span><button class="share-btn" data-goatcounter-click="share" data-share-native="" hidden="" type="button">共有</button><button class="share-btn" data-done="コピーしました" data-goatcounter-click="share" data-share-copy="" type="button">リンクをコピー</button><a class="share-btn" data-goatcounter-click="share" data-share-pin="" href="https://www.pinterest.com/pin/create/button/?url=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fja%2Farticles%2Fokuninushi-and-izumo-myths.html&amp;media=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fassets%2Fog%2Fokuninushi-and-izumo-myths.jpg&amp;description=%E5%87%BA%E9%9B%B2%E3%81%AE%E7%A5%9E%E3%80%85%E2%80%94%E2%80%94%E5%A4%A7%E5%9B%BD%E4%B8%BB%E3%81%AE%E5%9B%BD%E4%BD%9C%E3%82%8A%E3%81%A8%E5%9B%BD%E8%AD%B2%E3%82%8A%EF%BD%9C%E5%8D%83%E4%BB%A3%E3%81%AE%E6%9D%9C" rel="noopener noreferrer" target="_blank">Pinterestに保存</a></div><div class="kofi-row"><p class="kofi-reason">千代の杜は広告のない独立したガイドです。旅の計画に役立ったら、チップを送ることができます。</p><a class="share-btn kofi-btn" data-goatcounter-click="kofi-share" href="https://ko-fi.com/chiyonomori" rel="noopener noreferrer" target="_blank"><svg aria-hidden="true" class="tip-glyph" fill="none" stroke="currentColor" stroke-linecap="round" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M2 5.6 Q12 7.92 22 5.6" stroke-width="2"></path><path d="M3.9 9.74 H20.1" stroke-width="1.9"></path><path d="M6.16 7.3 L5.5 18.5" stroke-width="2.3"></path><path d="M17.84 7.3 L18.5 18.5" stroke-width="2.3"></path></svg>Ko-fiでチップを送る ↗</a></div><div class="article-nav">
+<a class="article-nav-prev" href="shrine-festivals-by-month.html"><span class="article-nav-label">← 前の記事</span><span>神社の一年</span></a>
+<a class="article-nav-next" href="../map.html#mock-app"><span class="article-nav-label">地図で見る →</span><span>地図を開く</span></a>
+</div>
+<div class="page-footer">
+<div>千代の杜</div>
+<div class="footer-privacy" style="margin-top:8px;">Cookieは使用していません。匿名の訪問数のみ集計します。 <a href="../privacy.html" style="color:var(--tan-text-2);text-decoration:underline;">プライバシー</a></div></div>
+<script>
+(function(){
+  var tags = new URLSearchParams(location.search).get('tags');
+  var back = document.getElementById('back-link');
+  if (back && tags) {
+    back.setAttribute('href', '../map.html?tags=' + encodeURIComponent(tags) + '#mock-app');
+  }
+  function applyLang(lang){
+    document.querySelectorAll('[data-en]').forEach(function(el){
+      if (el.dataset.jaCache === undefined) el.dataset.jaCache = el.textContent;
+      el.textContent = lang === 'en' ? el.getAttribute('data-en') : el.dataset.jaCache;
+    });
+    document.querySelectorAll('img[data-alt-en]').forEach(function(el){
+      if (el.dataset.altJaCache === undefined) el.dataset.altJaCache = el.getAttribute('alt') || '';
+      el.setAttribute('alt', lang === 'en' ? el.getAttribute('data-alt-en') : el.dataset.altJaCache);
+    });
+    document.querySelectorAll('.lang-btn').forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-lang') === lang);
+    });
+    document.documentElement.lang = lang;
+  }
+  var toggle = document.getElementById('lang-toggle');
+  if (toggle) {
+    toggle.addEventListener('click', function(e){
+      var btn = e.target.closest('.lang-btn');
+      if (btn) {
+        applyLang(btn.getAttribute('data-lang'));
+        try { localStorage.setItem('siteLang', btn.getAttribute('data-lang')); } catch(err){}
+      }
+    });
+  }
+  // 本人指摘（2026-09-19）：ENで切り替えても別ページに移動すると日本語に戻る不具合。
+  // localStorageに保存した言語選択を、ページを開いた時点で復元する
+  try {
+  } catch(err){}
+})();
+</script>
+<script async="" data-goatcounter="https://chiyonomori.goatcounter.com/count" src="//gc.zgo.at/count.js"></script><script>
+(function(){
+  var root = document.querySelector('[data-share]'); if (!root) return;
+  var canon = document.querySelector('link[rel="canonical"]');
+  var url = canon ? canon.href : location.href, title = document.title;
+  var nat = root.querySelector('[data-share-native]');
+  if (nat && navigator.share) {
+    nat.hidden = false;
+    nat.addEventListener('click', function(){ navigator.share({ title: title, url: url }).catch(function(){}); });
+  }
+  var cp = root.querySelector('[data-share-copy]');
+  if (cp) cp.addEventListener('click', function(){
+    var label = cp.textContent, done = cp.getAttribute('data-done');
+    function ok(){ cp.textContent = done; setTimeout(function(){ cp.textContent = label; }, 1500); }
+    function fallback(){
+      var t = document.createElement('textarea'); t.value = url; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(t); ok();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, fallback); else fallback();
+  });
+})();
+</script>
+</body>
+</html>

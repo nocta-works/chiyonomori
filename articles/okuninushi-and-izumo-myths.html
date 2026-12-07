@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Okuninushi and the Gods of Izumo: A Japanese Myth — Chiyo no Mori</title>
+<link href="../assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+<style>
+  /* design-lab/articles/shrine-festivals-by-month.html — 依頼CS-1（2026-12-08）。原稿＝記事原稿_年中行事.md（文はそのまま写す）。
+     年ごとの日付はページに書かない（毎年同じ日のものだけ日付を書く） */
+  /* design-lab/articles/torii-and-grounds.html — 実装キュー依頼N-3：
+     記事9本を4本に合併したうちの1本。旧9枚のうち、この記事に統合された
+     元記事の見出しはh2のまま節として残し（元がh2だった格式内部の小見出しは
+     h3へ1段階下げてある）、接続部に.article-bridgeで橋渡しの1文を入れている。 */
+  :root {
+    --bg-body: #1a1209;
+    --gold: #f5d08a;
+    --gold-glow-rgb: 245,180,60;
+    --gold-muted: #907040;
+    --border-4: #6a5030;
+    --tan-text: #ddd0a0;
+    --tan-text-2: #c9b98a;   /* 依頼BT-1（2026-10-18）：未定義のままだとKo-fiリンクとプライバシーの行が親の色（#6a5030・コントラスト約2.5:1）になり読めなかった。定義のあるページ（川勾神社など）と同じ値（約9.5:1） */
+    --dur-base: .3s;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg-body); color: var(--tan-text);
+    font-family: -apple-system, 'Hiragino Kaku Gothic ProN', sans-serif;
+    line-height: 1.6;
+  }
+  a { color: var(--gold); }
+
+  .back-link {
+    position: fixed; top: 16px; left: 16px; z-index: 10;
+    font-size: 12px; color: var(--tan-text); text-decoration: none;
+    background: rgba(0,0,0,0.4); padding: 6px 12px; border-radius: 20px;
+    border: 1px solid var(--border-4);
+  }
+  .lang-toggle { position: fixed; top: 16px; right: 16px; z-index: 10; display: flex; gap: 4px; }
+  .lang-btn {
+    font-size: 11px; letter-spacing: 0.05em; padding: 6px 12px; border-radius: 20px;
+    border: 1px solid var(--border-4); background: rgba(0,0,0,0.4); color: var(--tan-text);
+    cursor: pointer; font-family: inherit;
+  }
+  .lang-btn.active { background: rgba(var(--gold-glow-rgb),0.22); border-color: var(--gold); color: var(--gold); }
+
+  .article-hero {
+    padding: 110px 6vw 48px; max-width: 760px; margin: 0 auto;
+  }
+
+  .article-eyebrow { display: block; font-size: 12px; letter-spacing: 0.2em; color: var(--gold); opacity: 0.8; margin-bottom: 10px; text-transform: uppercase; }
+  .article-title {
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+    font-size: clamp(24px, 4vw, 34px); color: var(--gold); margin: 0 0 18px; line-height: 1.5;
+  }
+  .article-lead { font-size: 14px; line-height: 2; color: var(--tan-text); opacity: 0.92; margin: 0; }
+
+  .article-body { max-width: 700px; margin: 0 auto; padding: 0 24px 20px; font-size: 14px; }
+  .article-body h2 {
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+    font-size: 19px; color: var(--gold); margin: 48px 0 14px; letter-spacing: 0.02em;
+    border-left: 3px solid rgba(var(--gold-glow-rgb),0.55); padding-left: 12px;
+  }
+  .article-body h3 { font-size: 14px; color: var(--gold); opacity: 0.9; margin: 30px 0 10px; letter-spacing: 0.05em; }
+  .article-body p { line-height: 2.05; opacity: 0.9; margin: 0 0 16px; }
+  .article-body ul, .article-body ol { margin: 0 0 16px; padding-left: 1.3em; }
+  .article-body li { line-height: 1.95; opacity: 0.9; margin-bottom: 12px; }
+  .article-body strong { color: var(--tan-text); opacity: 1; font-weight: 700; }
+  .article-body code { background: rgba(255,255,255,0.08); padding: 1px 5px; border-radius: 3px; font-size: 0.92em; }
+  .article-note { font-size: 12px; line-height: 1.9; color: var(--tan-text); opacity: 0.6; border-top: 1px solid var(--border-4); padding-top: 10px; margin: 0 0 20px; }
+  .article-bridge { font-size: 13px; line-height: 1.9; color: var(--gold-muted); font-style: italic; margin: 8px 0 32px; }
+
+  .table-wrap { overflow-x: auto; margin: 0 0 8px; }
+  .article-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .article-table th, .article-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border-4); vertical-align: top; line-height: 1.7; }
+  .article-table th { color: var(--gold); font-weight: 600; opacity: 0.85; white-space: nowrap; }
+  .article-table td:first-child { white-space: nowrap; color: var(--gold); opacity: 0.9; }
+
+  .article-nav {
+    max-width: 700px; margin: 40px auto 0; padding: 0 24px;
+    display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .article-nav a {
+    flex: 1; min-width: 220px; text-decoration: none; font-size: 12px; line-height: 1.8;
+    border: 1px solid var(--border-4); border-radius: 3px; padding: 14px 16px;
+    background: rgba(255,255,255,0.02); color: var(--tan-text); opacity: 0.85;
+    transition: background var(--dur-base) ease;
+  }
+  .article-nav a:hover { background: rgba(var(--gold-glow-rgb),0.06); }
+  .article-nav-next { text-align: right; }
+  .article-nav-label { display: block; font-size: 10px; letter-spacing: 0.12em; color: var(--gold); opacity: 0.75; margin-bottom: 6px; }
+
+  .page-footer { text-align: center; padding: 56px 24px 44px; margin-top: 20px; font-size: 11px; color: var(--border-4); }
+  /* 依頼💰収益-8 C（2026-10-19）：フッターの「支援する理由の1文」とプライバシーの行が`.page-footer`の色（#6a5030・約2.5:1）で読めなかった。
+     #a89c78（約6.8:1）に。リンクは明るい色（#c9b98a・約9.5:1）＋下線で、文と見分ける。サイト名の行は控えめなまま */
+  .footer-privacy { color: #a89c78; }
+  .tip-glyph { width: 1.1em; height: 1.1em; vertical-align: -0.15em; margin-right: 0.15em; }
+
+
+  html { scroll-padding-top: 70px; }
+  .article-body h3 { margin-top: 30px; }
+  .article-body a { text-underline-offset: 2px; text-decoration-color: rgba(245,208,138,0.45); }
+  .article-body a:hover { text-decoration-color: var(--gold); }
+  .article-eyebrow a { color: inherit; text-decoration: none; }
+  .article-eyebrow a:hover { text-decoration: underline; }
+
+  /* 依頼CC・CD（2026-10-24）：基礎の先の記事。基礎4本の固定の一覧は置かない（4本は「基礎」の鎖。ここは鎖の外） */
+  .article-hero { padding-top: 100px; }
+  .article-table td:first-child { white-space: normal; }
+  .article-table td .cell-label { display: none; }
+  .table-wrap { margin-bottom: 18px; }
+
+  /* 狭い画面（375px）：横にはみ出す表は、1行を1枚のカードにして縦に積む。見出しは各セルの上に小さく出す */
+  @media (max-width: 600px) {
+    .article-hero { padding: 84px 6vw 28px; }
+    .stack-table, .stack-table tbody, .stack-table tr, .stack-table td { display: block; width: 100%; }
+    .stack-table thead { display: none; }
+    .stack-table tr { border: 1px solid var(--border-4); border-radius: 4px; padding: 6px 12px 8px; margin: 0 0 10px; background: rgba(255,255,255,0.02); }
+    .stack-table td { border: none; padding: 5px 0 2px; }
+    .stack-table td:first-child { color: var(--gold); font-weight: 600; font-size: 14px; padding-bottom: 4px; border-bottom: 1px solid rgba(106,80,48,0.6); margin-bottom: 4px; }
+    .stack-table td .cell-label { display: block; font-size: 10.5px; letter-spacing: 0.08em; color: var(--gold-muted); margin-bottom: 1px; text-transform: none; }
+    .article-table th { white-space: normal; }
+  }
+
+  .mistakes { border: 1px solid var(--border-4); border-left: 3px solid rgba(var(--gold-glow-rgb),0.55); border-radius: 3px; background: rgba(255,255,255,0.02); padding: 14px 20px 4px; margin: 0 0 24px; }
+  .mistakes ul { padding-left: 1.1em; margin: 0; }
+  .mistakes li { margin-bottom: 10px; }
+
+  .article-deeper { margin: 6px 0 26px; font-size: 13.5px; }
+
+  .diagram { margin: 28px 0 34px; }
+  .diagram-title { font-size: 13.5px; letter-spacing: 0.08em; color: var(--gold-muted); margin: 0 0 14px; text-align: center; }
+  .diagram-svg-wrap { display: flex; justify-content: center; }
+  .diagram-svg-wrap svg { width: 100%; max-width: 540px; height: auto; display: block; }
+  .diagram-note { font-size: 12.5px; color: var(--gold-muted); text-align: center; margin: 12px 0 0; line-height: 1.7; }
+
+  /* 図の中の色（文字は <text data-en> に置き、言語を切り替える。画像には焼き込まない） */
+  .dg-box { fill: rgba(245,208,138,0.05); stroke: #6a5030; stroke-width: 1.2; }
+  .dg-box-strong { fill: rgba(245,208,138,0.30); stroke: #f5d08a; stroke-width: 1.4; }
+  .dg-outer { fill: rgba(245,208,138,0.04); stroke: #907040; stroke-width: 1.4; }
+  .dg-t { fill: #f5d08a; font-size: 12px; font-weight: 700; }
+  .dg-tm { fill: #f5d08a; font-size: 11px; font-weight: 700; }
+  .dg-s { fill: #ddd0a0; font-size: 9.5px; opacity: 0.85; }
+  .dg-n { fill: #c9b98a; font-size: 10.5px; }
+  .dg-axis { stroke: #907040; stroke-width: 1; fill: none; }
+  .dg-tick { fill: #c9b98a; font-size: 9.5px; }
+  .dg-bar { fill: rgba(245,208,138,0.30); stroke: #f5d08a; stroke-width: 1.2; }
+  .dg-bar-open { fill: rgba(245,208,138,0.10); stroke: #f5d08a; stroke-width: 1.2; stroke-dasharray: 3 2.5; }
+  .dg-line { stroke: #f5d08a; stroke-width: 1.6; }
+  .dg-dot { fill: #f5d08a; stroke: #1a1209; stroke-width: 1.5; }
+  .dg-dot-none { fill: #1a1209; stroke: #f5d08a; stroke-width: 1.6; }
+  .dg-hikawa { fill: #ddd0a0; font-size: 10.5px; }
+  .dg-hikawa-none { fill: #c9b98a; font-size: 10.5px; font-style: italic; }
+
+  /* 地図の一宮の図（東京のまわり） */
+  .ichi-map { margin: 22px 0 26px; }
+  .ichi-map svg { width: 100%; max-width: 540px; height: auto; display: block; margin: 0 auto; }
+  .im-land { fill: #2a1f12; stroke: #907040; stroke-width: 0.9; stroke-linejoin: round; }
+  .im-pref { fill: none; stroke: #6a5030; stroke-width: 0.7; stroke-linejoin: round; }
+  .im-label { fill: #c9b98a; font-size: 9.5px; }
+  .im-tokyo { fill: #f5d08a; font-size: 9.5px; font-weight: 700; }
+
+  .fest-list { list-style: none; margin: 0; padding: 0; }
+  .article-body .fest-list li { margin: 0 0 8px; }
+  .article-body .fest-list li:last-child { margin-bottom: 0; }
+  .fest-photo { margin: 28px 0 36px; text-align: center; }
+  .fest-photo img { display: block; width: 100%; height: auto; }
+  .fest-photo p { font-size: 13px; color: var(--gold-muted); margin: 10px 0 0; line-height: 1.7; }
+  @media (max-width: 600px) { .stack-table td.is-none { display: none; } }
+
+  /* ── 依頼CW：神話の記事だけの部品 ── */
+  .article-lead + .article-lead { margin-top: 12px; }
+  .src-tag { display: inline-block; font-size: 10.5px; letter-spacing: 0.08em; padding: 1px 8px; border-radius: 10px; border: 1px solid var(--gold-muted); color: var(--gold); vertical-align: 0.15em; margin-left: 6px; font-weight: 600; font-family: -apple-system, 'Hiragino Kaku Gothic ProN', sans-serif; white-space: nowrap; }
+  .src-kojiki { background: rgba(245,208,138,0.14); }
+  .src-nihon { background: rgba(120,160,200,0.16); border-color: #6f8fb0; color: #b8d0ea; }
+  .step-no { display: inline-flex; align-items: center; justify-content: center; width: 1.5em; height: 1.5em; margin-right: 8px; border-radius: 50%; border: 1px solid var(--gold); font-size: 0.8em; color: var(--gold); }
+  .article-body h3 { margin-top: 36px; font-size: 15.5px; opacity: 1; }
+  .margin-note { font-size: 12.5px; line-height: 1.85; color: var(--tan-text); opacity: 0.78; border-left: 2px solid var(--gold-muted); padding: 4px 0 4px 12px; margin: 4px 0 22px 4px; }
+  .gods-table td:first-child { white-space: normal; min-width: 9em; }
+  .gods-table .god-name { display: block; font-weight: 700; color: var(--gold); }
+  .gods-table .yomi { display: block; font-size: 11px; opacity: 0.65; margin-top: 1px; }
+  .article-note-top { font-size: 12.5px; opacity: 0.7; line-height: 1.8; }
+  .gen { display: grid; gap: 12px; margin: 10px 0 30px; }
+  .gen-card { border: 1px solid var(--border-4); border-radius: 4px; background: rgba(255,255,255,0.02); padding: 12px 14px 10px; }
+  .gen-label { font-size: 12px; letter-spacing: 0.06em; color: var(--gold); margin: 0 0 9px; opacity: 0.9; }
+  .gen-chain { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 5px; }
+  .gen-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 7px 0; }
+  .gen-node { font-size: 13px; padding: 2px 10px; border: 1px solid var(--border-4); border-radius: 12px; background: rgba(0,0,0,0.22); max-width: 100%; }
+  .gen-node.main { border-color: var(--gold); background: rgba(245,208,138,0.18); color: var(--gold); font-weight: 700; }
+  .gen-node.sky { border-style: dashed; color: #cfc3a0; }
+  .gen-arrow { color: var(--gold-muted); font-size: 12px; }
+  .gen-rel { font-size: 11.5px; color: var(--gold-muted); min-width: 2.2em; }
+  .gen-note { font-size: 11.5px; opacity: 0.65; margin: 6px 0 0; line-height: 1.6; }
+  .gen-row .gen-note { margin: 0; }
+  .myth-fig { margin: 18px 0 26px; }
+  .myth-fig img { display: block; width: 100%; height: auto; border-radius: 3px; border: 1px solid var(--border-4); }
+  .myth-fig figcaption { font-size: 11.5px; opacity: 0.65; line-height: 1.7; margin-top: 6px; }
+  .myth-fig.wide { margin: 22px 0 28px; }
+  .photo-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 18px auto 26px; max-width: 520px; }
+  .photo-pair .myth-fig { margin: 0; }
+  .photo-trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0 26px; }
+  .photo-trio .myth-fig { margin: 0; }
+  @media (max-width: 600px) { .photo-trio { grid-template-columns: 1fr 1fr; } .photo-trio .myth-fig:last-child { grid-column: 1 / -1; width: 50%; margin: 0 auto; } }
+  .myth-sources a { word-break: break-all; }
+</style>
+<link href="https://nocta-works.github.io/chiyonomori/articles/okuninushi-and-izumo-myths.html" rel="canonical"/><link href="https://nocta-works.github.io/chiyonomori/articles/okuninushi-and-izumo-myths.html" hreflang="en" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/ja/articles/okuninushi-and-izumo-myths.html" hreflang="ja" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/articles/okuninushi-and-izumo-myths.html" hreflang="x-default" rel="alternate"/><meta content="The hare of Inaba, trials in the underworld, a land built and given up: the story of Okuninushi, Kojiki and Nihon Shoki compared." name="description"/><meta content="article" property="og:type"/><meta content="Chiyo no Mori" property="og:site_name"/><meta content="Okuninushi and the Gods of Izumo: A Japanese Myth — Chiyo no Mori" property="og:title"/><meta content="The hare of Inaba, trials in the underworld, a land built and given up: the story of Okuninushi, Kojiki and Nihon Shoki compared." property="og:description"/><meta content="https://nocta-works.github.io/chiyonomori/articles/okuninushi-and-izumo-myths.html" property="og:url"/><meta content="https://nocta-works.github.io/chiyonomori/assets/og/okuninushi-and-izumo-myths.jpg" property="og:image"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta content="Okuninushi and the Gods of Izumo: A Japanese Myth — Chiyo no Mori" property="og:image:alt"/><meta content="en_US" property="og:locale"/><meta content="ja_JP" property="og:locale:alternate"/><meta content="summary_large_image" name="twitter:card"/><meta content="Okuninushi and the Gods of Izumo: A Japanese Myth — Chiyo no Mori" name="twitter:title"/><meta content="The hare of Inaba, trials in the underworld, a land built and given up: the story of Okuninushi, Kojiki and Nihon Shoki compared." name="twitter:description"/><meta content="https://nocta-works.github.io/chiyonomori/assets/og/okuninushi-and-izumo-myths.jpg" name="twitter:image"/><style>
+  /* 依頼BP-2：共有のボタン（外部の部品は使わない） */
+  .share-row { max-width: 860px; margin: 56px auto 0; padding: 0 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .share-label { font-size: 11px; letter-spacing: 0.14em; color: var(--gold); opacity: 0.75; margin-right: 6px; }
+  .share-btn { font: inherit; font-size: 12px; letter-spacing: 0.04em; padding: 8px 16px; border-radius: 20px;
+    border: 1px solid var(--border-4); background: transparent; color: var(--tan-text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+  .share-btn:hover, .share-btn:focus-visible { border-color: var(--gold); color: var(--gold); outline: none; }
+  .share-btn[hidden] { display: none; }
+  /* 💰収益-9：共有の行の直後の「理由の文＋Ko-fiのボタン」。形・大きさは共有ボタンと同じ。文字色は金（塗りつぶしにしない）。スマホは高さ44px以上 */
+  .kofi-row { max-width: 860px; margin: 14px auto 0; padding: 0 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+  .kofi-reason { flex: 1 1 260px; margin: 0; font-size: 13px; line-height: 1.7; color: var(--tan-text); }
+  .kofi-row .kofi-btn { color: var(--gold); border-color: rgba(245,208,138,0.55); font-size: 12.5px; }
+  .kofi-row .kofi-btn:hover, .kofi-row .kofi-btn:focus-visible { border-color: var(--gold); background: rgba(245,208,138,0.08); }
+  .kofi-row .tip-glyph { width: 1.1em; height: 1.1em; margin-right: 0.45em; flex-shrink: 0; }
+  @media (max-width: 640px), (pointer: coarse) { .kofi-row .kofi-btn { min-height: 44px; box-sizing: border-box; } }   /* スマホは縦も横も（横向きは幅が640pxを超えるので、タッチの端末でも） */
+</style><style>
+  .site-bar { position: fixed; top: 10px; left: 12px; z-index: 11; display: flex; align-items: stretch; gap: 4px; max-width: calc(100% - 24px); }
+  .site-bar a, .site-bar span { min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; padding: 4px 14px;
+    border: 1px solid var(--border-4); border-radius: 24px; background: rgba(0,0,0,0.55); color: var(--tan-text); font-size: 13px; line-height: 1.2; text-decoration: none; text-align: center; white-space: nowrap; }
+  .site-bar a:hover, .site-bar a:focus-visible { border-color: var(--gold); color: var(--gold); }
+  .site-bar .site-bar-area { white-space: normal; min-width: 0; }
+  .site-bar .is-current { background: rgba(60,42,10,0.88); border-color: var(--gold); color: var(--gold); }
+  .lang-toggle { top: 10px; right: 12px; }
+  .lang-toggle .lang-btn { min-height: 44px; min-width: 44px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; text-decoration: none; }
+  @media (max-width: 640px) {
+    .site-bar { left: 8px; max-width: calc(100% - 16px); }
+    .site-bar a, .site-bar span { padding: 4px 11px; font-size: 12.5px; }
+    .lang-toggle { position: absolute; top: 62px; right: 8px; }   /* 狭い幅では帯と1行に収まらないので、言語ボタンは帯の下に置き、ページと一緒に流す */
+  }
+  .share-label, .page-footer { font-size: 12px; }
+  .article-title, .area-name { text-wrap: balance; }
+
+  .article-body, .article-lead { font-size: 16px; }
+  .article-body h3 { font-size: 17px; }
+  .article-nav-label, .article-index-item::before, .beyond-label, .torii-legend-num, .type-family, .rank-count { font-size: 12px; }
+  .article-body .beyond-basics a::before, .stack-table td .cell-label { font-size: 12px; }
+  .article-note, .diagram-note, .tt-feat, .emblem-shrines, .rank-name, .flow-branch { font-size: 13px; }
+  .article-body .beyond-basics a, .article-body .flow-outs li, .article-bridge, .article-table, .article-deeper, .beyond-desc, .flow-step, .torii-legend-row, .tt-name { font-size: 14px; }
+  .stack-table td:first-child { font-size: 15px; }
+  .article-hero { padding-top: 96px; }
+  @media (max-width: 640px) { .article-hero { padding-top: 118px; } }
+</style><noscript><style>.section,.photo-block{opacity:1!important;transform:none!important}</style></noscript><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Chiyo no Mori", "item": "https://nocta-works.github.io/chiyonomori/"}, {"@type": "ListItem", "position": 2, "name": "The gods of Izumo — how Okuninushi built a land and gave it up", "item": "https://nocta-works.github.io/chiyonomori/articles/okuninushi-and-izumo-myths.html"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "The gods of Izumo — how Okuninushi built a land and gave it up", "description": "The hare of Inaba, trials in the underworld, a land built and given up: the story of Okuninushi, Kojiki and Nihon Shoki compared.", "image": "https://nocta-works.github.io/chiyonomori/assets/og/okuninushi-and-izumo-myths.jpg", "inLanguage": "en", "url": "https://nocta-works.github.io/chiyonomori/articles/okuninushi-and-izumo-myths.html", "mainEntityOfPage": "https://nocta-works.github.io/chiyonomori/articles/okuninushi-and-izumo-myths.html", "publisher": {"@type": "Organization", "name": "Chiyo no Mori", "url": "https://nocta-works.github.io/chiyonomori/"}}</script></head>
+<body>
+<nav aria-label="Site" class="site-bar"><a class="site-bar-home" data-goatcounter-click="nav-home" href="../index.html">Chiyo no Mori</a><a class="site-bar-area" data-goatcounter-click="nav-area" href="../areas/tokyo.html">Tokyo</a><a class="site-bar-map" data-goatcounter-click="nav-map" href="../map.html#mock-app" id="back-link">Map</a></nav>
+<div class="lang-toggle"><a class="lang-btn active" data-goatcounter-click="lang-en" href="https://nocta-works.github.io/chiyonomori/articles/okuninushi-and-izumo-myths.html">EN</a><a class="lang-btn" data-goatcounter-click="lang-ja" href="https://nocta-works.github.io/chiyonomori/ja/articles/okuninushi-and-izumo-myths.html">日本語</a></div>
+<div class="article-hero">
+<span class="article-eyebrow"><a href="beyond-the-basics.html">Beyond the basics</a><span> · 4</span></span>
+<h1 class="article-title">The gods of Izumo — how Okuninushi built a land and gave it up</h1>
+<p class="article-lead"><span>Okuninushi (Ōkuninushi no Kami) is one of the most widely enshrined gods in Japan. On this map, too, more shrines enshrine this god than any other: 24 of 187.</span></p>
+<p class="article-lead"><span>Yet most of his story is written in only one of Japan's oldest histories, the Kojiki. The Nihon Shoki, the official history compiled by the state in the same age, leaves out almost all of his adventures.</span></p>
+<p class="article-lead"><span>A youngest brother, made to carry his elder brothers' baggage, is killed twice, comes through trials in the underworld, builds a land, and in the end gives it up. This page follows that story in the Kojiki and compares it with the Nihon Shoki. You can meet the gods who appear in it at shrines on this map.</span></p>
+</div>
+<div class="article-body">
+<h2 id="how"><span>How to read this page</span></h2>
+<ul><li><span>A myth is a story that has been handed down. This page says every time </span><strong><span>which of the two books</span></strong><span> it comes from.</span></li><li><span>The Kojiki (712) and the Nihon Shoki (720) were completed eight years apart. The Kojiki follows a single line as a story. The Nihon Shoki is an official history written in classical Chinese; besides its main text, it sets out other versions, each introduced as "in one writing".</span></li><li><span>The two books write the names of the same gods differently. This page uses the Kojiki's forms, and switches to the Nihon Shoki's forms only where it tells the Nihon Shoki's version.</span></li></ul>
+<h2 id="gods"><span>The gods in the story</span></h2>
+<div class="table-wrap"><table class="article-table stack-table gods-table"><thead><tr><th><span>God</span></th><th><span>Who they are</span></th><th><span>Shrines on this map</span></th></tr></thead><tbody>
+<tr><td><span class="god-name">Okuninushi</span><span class="yomi">(Ōkuninushi no Kami)</span></td><td><span class="cell-label">Who they are</span><span>The central figure of this page. The Kojiki gives him five names: Okuninushi, Onamuji (Ōnamuji), Ashihara-no-Shikoo, Yachihoko and Utsushikunitama. As a young god he is called Onamuji.</span></td><td><span class="cell-label">Shrines on this map</span><a href="../map.html?shrine=島根|出雲大社#mock-app">Izumo Taisha</a><span>, </span><a href="../shrines/musashi-hikawa-jinja.html">Musashi Ichinomiya Hikawa Jinja</a><span>, </span><a href="../shrines/kanda-myojin.html">Kanda Jinja</a><span>, </span><a href="../shrines/okunitama-jinja.html">Okunitama Jinja</a><span>, </span><a href="../shrines/izumo-sagami.html">Izumo Taisha Sagami Bunshi</a><span> and others (see the list below)</span></td></tr>
+<tr><td><span class="god-name">Susanoo</span><span class="yomi">(Susanoo no Mikoto)</span></td><td><span class="cell-label">Who they are</span><span>Okuninushi's ancestor, the god who slew the eight-headed serpent. He now lives in Ne-no-Katasukuni, the land below the earth.</span></td><td><span class="cell-label">Shrines on this map</span><a href="../shrines/musashi-hikawa-jinja.html">Musashi Ichinomiya Hikawa Jinja</a><span>, </span><a href="../map.html?shrine=京都|八坂神社#mock-app">Yasaka Jinja</a><span>, </span><a href="../map.html?shrine=島根|八重垣神社#mock-app">Yaegaki Jinja</a><span> and others</span></td></tr>
+<tr><td><span class="god-name">Suseribime</span><span class="yomi">(Suseribime no Mikoto)</span></td><td><span class="cell-label">Who they are</span><span>Susanoo's daughter. She becomes Okuninushi's principal wife.</span></td><td><span class="cell-label">Shrines on this map</span><span>—</span></td></tr>
+<tr><td><span class="god-name">Yakamihime</span><span class="yomi"></span></td><td><span class="cell-label">Who they are</span><span>A princess of Inaba. All the brother gods wanted to marry her.</span></td><td><span class="cell-label">Shrines on this map</span><span>—</span></td></tr>
+<tr><td><span class="god-name">Sukunabikona</span><span class="yomi">(Sukunabikona no Kami)</span></td><td><span class="cell-label">Who they are</span><span>A tiny god who comes from across the sea in a tiny boat and builds the land with Okuninushi.</span></td><td><span class="cell-label">Shrines on this map</span><a href="../shrines/kanda-myojin.html">Kanda Jinja</a><span>, </span><a href="../map.html?shrine=北海道|北海道神宮#mock-app">Hokkaido Jingu</a><span>, </span><a href="../shrines/mitake-jinja.html">Musashi Mitake Jinja</a><span>, </span><a href="../shrines/fuda-tenjinja.html">Fuda Tenjinsha</a><span> and others</span></td></tr>
+<tr><td><span class="god-name">Omononushi</span><span class="yomi">(Ōmononushi no Kami)</span></td><td><span class="cell-label">Who they are</span><span>The god who comes lighting up the sea. He is enshrined on Mount Miwa.</span></td><td><span class="cell-label">Shrines on this map</span><a href="../map.html?shrine=奈良|大神神社#mock-app">Omiwa Jinja</a><span>, </span><a href="../map.html?shrine=香川|金刀比羅宮#mock-app">Kotohira-gu</a><span>, </span><a href="../shrines/toranomon-kotohira.html">Toranomon Kotohira-gu</a><span> and others</span></td></tr>
+<tr><td><span class="god-name">Kotoshironushi</span><span class="yomi">(Kotoshironushi no Kami)</span></td><td><span class="cell-label">Who they are</span><span>A son of Okuninushi. At the handing over of the land, he is the first to say yes.</span></td><td><span class="cell-label">Shrines on this map</span><a href="../map.html?shrine=静岡|三嶋大社#mock-app">Mishima Taisha</a><span>, </span><a href="../map.html?shrine=大阪|今宮戎神社#mock-app">Imamiya Ebisu Jinja</a><span>, </span><a href="../shrines/izumo-sagami.html">Izumo Taisha Sagami Bunshi</a><span> and others</span></td></tr>
+<tr><td><span class="god-name">Takeminakata</span><span class="yomi">(Takeminakata no Kami)</span></td><td><span class="cell-label">Who they are</span><span>A son of Okuninushi. He alone resists by force.</span></td><td><span class="cell-label">Shrines on this map</span><a href="../shrines/suwa-taisha.html">Suwa Taisha</a></td></tr>
+<tr><td><span class="god-name">Takemikazuchi</span><span class="yomi">(Takemikazuchi no Kami)</span></td><td><span class="cell-label">Who they are</span><span>The last envoy from heaven, a god of the sword.</span></td><td><span class="cell-label">Shrines on this map</span><a href="../shrines/kashima-jingu.html">Kashima Jingu</a></td></tr>
+<tr><td><span class="god-name">Ame-no-Torifune</span><span class="yomi">(Ame no Torifune no Kami)</span></td><td><span class="cell-label">Who they are</span><span>The god who accompanies Takemikazuchi in the Kojiki.</span></td><td><span class="cell-label">Shrines on this map</span><span>— (not on this map; enshrined at Ikisu Jinja)</span></td></tr>
+<tr><td><span class="god-name">Futsunushi</span><span class="yomi">(Futsunushi no Kami)</span></td><td><span class="cell-label">Who they are</span><span>The envoy paired with Takemikazuchi in the Nihon Shoki. </span><strong><span>He does not appear in the Kojiki.</span></strong></td><td><span class="cell-label">Shrines on this map</span><a href="../shrines/katori-jingu.html">Katori Jingu</a></td></tr>
+</tbody></table></div>
+<h2 id="family"><span>Family tree</span></h2>
+<div class="gen" id="gen">
+<div class="gen-card"><p class="gen-label"><span>Okuninushi's descent</span>　<span class="src-tag src-kojiki">Kojiki</span></p>
+<div class="gen-chain"><span class="gen-node">Susanoo</span><span class="gen-rel">= Kushinadahime</span><span class="gen-arrow">→</span><span class="gen-node">Yashimajinumi</span><span class="gen-arrow">→</span><span class="gen-node">Fuha-no-Mojikunusunu</span><span class="gen-arrow">→</span><span class="gen-node">Fukabuchi-no-Mizuyarehana</span><span class="gen-arrow">→</span><span class="gen-node">Omizunu</span><span class="gen-arrow">→</span><span class="gen-node">Ame-no-Fuyukinu</span><span class="gen-arrow">→</span><span class="gen-node main">Okuninushi</span></div>
+<p class="gen-note">The sixth generation from Susanoo.</p>
+</div>
+<div class="gen-card"><p class="gen-label"><span>Around Okuninushi</span>　<span class="src-tag src-kojiki">Kojiki</span></p>
+<div class="gen-row"><span class="gen-rel">Wife</span><span class="gen-node">Suseribime</span><span class="gen-note">Susanoo's daughter (the daughter of a distant ancestor)</span></div>
+<div class="gen-row"><span class="gen-rel">Wife</span><span class="gen-node">Yakamihime</span><span class="gen-arrow">→</span><span class="gen-node">Kinomata</span></div>
+<div class="gen-row"><span class="gen-rel">Wife</span><span class="gen-node">Nunakawahime</span><span class="gen-note">A princess of Koshi. And others</span></div>
+<div class="gen-row"><span class="gen-rel">Children</span><span class="gen-node">Kotoshironushi</span><span class="gen-node">Takeminakata</span><span class="gen-node">Shitateruhime</span><span class="gen-note">and others</span></div>
+<div class="gen-row"><span class="gen-rel">Partner in building the land</span><span class="gen-node sky">Kamimusubi</span><span class="gen-note">a god of heaven</span><span class="gen-arrow">→</span><span class="gen-node">Sukunabikona</span></div>
+</div>
+<div class="gen-card"><p class="gen-label"><span>The side of heaven (the envoys)</span>　<span class="src-tag src-kojiki">Kojiki</span></p>
+<div class="gen-chain"><span class="gen-node sky">Amaterasu</span><span class="gen-node sky">Takamimusubi</span><span class="gen-arrow">→ send envoys →</span><span class="gen-node">Ame-no-Hohi</span><span class="gen-arrow">→</span><span class="gen-node">Ame-no-Wakahiko</span><span class="gen-arrow">→</span><span class="gen-node main">Takemikazuchi</span><span class="gen-rel">+</span><span class="gen-node">Ame-no-Torifune</span></div>
+<p class="gen-note">The first two send no report. The third, Takemikazuchi, settles the handing over.</p>
+</div>
+<div class="gen-card"><p class="gen-label"><span>In the main text of the Nihon Shoki</span>　<span class="src-tag src-nihon">Nihon Shoki</span></p>
+<div class="gen-chain"><span class="gen-node">Susanoo</span><span class="gen-arrow">→ (born as his son) →</span><span class="gen-node main">Onamuchi</span></div>
+<p class="gen-note">Some of the other writings make him a later descendant.</p>
+</div>
+</div>
+<h2 id="story"><span>The story</span> <span class="src-tag src-kojiki">Kojiki</span></h2>
+<h3 id="s1"><span class="step-no">1</span><span>The youngest brother with the baggage — the white hare of Inaba</span> <span class="src-tag src-kojiki">Kojiki</span></h3>
+<p><span>Okuninushi had a great many brother gods, called the Yasogami, the eighty gods. Each of them wanted to marry Yakamihime of Inaba. When they set out for Inaba together, they made Onamuji, the young Okuninushi, carry the bag, and took him along as their attendant.</span></p>
+<p><span>At Cape Keta a hare lay stripped of its fur. It had wanted to cross over from the island of Oki, so it tricked the wani, creatures of the sea: "Let us count whose clan is larger, yours or mine. Line up from the island to the cape. I will step across your backs and count you as I go." Just before it reached the shore it said, "You have been fooled." At once the last wani seized it and tore off all its skin.</span></p>
+<p><span>The brothers, who were walking ahead, told the hare to bathe in seawater and lie on a hilltop in the wind. It did as it was told, and as the salt dried, its skin split.</span></p>
+<p><span>Last came Onamuji with the bag. He told it: "Go to the mouth of the river, wash your body in fresh water, spread out the pollen of cattails and roll on it." The hare's body was restored. It said: "Your brothers will not win Yakamihime. Though you carry the bag, you will."</span></p>
+<p><span>The Kojiki calls this hare the white hare of Inaba, and says that it is now called the hare god.</span></p>
+<div class="photo-pair"><figure class="myth-fig"><img alt="A stone hare in the grounds of Izumo Taisha Sagami Bunshi (Hadano, Kanagawa)." height="1125" loading="lazy" src="../assets/myth-izumo-rabbit1.jpg" width="900"/><figcaption>A stone hare in the grounds of Izumo Taisha Sagami Bunshi (Hadano, Kanagawa).</figcaption></figure><figure class="myth-fig"><img alt="A standing hare in the same grounds." decoding="async" height="1125" loading="lazy" src="../assets/myth-izumo-rabbit2.jpg" width="900"/><figcaption>A standing hare in the same grounds.</figcaption></figure></div>
+<h3 id="s2"><span class="step-no">2</span><span>Killed twice — persecuted by the eighty gods</span> <span class="src-tag src-kojiki">Kojiki</span></h3>
+<p><span>Yakamihime told the brothers, "I will marry Onamuji." In their anger they set out to kill him.</span></p>
+<p><span>At Mount Tema in Hoki they said, "We will drive a red boar down; catch it at the bottom." Then they heated a great stone shaped like a boar and rolled it down. Onamuji caught it, was burned fast to it and died. His mother went up to heaven in tears and appealed to Kamimusubi (Kamimusuhi no Kami), who sent two shellfish princesses to bring him back to life.</span></p>
+<p><span>Next the brothers split a great tree, drove in a wedge, made him step into the cleft, knocked out the wedge and crushed him to death. His mother found him again, revived him and said, "If you stay here, your brothers will destroy you in the end." She sent him away to a god in the land of Ki, but the brothers caught up with him there too. At last he was told: "Go to Ne-no-Katasukuni, where Susanoo is."</span></p>
+<h3 id="s3"><span class="step-no">3</span><span>Trials in the underworld — Susanoo and Suseribime</span> <span class="src-tag src-kojiki">Kojiki</span></h3>
+<p><span>In Ne-no-Katasukuni, Susanoo's daughter Suseribime came out to meet him. Their eyes met, and they understood each other. She told her father, "A beautiful god has come." Susanoo took one look at him, said, "This is Ashihara-no-Shikoo," and put him to the test.</span></p>
+<ul><li><span>On the first night he was put to sleep in a room of snakes. Suseribime secretly gave him a hire, a scarf worn over the shoulders. He waved it three times and the snakes grew quiet.</span></li><li><span>On the second night it was a room of centipedes and wasps. The same kind of scarf saw him through.</span></li><li><span>The third time, he was told to fetch a humming arrow shot into a field. As soon as he went in, the field was set on fire. With nowhere to run, he saw a mouse come out, and it said, "Inside is hollow, outside is narrow": roomy within, tight at the mouth. He dropped into the hole at his feet and hid while the fire passed. The mouse brought him the arrow in its mouth.</span></li><li><span>Last, he was told to pick the lice from Susanoo's head. What he found there were centipedes. He chewed the muku berries and red clay that Suseribime had given him and spat them out. Susanoo believed he was biting the centipedes to pieces, thought him a dear fellow, and fell asleep.</span></li></ul>
+<p><span>While Susanoo slept, he tied the god's hair to the rafters, blocked the door with a great rock, took Suseribime on his back, and fled with Susanoo's sword of life, his bow and arrows of life and his heavenly speaking koto. The koto brushed a tree and the earth rang. Susanoo woke, but while he was untying his hair the two got far away.</span></p>
+<p><span>Susanoo chased them as far as Yomotsu Hirasaka, the slope at the border of the land of the dead, and shouted from far off: Drive your brothers away with that sword and bow. </span><strong><span>You shall be Okuninushi, master of the great land.</span></strong><span> Make my daughter your principal wife, and live at the foot of Mount Uka in a palace with thick pillars and crossed roof beams so high that they reach the Plain of High Heaven. "You rascal."</span></p>
+<p><span>With that sword and bow he drove off his brothers, and for the first time made a land. Yakamihime married him as promised, but she feared Suseribime, the principal wife. She left the child she had borne wedged in the fork of a tree and went home. The child is called Kinomata, the god of the tree fork.</span></p>
+<p><span>(Under the name Yachihoko, he courts Nunakawahime of the far land of Koshi in song, and Suseribime is fiercely jealous. The Kojiki tells this part as an exchange of songs.)</span></p>
+<aside class="margin-note"><span>A girl's father sets impossible tasks, and the suitor solves them with her help and marries her. Folklorists in Japan call this type nandai-muko, the son-in-law and the difficult tasks, and it is often found in folktales abroad too. The Encyclopedia Nipponica gives the Kojiki story of Okuninushi and Suseribime as an old example of it.</span></aside>
+<h3 id="s4"><span class="step-no">4</span><span>Building the land — a tiny god, and a god who lit up the sea</span> <span class="src-tag src-kojiki">Kojiki</span></h3>
+<p><span>When Okuninushi was at Cape Miho in Izumo, a tiny god came over the waves in a boat made from a seed pod of the kagaimo vine, wearing the whole skin of a goose. Asked his name, he did not answer. None of the attendant gods knew him either.</span></p>
+<p><span>A toad said, "Kuebiko will surely know." Kuebiko, the scarecrow, is a god who cannot walk but knows everything under heaven. Kuebiko answered, "He is Sukunabikona, a child of Kamimusubi." Kamimusubi said, "He is indeed my child, the one who slipped through between my fingers. Become brothers, and build and strengthen the land."</span></p>
+<p><span>The two worked together to build and strengthen the land. In time Sukunabikona crossed over to Tokoyo, the everlasting land beyond the sea.</span></p>
+<p><span>Okuninushi grieved: "How can I build this land alone?" Just then a god came, lighting up the sea. "If you worship me well, I will finish building the land with you." Asked how he wished to be worshipped, he answered, "Worship me on the eastern mountain of the ranges that surround Yamato like a green fence." The Kojiki says that this is the god on Mount Mimoro. It does not name him here, but the god of Mimoro, which is Mount Miwa, is held to be Omononushi, enshrined today at </span><a href="../map.html?shrine=奈良|大神神社#mock-app">Omiwa Jinja</a><span>.</span></p>
+<h3 id="s5"><span class="step-no">5</span><span>Giving up the land — the third envoy</span> <span class="src-tag src-kojiki">Kojiki</span></h3>
+<p><span>The gods of heaven, Amaterasu (Amaterasu Ōmikami) and Takamimusubi (Takamimusuhi no Kami), decreed that the land on earth was to be ruled by the descendants of Amaterasu. They sent envoys to Okuninushi.</span></p>
+<ul><li><span>The first envoy, </span><strong><span>Ame-no-Hohi</span></strong><span>, went over to Okuninushi's side and sent no report for three years.</span></li><li><span>The second, </span><strong><span>Ame-no-Wakahiko</span></strong><span>, married Okuninushi's daughter Shitateruhime, hoped to take the land for himself and sent no report for eight years. He shot dead a pheasant that came to find out what he was doing, and the arrow passed through its breast and reached heaven. Takamimusubi threw it back, saying, "If he shot this with a rebel heart, let it strike him." It struck Ame-no-Wakahiko in the chest as he lay in bed in the morning, and he died.</span></li><li><span>The third was </span><strong><span>Takemikazuchi</span></strong><span>. The Kojiki says that </span><strong><span>Ame-no-Torifune was sent with him</span></strong><span>. The two came down to the small beach of Izasa in Izumo. They drew a sword ten hand-breadths long, stood it upside down on the crest of a wave, sat cross-legged on its point and asked Okuninushi: "It has been decreed that this land shall be ruled by the descendants of Amaterasu. What is in your heart?"</span></li></ul>
+<p><span>Okuninushi answered, "I cannot say. My son Kotoshironushi will answer." Kotoshironushi was fishing at Cape Miho. When Ame-no-Torifune went to fetch him, he said, "It is an awesome thing. Let this land be given to the child of the heavenly gods." Then he stamped on the boat he had come in so that it tipped over, and hid himself within a fence of green branches.</span></p>
+<p><span>"Is there another son who will speak?" There was one more: </span><strong><span>Takeminakata</span></strong><span>. He came carrying in one hand a rock that it would take a thousand people to pull, and said, "Who is that whispering in my land? Let us try our strength." When Takeminakata seized Takemikazuchi's hand, it turned into a column of ice, then into a sword blade. As Takeminakata drew back, Takemikazuchi took his hand in turn, crushed it as one would pull up a young reed, and flung him away.</span></p>
+<p><span>Takeminakata fled. Takemikazuchi pursued him and caught him at the lake of Suwa in Shinano. On the point of being killed, Takeminakata said, "Do not kill me. </span><strong><span>I will go nowhere beyond this land.</span></strong><span> Nor will I go against the words of my father and brother. This land is yours."</span></p>
+<p><span>Hearing that both his sons had submitted, Okuninushi too gave up the land, on one condition: </span><strong><span>if I am worshipped in a palace like the dwelling of the heavenly gods' own child, with thick pillars set on the bedrock and crossed roof beams reaching the Plain of High Heaven</span></strong><span>, I will withdraw into the unseen world and serve.</span></p>
+<p><span>(This palace reaching to heaven is told of as the origin of Izumo Taisha. The shrine's own account of its founding also says that after giving up the land Okuninushi came to rest in this great sanctuary, and that the Kojiki and the Nihon Shoki record pillars reaching the bedrock and crossed beams piercing the clouds.)</span></p>
+<figure class="myth-fig wide"><img alt="A torii in the grounds of Izumo Taisha Sagami Bunshi. Okuninushi is enshrined here with Kotoshironushi, the first to say yes at the handing over of the land." decoding="async" height="675" loading="lazy" src="../assets/myth-izumo-hero.jpg" width="1200"/><figcaption>A torii in the grounds of Izumo Taisha Sagami Bunshi. Okuninushi is enshrined here with Kotoshironushi, the first to say yes at the handing over of the land.</figcaption></figure>
+<h2 id="nihonshoki"><span>In the Nihon Shoki — the same god with another face</span> <span class="src-tag src-nihon">Nihon Shoki</span></h2>
+<p><span>Almost everything told so far is found only in the Kojiki.</span></p>
+<ul><li><strong><span>In the main text of the Nihon Shoki, Okuninushi (called there Onamuchi, Ōnamuchi) appears only twice</span></strong><span>: when he is born as Susanoo's son, and when he gives up the land.</span></li><li><span>The hare, the two deaths at his brothers' hands, the trials in the land below and the courtship songs </span><strong><span>are nowhere in the Nihon Shoki, neither in the main text nor in the other writings.</span></strong></li><li><span>The building of the land with Sukunahikona is not in the main text, only in one of the other writings. It says that the two gods established ways of healing sickness for people and livestock, and charms to ward off harm from birds, beasts and insects. The god who cured a single hare in the Kojiki is here one of the two gods who set out the ways of healing.</span></li><li><span>Even the name Okuninushi appears in the Nihon Shoki only in one of the other writings. That writing lists further names: Omononushi, Kunitsukuri Onamuchi, Ashihara Shikoo, Yachihoko, Okunitama and Utsushikunitama. </span><strong><span>Omononushi, a separate god who came from the sea in the Kojiki, is here another name of Okuninushi.</span></strong><span></span></li></ul>
+<p><span>The handing over of the land is in the main text of the Nihon Shoki too. The envoys, however, are different.</span></p>
+<div class="table-wrap"><table class="article-table stack-table"><thead><tr><th></th><th><span>Kojiki</span></th><th><span>Nihon Shoki, main text</span></th></tr></thead><tbody>
+<tr><td><span>Envoys from heaven</span></td><td><span class="cell-label">Kojiki</span><strong><span>Takemikazuchi and Ame-no-Torifune</span></strong></td><td><span class="cell-label">Nihon Shoki, main text</span><strong><span>Futsunushi and Takemikazuchi</span></strong><span>. Futsunushi is chosen first; Takemikazuchi puts himself forward and joins him.</span></td></tr>
+<tr><td><span>The son who resists</span></td><td><span class="cell-label">Kojiki</span><strong><span>Takeminakata</span></strong><span> (flees to Suwa)</span></td><td><span class="cell-label">Nihon Shoki, main text</span><strong><span>None</span></strong><span> (Takeminakata never appears in the Nihon Shoki)</span></td></tr>
+<tr><td><span>What Okuninushi hands over</span></td><td><span class="cell-label">Kojiki</span><span>(He asks for a palace)</span></td><td><span class="cell-label">Nihon Shoki, main text</span><span>The broad spear he leaned on when he pacified the land</span></td></tr>
+</tbody></table></div>
+<p><strong><span>Futsunushi does not appear in the Kojiki. Takeminakata does not appear in the Nihon Shoki.</span></strong><span> The only trace of the god of Suwa in the Nihon Shoki is a single line, much later, saying that in 691 envoys were sent to worship the god of Suwa in Shinano.</span></p>
+<h3 id="names"><span>How the names are written</span></h3>
+<div class="table-wrap"><table class="article-table stack-table"><thead><tr><th><span>Kojiki</span></th><th><span>Nihon Shoki</span></th></tr></thead><tbody>
+<tr><td><span class="cell-label">Kojiki</span><span>須佐之男命 (Susanoo)</span></td><td><span class="cell-label">Nihon Shoki</span><span>素戔嗚尊 (Susanoo)</span></td></tr>
+<tr><td><span class="cell-label">Kojiki</span><span>大国主神 (Okuninushi; as a young god, 大穴牟遅神, Onamuji)</span></td><td><span class="cell-label">Nihon Shoki</span><span>大己貴神 (Onamuchi; the name Okuninushi only in the other writings)</span></td></tr>
+<tr><td><span class="cell-label">Kojiki</span><span>少名毘古那神 (Sukunabikona)</span></td><td><span class="cell-label">Nihon Shoki</span><span>少彦名命 (Sukunahikona)</span></td></tr>
+<tr><td><span class="cell-label">Kojiki</span><span>建御雷神 (Takemikazuchi)</span></td><td><span class="cell-label">Nihon Shoki</span><span>武甕槌神 (Takemikazuchi)</span></td></tr>
+</tbody></table></div>
+<p><span>Shrines use both ways of writing when they name their gods. That is why the same god can appear under different names in the pop-ups on this map.</span></p>
+<h2 id="walk"><span>Walking the difference — Kashima, Katori and Suwa</span></h2>
+<p><span>At three shrines you can reach from the Kanto region, the difference between the two books is still there to see.</span></p>
+<div class="photo-trio"><figure class="myth-fig"><img alt="Kashima Jingu: the fence and torii around the kaname-ishi stone." decoding="async" height="1125" loading="lazy" src="../assets/myth-kashima-kaname.jpg" width="900"/><figcaption>Kashima Jingu: the fence and torii around the kaname-ishi stone.</figcaption></figure><figure class="myth-fig"><img alt="The vermilion tower gate of Katori Jingu." decoding="async" height="1125" loading="lazy" src="../assets/myth-katori-romon.jpg" width="900"/><figcaption>The vermilion tower gate of Katori Jingu.</figcaption></figure><figure class="myth-fig"><img alt="An onbashira pillar at Suwa Taisha (Harumiya)." decoding="async" height="1125" loading="lazy" src="../assets/myth-suwa-onbashira.jpg" width="900"/><figcaption>An onbashira pillar at Suwa Taisha (Harumiya).</figcaption></figure></div>
+<ul><li><a href="../shrines/kashima-jingu.html">Kashima Jingu</a><span> (Ibaraki) enshrines Takemikazuchi, who </span><strong><span>appears in both books</span></strong><span> and leads the handing over of the land.</span></li><li><a href="../shrines/katori-jingu.html">Katori Jingu</a><span> (Chiba) enshrines Futsunushi, an envoy who </span><strong><span>appears only in the Nihon Shoki</span></strong><span>. In its main text, Futsunushi was the one the heavenly gods chose first. Takemikazuchi heard this and protested, "Is Futsunushi the only hero? Am I not a hero?", and so the two went together.</span></li><li><a href="../shrines/suwa-taisha.html">Suwa Taisha</a><span> (Nagano) enshrines Takeminakata, a god found </span><strong><span>only in the Kojiki</span></strong><span>. He is in the very land of Suwa where he swore to go nowhere else.</span></li></ul>
+<p><span>(Ame-no-Torifune, who went with Takemikazuchi in the Kojiki, is enshrined at Ikisu Jinja near Kashima and Katori. That shrine is not on this map.)</span></p><p><span>The gods of Kashima and Katori are the ones who demanded the land. The god of Suwa is the one who was pressed, fled and stayed there. The winners and the loser of one and the same story are both worshipped at shrines today.</span></p><p><span>Kashima, Katori and Ikisu have long been called the three shrines of the eastern provinces (Togoku Sanja). </span><strong><span>Futsunushi, the envoy of the Nihon Shoki, and Ame-no-Torifune, Takemikazuchi's companion in the Kojiki, are among the same three.</span></strong></p>
+<h2 id="shrines"><span>Shrines on this map where you can meet them</span></h2>
+<p class="article-note-top"><span>Of the 187 shrines on this map, these name the god among their deities. A shrine's name leads to its own page where there is one, and otherwise to its place on the map.</span></p>
+<ul><li><strong><span>Okuninushi (including Onamuchi and Onamuji)</span></strong><span>: </span><a href="../map.html?shrine=島根|出雲大社#mock-app">Izumo Taisha</a><span> (Shimane)</span><span>, </span><a href="../shrines/musashi-hikawa-jinja.html">Musashi Ichinomiya Hikawa Jinja</a><span> (Saitama)</span><span>, </span><a href="../shrines/kanda-myojin.html">Kanda Jinja</a><span> (Tokyo)</span><span>, </span><a href="../shrines/okunitama-jinja.html">Okunitama Jinja</a><span> (Tokyo)</span><span>, </span><a href="../shrines/mitake-jinja.html">Musashi Mitake Jinja</a><span> (Tokyo)</span><span>, </span><a href="../shrines/izumo-sagami.html">Izumo Taisha Sagami Bunshi</a><span> (Kanagawa)</span><span>, </span><a href="../map.html?shrine=石川|気多大社#mock-app">Keta Taisha</a><span> (Ishikawa)</span><span>, </span><a href="../map.html?shrine=富山|気多神社#mock-app">Keta Jinja</a><span> (Toyama)</span><span>, </span><a href="../map.html?shrine=富山|高瀬神社#mock-app">Takase Jinja</a><span> (Toyama)</span><span>, </span><a href="../map.html?shrine=新潟|居多神社#mock-app">Koda Jinja</a><span> (Niigata)</span><span>, </span><a href="../map.html?shrine=栃木|日光二荒山神社#mock-app">Nikko Futarasan Jinja</a><span> (Tochigi)</span><span>, </span><a href="../map.html?shrine=群馬|赤城神社#mock-app">Akagi Jinja</a><span> (Gunma)</span><span>, </span><a href="../map.html?shrine=愛知|砥鹿神社#mock-app">Toga Jinja</a><span> (Aichi)</span><span>, </span><a href="../map.html?shrine=静岡|小國神社#mock-app">Okuni Jinja</a><span> (Shizuoka)</span><span>, </span><a href="../map.html?shrine=滋賀|建部大社#mock-app">Takebe Taisha</a><span> (Shiga)</span><span>, </span><a href="../map.html?shrine=京都|出雲大神宮#mock-app">Izumo Daijingu</a><span> (Kyoto)</span><span>, </span><a href="../map.html?shrine=兵庫|伊和神社#mock-app">Iwa Jinja</a><span> (Hyogo)</span><span>, </span><a href="../map.html?shrine=鳥取|大神山神社#mock-app">Ogamiyama Jinja</a><span> (Tottori)</span><span>, </span><a href="../map.html?shrine=島根|八重垣神社#mock-app">Yaegaki Jinja</a><span> (Shimane)</span><span>, </span><a href="../map.html?shrine=宮崎|都農神社#mock-app">Tsuno Jinja</a><span> (Miyazaki)</span><span>, </span><a href="../map.html?shrine=北海道|北海道神宮#mock-app">Hokkaido Jingu</a><span> (Hokkaido)</span><span>, </span><a href="../map.html?shrine=秋田|太平山三吉神社#mock-app">Taiheizan Sankichi Jinja</a><span> (Akita)</span><span>, </span><a href="../map.html?shrine=長野|矢彦神社#mock-app">Yahiko Jinja</a><span> (Tatsuno, Nagano)</span><span>, </span><a href="../map.html?shrine=千葉|二宮神社（船橋）#mock-app">Ninomiya Jinja</a><span> (Funabashi, Chiba)</span></li><li><strong><span>Sukunabikona (Sukunahikona in the Nihon Shoki)</span></strong><span>: </span><a href="../shrines/kanda-myojin.html">Kanda Jinja</a><span> (Tokyo)</span><span>, </span><a href="../map.html?shrine=北海道|北海道神宮#mock-app">Hokkaido Jingu</a><span> (Hokkaido)</span><span>, </span><a href="../shrines/mitake-jinja.html">Musashi Mitake Jinja</a><span> (Tokyo)</span><span>, </span><a href="../shrines/fuda-tenjinja.html">Fuda Tenjinsha</a><span> (Tokyo)</span><span>, </span><a href="../map.html?shrine=三重|敢國神社#mock-app">Aekuni Jinja</a><span> (Mie)</span><span>, </span><a href="../map.html?shrine=秋田|太平山三吉神社#mock-app">Taiheizan Sankichi Jinja</a><span> (Akita)</span><span>, </span><a href="../map.html?shrine=兵庫|荒田神社#mock-app">Arata Jinja</a><span> (Hyogo)</span></li><li><strong><span>Omononushi</span></strong><span>: </span><a href="../map.html?shrine=奈良|大神神社#mock-app">Omiwa Jinja</a><span> (Nara)</span><span>, </span><a href="../map.html?shrine=滋賀|日吉大社#mock-app">Hiyoshi Taisha</a><span> (Shiga)</span><span>, </span><a href="../map.html?shrine=山梨|美和神社#mock-app">Miwa Jinja</a><span> (Yamanashi)</span><span>, </span><a href="../map.html?shrine=香川|金刀比羅宮#mock-app">Kotohira-gu</a><span> (Kagawa)</span><span>, </span><a href="../shrines/toranomon-kotohira.html">Toranomon Kotohira-gu</a><span> (Tokyo)</span></li><li><strong><span>Kotoshironushi</span></strong><span>: </span><a href="../map.html?shrine=静岡|三嶋大社#mock-app">Mishima Taisha</a><span> (Shizuoka)</span><span>, </span><a href="../map.html?shrine=大阪|今宮戎神社#mock-app">Imamiya Ebisu Jinja</a><span> (Osaka)</span><span>, </span><a href="../shrines/izumo-sagami.html">Izumo Taisha Sagami Bunshi</a><span> (Kanagawa)</span><span>, </span><a href="../map.html?shrine=長野|矢彦神社#mock-app">Yahiko Jinja</a><span> (Tatsuno, Nagano)</span></li><li><strong><span>Takeminakata</span></strong><span>: </span><a href="../shrines/suwa-taisha.html">Suwa Taisha, Honmiya</a><span> (Nagano)</span><span>, </span><a href="../map.html?shrine=新潟|居多神社#mock-app">Koda Jinja</a><span> (Niigata)</span><span>, </span><a href="../map.html?shrine=長野|小野神社#mock-app">Ono Jinja</a><span> (Shiojiri, Nagano)</span></li><li><strong><span>Takemikazuchi</span></strong><span>: </span><a href="../shrines/kashima-jingu.html">Kashima Jingu</a><span> (Ibaraki)</span><span>, </span><a href="../map.html?shrine=奈良|春日大社#mock-app">Kasuga Taisha</a><span> (Nara)</span><span>, </span><a href="../map.html?shrine=宮城|鹽竈神社#mock-app">Shiogama Jinja</a><span> (Miyagi)</span></li><li><strong><span>Futsunushi</span></strong><span>: </span><a href="../shrines/katori-jingu.html">Katori Jingu</a><span> (Chiba)</span><span>, </span><a href="../map.html?shrine=奈良|春日大社#mock-app">Kasuga Taisha</a><span> (Nara)</span><span>, </span><a href="../map.html?shrine=宮城|鹽竈神社#mock-app">Shiogama Jinja</a><span> (Miyagi)</span><span>, </span><a href="../map.html?shrine=群馬|貫前神社#mock-app">Nukisaki Jinja</a><span> (Gunma)</span></li><li><strong><span>Susanoo and Kushinadahime</span></strong><span>: </span><a href="../shrines/musashi-hikawa-jinja.html">Musashi Ichinomiya Hikawa Jinja</a><span> (Saitama)</span><span>, </span><a href="../map.html?shrine=京都|八坂神社#mock-app">Yasaka Jinja</a><span> (Kyoto)</span><span>, </span><a href="../map.html?shrine=島根|八重垣神社#mock-app">Yaegaki Jinja</a><span> (Shimane)</span><span>, </span><a href="../map.html?shrine=埼玉|金鑚神社#mock-app">Kanasana Jinja</a><span> (Saitama)</span><span>, </span><a href="../map.html?shrine=千葉|二宮神社（船橋）#mock-app">Ninomiya Jinja</a><span> (Funabashi, Chiba)</span><span>, </span><a href="../map.html?shrine=福岡|櫛田神社#mock-app">Kushida Jinja</a><span> (Fukuoka)</span><span>, </span><a href="../map.html?shrine=兵庫|荒田神社#mock-app">Arata Jinja</a><span> (Hyogo)</span></li></ul>
+<p><span>Okunitama Jinja in Fuchu, Tokyo, states officially that its god, Okunitama no Okami, is the same god as Okuninushi of Izumo. One of the other writings in the Nihon Shoki likewise lists Okunitama among Okuninushi's names.</span></p>
+<h2 id="sources"><span>Sources</span></h2>
+<ul class="myth-sources"><li><span>Kojiki: Kokugakuin University, Kojiki Viewer (modern Japanese translation) </span><a href="https://kojiki.kokugakuin.ac.jp/" rel="noopener noreferrer" target="_blank">https://kojiki.kokugakuin.ac.jp/</a></li><li><span>Nihon Shoki: W. G. Aston, Nihongi (1896)</span></li><li><span>Dictionaries via Kotobank (Encyclopedia Nipponica, World Encyclopedia and others): entries on Okuninushi, Futsunushi, Takeminakata, the white hare of Inaba, Suseribime, Sukunabikona, nandai-muko and Ikisu Jinja (also Nihon Rekishi Chimei Taikei and Nihon Kokugo Daijiten)</span></li><li><span>Izumo Taisha, account of the shrine's founding </span><a href="https://izumooyashiro.or.jp/about/history" rel="noopener noreferrer" target="_blank">https://izumooyashiro.or.jp/about/history</a></li><li><span>Okunitama Jinja </span><a href="https://www.ookunitamajinja.or.jp/" rel="noopener noreferrer" target="_blank">https://www.ookunitamajinja.or.jp/</a></li><li><span>Shimane Prefecture, lecture materials on ancient Izumo</span></li></ul>
+</div>
+<div class="share-row" data-share=""><span class="share-label">Share this page</span><button class="share-btn" data-goatcounter-click="share" data-share-native="" hidden="" type="button">Share</button><button class="share-btn" data-done="Copied" data-goatcounter-click="share" data-share-copy="" type="button">Copy link</button><a class="share-btn" data-goatcounter-click="share" data-share-pin="" href="https://www.pinterest.com/pin/create/button/?url=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Farticles%2Fokuninushi-and-izumo-myths.html&amp;media=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fassets%2Fog%2Fokuninushi-and-izumo-myths.jpg&amp;description=Okuninushi%20and%20the%20Gods%20of%20Izumo%3A%20A%20Japanese%20Myth%20%E2%80%94%20Chiyo%20no%20Mori" rel="noopener noreferrer" target="_blank">Save to Pinterest</a></div><div class="kofi-row"><p class="kofi-reason">Chiyo no Mori is independent and ad-free. If this page helped you plan your visit, you can leave a small tip.</p><a class="share-btn kofi-btn" data-goatcounter-click="kofi-share" href="https://ko-fi.com/chiyonomori" rel="noopener noreferrer" target="_blank"><svg aria-hidden="true" class="tip-glyph" fill="none" stroke="currentColor" stroke-linecap="round" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M2 5.6 Q12 7.92 22 5.6" stroke-width="2"></path><path d="M3.9 9.74 H20.1" stroke-width="1.9"></path><path d="M6.16 7.3 L5.5 18.5" stroke-width="2.3"></path><path d="M17.84 7.3 L18.5 18.5" stroke-width="2.3"></path></svg>Leave a tip on Ko-fi ↗</a></div><div class="article-nav">
+<a class="article-nav-prev" href="shrine-festivals-by-month.html"><span class="article-nav-label">← Previous article</span><span>A year at the shrine</span></a>
+<a class="article-nav-next" href="../map.html#mock-app"><span class="article-nav-label">On the map →</span><span>Open the map</span></a>
+</div>
+<div class="page-footer">
+<div>Chiyo no Mori — Shrines of Japan</div>
+<div class="footer-privacy" style="margin-top:8px;">No cookies. Anonymous visit counts only. <a href="../privacy.html" style="color:var(--tan-text-2);text-decoration:underline;">Privacy</a></div></div>
+<script>
+(function(){
+  var tags = new URLSearchParams(location.search).get('tags');
+  var back = document.getElementById('back-link');
+  if (back && tags) {
+    back.setAttribute('href', '../map.html?tags=' + encodeURIComponent(tags) + '#mock-app');
+  }
+  function applyLang(lang){
+    document.querySelectorAll('[data-en]').forEach(function(el){
+      if (el.dataset.jaCache === undefined) el.dataset.jaCache = el.textContent;
+      el.textContent = lang === 'en' ? el.getAttribute('data-en') : el.dataset.jaCache;
+    });
+    document.querySelectorAll('img[data-alt-en]').forEach(function(el){
+      if (el.dataset.altJaCache === undefined) el.dataset.altJaCache = el.getAttribute('alt') || '';
+      el.setAttribute('alt', lang === 'en' ? el.getAttribute('data-alt-en') : el.dataset.altJaCache);
+    });
+    document.querySelectorAll('.lang-btn').forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-lang') === lang);
+    });
+    document.documentElement.lang = lang;
+  }
+  var toggle = document.getElementById('lang-toggle');
+  if (toggle) {
+    toggle.addEventListener('click', function(e){
+      var btn = e.target.closest('.lang-btn');
+      if (btn) {
+        applyLang(btn.getAttribute('data-lang'));
+        try { localStorage.setItem('siteLang', btn.getAttribute('data-lang')); } catch(err){}
+      }
+    });
+  }
+  // 本人指摘（2026-09-19）：ENで切り替えても別ページに移動すると日本語に戻る不具合。
+  // localStorageに保存した言語選択を、ページを開いた時点で復元する
+  try {
+  } catch(err){}
+})();
+</script>
+<script async="" data-goatcounter="https://chiyonomori.goatcounter.com/count" src="//gc.zgo.at/count.js"></script><script>
+(function(){
+  var root = document.querySelector('[data-share]'); if (!root) return;
+  var canon = document.querySelector('link[rel="canonical"]');
+  var url = canon ? canon.href : location.href, title = document.title;
+  var nat = root.querySelector('[data-share-native]');
+  if (nat && navigator.share) {
+    nat.hidden = false;
+    nat.addEventListener('click', function(){ navigator.share({ title: title, url: url }).catch(function(){}); });
+  }
+  var cp = root.querySelector('[data-share-copy]');
+  if (cp) cp.addEventListener('click', function(){
+    var label = cp.textContent, done = cp.getAttribute('data-done');
+    function ok(){ cp.textContent = done; setTimeout(function(){ cp.textContent = label; }, 1500); }
+    function fallback(){
+      var t = document.createElement('textarea'); t.value = url; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(t); ok();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, fallback); else fallback();
+  });
+})();
+</script>
+</body>
+</html>
