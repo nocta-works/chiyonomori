@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+
+<html lang="de">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Chiyo no Mori — Schreine Japans</title>
+<meta content="Eine Karte von mehr als hundert Schreinen, mit besonders ausführlicher Darstellung von Tokio." name="description"/>
+<meta content="website" property="og:type"/>
+<meta content="Chiyo no Mori" property="og:site_name"/>
+<meta content="Chiyo no Mori — Schreine Japans" property="og:title"/>
+<meta content="Eine Karte von mehr als hundert Schreinen, mit besonders ausführlicher Darstellung von Tokio." property="og:description"/>
+<meta content="https://nocta-works.github.io/chiyonomori/de/" property="og:url"/>
+<meta content="https://nocta-works.github.io/chiyonomori/assets/og-image.jpg" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="de_DE" property="og:locale"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="Chiyo no Mori — Schreine Japans" name="twitter:title"/>
+<meta content="Eine Karte von mehr als hundert Schreinen, mit besonders ausführlicher Darstellung von Tokio." name="twitter:description"/>
+<meta content="https://nocta-works.github.io/chiyonomori/assets/og-image.jpg" name="twitter:image"/>
+<link href="../assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+<style>
+  /* ══════════════════════════════════════════════════════════════
+     design-lab/opening-intro.html
+     位置づけ：本番index.html（幹）とは完全に分離した独立プロトタイプ。
+     海外版（枝1）の基礎デザインとして育てる想定。
+     ④（大画面写真3枚）は自動送り版とスクロール版を比較した結果、
+     本人が2026-09-07にスクロール版を採用決定。自動送り版は
+     archive-opening-intro-auto.html に控えとして残してある。
+     ══════════════════════════════════════════════════════════════ */
+  :root {
+    --bg-body: #1a1209;
+    --bg-header-1: #2c1810;
+    --gold: #f5d08a;
+    --gold-2: #e0b060;
+    --gold-glow-rgb: 245,180,60;
+    --gold-muted: #907040;
+    --border-4: #6a5030;
+    --tan-text: #ddd0a0;
+    --tan-text-2: #b08858;
+    /* ── 以下、本番index.htmlのポップアップ配色をそのまま流用（⑤本体の神宮・大社地図用） ── */
+    --bg-popup-1: #1e0e06;
+    --bg-popup-1-rgb: 30,14,6;
+    --bg-popup-2: #0f0a1a;
+    --border-header: #6b3a1f;
+    --text-body: #f0e6c8;
+    --color-link: #7eb8ff;
+    --color-link-hover: #aad4ff;
+    --color-wiki: #b8b8c8;
+    --color-wiki-hover: #d8d8e8;
+    --color-popup-reason: #708870;
+    --color-popup-deity: #906848;
+    /* 依頼X-2（2026-09-13）：幹（index.html）と同じ6個のモーショントークンを
+       移植。海外版はこれまで秒数を直書きしていたため、一括調整ができなかった */
+    --dur-fast: 0.12s;
+    --dur-base: 0.15s;
+    --dur-slow: 0.2s;
+    --dur-slower: 0.25s;
+    --dur-slowest: 0.28s;
+    --dur-bar: 0.4s;
+    --tag-jingu: #d4860a;    --tag-jingu-rgb: 212,134,10;   --tag-jingu-light: #f5c842;
+    --tag-taisha: #7c3aed;   --tag-taisha-rgb: 124,58,237;  --tag-taisha-light: #c4a8ff;
+    --tag-ichi: #e83020;     --tag-ichi-rgb: 232,48,32;     --tag-ichi-light: #ff9a8a;
+    --tag-ni: #1a50d8;       --tag-ni-rgb: 26,80,216;       --tag-ni-light: #88b4ff;
+    --tag-meisha: #059669;   --tag-meisha-rgb: 5,150,105;   --tag-meisha-light: #6ee7b7;
+    --tag-meisha2: #0284c7;  --tag-meisha2-rgb: 2,132,199;  --tag-meisha2-light: #7dd3fc;
+    --tag-meisha3: #b45309;  --tag-meisha3-rgb: 180,83,9;   --tag-meisha3-light: #fcd34d;
+    --tag-hachiman: #be185d; --tag-hachiman-rgb: 190,24,93; --tag-hachiman-light: #f9a8d4;
+    --tag-inari: #0d9488;    --tag-inari-rgb: 13,148,136;   --tag-inari-light: #5eead4;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-snap-type: y proximity; }
+  body {
+    margin: 0; background: var(--bg-body); color: var(--tan-text);
+    font-family: -apple-system, 'Hiragino Kaku Gothic ProN', sans-serif;
+  }
+
+  /* ── ①②③（自動送り版と同一）：ロード画面→鳥居の静止画→全画面動画 ── */
+  #intro {
+    position: fixed; inset: 0; z-index: 5000;
+    background: var(--bg-body);
+    cursor: pointer;
+    transition: opacity 0.6s ease;
+  }
+  #intro.intro-hide { opacity: 0; pointer-events: none; }
+
+  .intro-loader {
+    position: absolute; inset: 0; z-index: 3;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    transition: opacity 0.5s ease;
+  }
+  .intro-loader.intro-loader-hide { opacity: 0; }
+
+  .intro-ring { position: relative; width: 88px; height: 88px; display: grid; place-items: center; }
+  .intro-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .intro-ring circle { fill: none; stroke-width: 2; }
+  .intro-ring-track { stroke: var(--border-4); opacity: 0.4; }
+  .intro-ring-progress {
+    stroke: var(--gold); stroke-dasharray: 251; stroke-dashoffset: 251;
+    filter: drop-shadow(0 0 4px rgba(var(--gold-glow-rgb),0.7));
+    animation: introRingFill 1.4s cubic-bezier(0.4,0,0.2,1) forwards;
+  }
+  .intro-torii { font-size: 34px; filter: drop-shadow(0 0 8px rgba(220,80,30,0.75)); }
+  @keyframes introRingFill { to { stroke-dashoffset: 0; } }
+
+  .intro-percent {
+    font-variant-numeric: tabular-nums;
+    color: var(--border-4); font-size: 11px; letter-spacing: 0.1em;
+  }
+
+  .intro-title {
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+    color: var(--gold); font-size: 18px; letter-spacing: 0.08em;
+    opacity: 0; animation: introFadeIn 0.6s ease 0.3s forwards;
+  }
+  @keyframes introFadeIn { to { opacity: 1; } }
+
+
+  /* ③動画（本人指定・2026-09-11：④の写真3枚と同じくスクロール対象の
+     .scroll-slideとして表示。ズームアウト演出（scale 1.18→1）も写真と揃える） */
+  .intro-video-media {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    background: var(--bg-header-1);
+    transform: scale(1.18);
+    transition: transform 5.5s cubic-bezier(0.16,0.6,0.3,1);
+  }
+  .scroll-slide.revealed .intro-video-media { transform: scale(1); }
+  .intro-video-label {
+    position: absolute; left: 14px; bottom: 14px; z-index: 1;
+    font-size: 10px; letter-spacing: 0.06em; color: rgba(221,208,160,0.55);
+    background: rgba(0,0,0,0.35); padding: 4px 8px; border-radius: 3px;
+  }
+
+  .intro-overlay {
+    position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(to top, rgba(0,0,0,0.55), rgba(0,0,0,0.1) 40%, rgba(0,0,0,0.35));
+  }
+  .intro-tagline {
+    position: absolute; left: 50%; bottom: 14%; transform: translateX(-50%);
+    z-index: 1; text-align: center; max-width: 85vw;
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+    color: var(--tan-text); font-size: clamp(18px, 3vw, 28px); letter-spacing: 0.06em;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+  }
+  /* 依頼BV-1（2026-10-22）：地図へ直接行く小さなリンク（右上・文字だけ）。
+     2026-10-23・本人の指示：当初からあった導入の「スキップ」ボタン（#introを閉じて動画へ進むもの）は外し、
+     スキップはこのリンクだけにした。#introの「どこかをクリックするとfinish()」は残してある */
+  .intro-map-link {
+    position: fixed; top: 14px; right: 20px; z-index: 5100;
+    padding: 8px 6px; font-size: 13px; letter-spacing: 0.08em; text-decoration: none;
+    color: var(--tan-text); text-shadow: 0 1px 8px rgba(0,0,0,0.9), 0 0 3px rgba(0,0,0,0.9);
+    transition: opacity 0.4s ease, color 0.2s ease;
+  }
+  .intro-map-link:hover, .intro-map-link:focus-visible { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
+  .intro-map-link.intro-map-link-hide { opacity: 0; pointer-events: none; }
+  /* ③動画だけのキャッチコピー（本人指定・2026-09-06：コラージュ見出し用の一文をここへ移動） */
+  .intro-video-caption {
+    position: absolute; left: 50%; bottom: 14%; transform: translateX(-50%);
+    z-index: 1; text-align: center; max-width: 82vw;
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+    /* 微修正（2026-09-27・本人指摘「あと1段階小さく」）：clamp(20px,3.2vw,32px)から1段階縮小 */
+    color: var(--gold); font-size: clamp(18px, 2.9vw, 29px); letter-spacing: 0.05em;
+    line-height: 1.6;
+    text-shadow: 0 2px 14px rgba(0,0,0,0.7);
+  }
+  /* ②③共通：文字を1文字ずつ順番にゆっくり表示する演出（本人指定・2026-09-08）。
+     「絶対に見せる」演出ではなく、自然に読み進めるうちに次（④3枚の写真）へ
+     気持ちが向くようにするための間（ま）。JSがテキストを1文字ずつ<span>に
+     分割し、transition-delayをずらして設定する（wrapCharsReveal関数）。 */
+  .intro-tagline .char, .intro-video-caption .char {
+    display: inline-block; opacity: 0; transform: translateY(8px);
+    transition: opacity 1.1s ease, transform 1.1s ease;
+  }
+  .intro-tagline.intro-tagline-show .char,
+  .intro-video-caption.intro-video-caption-show .char {
+    opacity: 1; transform: translateY(0);
+  }
+  /* 依頼AM-1（2026-09-23）：句の途中で改行させない（折り返してよいのは句の
+     境目だけ）。オープニングの全字幕（タグライン・動画キャプション・
+     固定キャプション・トリプティック・④宣言）に共通で適用する。
+     🔴display:inline-block + white-space:nowrapは日本語だけに限定する。
+     英語は1文＝1句になることが多く（例＝"One step off the street, and
+     the sound changes."）、句をinline-block化すると（a）nowrapで画面外へ
+     はみ出す（375pxで実機確認）（b）nowrapを外しても、inline-blockな時点で
+     .caption-badgeのbox-decoration-break:cloneが機能しなくなる（inline-block
+     化した1つの句が内部で複数行に折り返すと、その句を包む外側のinline要素
+     からは「1行の子」にしか見えず、背景が最後の行にしか付かなかった）。
+     英語はもともと単語の間でしか改行されない……はずだったが、これは誤りだった
+     （2026-09-23・本人再指摘で発覚）。.charが1文字ずつdisplay:inline-blockに
+     なっていると、ブラウザは単語の"内部"（文字と文字の間）にも改行可能点を
+     作ってしまう。隣接するinline-block要素はHTML上に空白が無くても、行分割の
+     対象になる。実際に"the"がt/heで割れて再現した。この問題は下の.wordで
+     別途対処している（句のnowrapだけでは単語内部の割れは防げない） */
+  html:lang(ja) .intro-tagline .phrase, html:lang(ja) .intro-video-caption .phrase,
+  html:lang(ja) .fixed-caption .phrase, html:lang(ja) .triptych-caption .phrase,
+  html:lang(ja) .declaration-text .phrase {
+    display: inline-block; white-space: nowrap;
+  }
+  /* 微修正（2026-09-25・本人指摘「13インチで見ると改行がカンマ・ピリオドの
+     位置だと綺麗に収まる」）：splitPhrases()を英語もカンマ区切りにしたので
+     （"One step off the street, and the sound changes." → "One step off
+     the street, " と "and the sound changes." の2句）、英語にも句のnowrapを
+     適用したい。ただしカンマが1つしか無い句（例＝"A ranking set a thousand
+     years ago, still visible on a map."）は分割後も片方の句が36文字程度
+     残り、375px幅では実機確認でoverflowした（右端が430pxまではみ出た）。
+     上の(a)の問題が完全には消えていないということなので、日本語のような
+     unconditional適用ではなく、原因を報告した13インチ幅相当（640px超）だけに
+     絞って適用する。スマホ幅（既存の640pxブレークポイントに合わせた）は
+     このままword-wrapに任せる＝現状維持で退行させない */
+  @media (min-width: 641px) {
+    .intro-tagline .phrase, .intro-video-caption .phrase,
+    .fixed-caption .phrase, .triptych-caption .phrase,
+    .declaration-text .phrase {
+      display: inline-block; white-space: nowrap;
+    }
+    /* 2026-10-11（横画面のOP確認で発見・前からあった不具合）：英語の句は末尾に半角スペースを
+       持つが、inline-blockの句の行末では畳まれて消え、句と句の間の空白が無くなっていた
+       （"Jingu,Taisha,Ichinomiya,Ninomiya."・"From Japan,down to one city."）。
+       スマホ（480px以下）は句をinlineに戻すので起きない。句の間に余白を足して直す。
+       日本語の句は末尾に空白を持たない（日本語は空白を入れない）ので対象外 */
+    html:is([lang="en"], [lang="de"]) .intro-tagline .phrase:not(:last-child), html:is([lang="en"], [lang="de"]) .intro-video-caption .phrase:not(:last-child),
+    html:is([lang="en"], [lang="de"]) .fixed-caption .phrase:not(:last-child), html:is([lang="en"], [lang="de"]) .triptych-caption .phrase:not(:last-child),
+    html:is([lang="en"], [lang="de"]) .declaration-text .phrase:not(:last-child) {
+      margin-right: 0.28em;
+    }
+  }
+  /* 微修正（2026-09-23）：単語の内部で改行させない。.charの1文字ずつの
+     inline-block化が、単語の途中にも改行可能点を作ってしまうため、
+     単語（空白で区切った単位）をこの.wordで包み、nowrapで内部の改行を
+     禁止する。言語を問わず適用してよい（日本語の句は空白を持たないため、
+     句1つがそのまま1つの.wordになるだけで、既存の.phraseのnowrapと
+     二重になるが害はない） */
+  .intro-tagline .word, .intro-video-caption .word {
+    display: inline-block; white-space: nowrap;
+  }
+
+  .intro-gate {
+    position: absolute; top: 0; bottom: 0; width: 50%; z-index: 2;
+    background: var(--bg-body);
+    transition: transform 1.65s cubic-bezier(0.65,0,0.35,1);
+  }
+  .intro-gate-left { left: 0; }
+  .intro-gate-right { right: 0; }
+  .intro-gate::before {
+    content: ''; position: absolute; top: 20%; width: 30px; height: 4px;
+    background: var(--gold); box-shadow: 0 0 8px rgba(var(--gold-glow-rgb),0.6);
+  }
+  .intro-gate-left::before { right: -2px; }
+  .intro-gate-right::before { left: -2px; }
+  .intro-gate-left.intro-gate-open { transform: translateX(-100%); }
+  .intro-gate-right.intro-gate-open { transform: translateX(100%); }
+
+  @media (prefers-reduced-motion: reduce) {
+    #intro { display: none !important; }
+  }
+
+  /* ── ④3枚の全画面写真をscroll-snapで縦に並べる（本人採用決定・2026-09-07）。
+     scale(1.18)→scale(1)のズームアウトを、IntersectionObserverで
+     画面に入った瞬間にトリガーする ── */
+  .scroll-slide {
+    position: relative; height: 100vh; overflow: hidden;
+    scroll-snap-align: start;
+  }
+  .scroll-slide img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    filter: saturate(0.92) contrast(1.05);
+    transform: scale(1.18);
+    transition: transform 5.5s cubic-bezier(0.16,0.6,0.3,1);
+  }
+  .scroll-slide.revealed img { transform: scale(1); }
+
+  /* ④3枚の写真をまたいで「動かず・変わらない」1本の文字情報（本人指定・2026-09-06）。
+     position:fixedでビューポートに固定し、スクロールしても位置も内容も一切変わらない。
+     写真セクションを抜けて本体（mock-app）に入ったら消える ── */
+  .fixed-caption {
+    position: fixed; left: 50%; bottom: 17%; transform: translateX(-50%);
+    z-index: 10; text-align: center; max-width: 80vw; pointer-events: none;
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+    color: var(--gold); font-size: clamp(24px, 4vw, 38px); letter-spacing: 0.06em;
+    text-shadow: 0 4px 24px rgba(0,0,0,0.75);
+    opacity: 0; transition: opacity 1s ease;
+  }
+  .fixed-caption.fixed-caption-show { opacity: 1; }
+  /* 依頼AM-2（2026-09-23）：.photo-shrine-name-badgeと同じ手法（文字の幅だけに
+     背景を敷く。全幅の黒帯にはしない）。.intro-video-captionは.ivc-line自体が
+     行ごとの独立したinline要素なので、追加のspanを挟まずここへ直接適用する。
+     🔴AM-1で句ごとの改行になった結果、幅の狭い画面では1つのバッジが2行に
+     折り返すことがある。box-decoration-break:cloneが無いと、その2行目が
+     「1行目の左端と2行目の右端だけ角丸の崩れた箱」になるため必ず付ける */
+  .fixed-caption .caption-badge, .triptych-caption .caption-badge,
+  .intro-video-caption .ivc-line {
+    background: rgba(10,6,2,0.6); padding: 9px 22px; border-radius: 6px;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  }
+
+  /* 依頼AE-2④（2026-09-19確定）：写真区画を抜けた直後に置く「一過性の宣言」。
+     他のscroll-slideと同じreveal-slide機構でフェードインする。
+     本人指定（2026-09-20）：マップとオープニングを別ページに分離したため、
+     このスライドがオープニング側の最後の画面になる。地図へはスクロール
+     継続ではなく、このボタンのクリックで別ページ（map.html）へ遷移する */
+  #declaration-slide {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px;
+    background: var(--bg-body);
+  }
+  .declaration-text {
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+    color: var(--gold); font-size: clamp(24px, 4.4vw, 44px); letter-spacing: 0.06em;
+    text-align: center; padding: 0 24px;
+    opacity: 0; transform: translateY(12px);
+    transition: opacity 1.1s ease, transform 1.1s ease;
+  }
+  #declaration-slide.revealed .declaration-text { opacity: 1; transform: translateY(0); }
+  .enter-map-prompt {
+    display: flex; align-items: center; gap: 10px; cursor: pointer;
+    padding: 16px 38px; border-radius: 34px;
+    /* 依頼BV-2：押せるものの主役。塗り＋はっきりした金の枠＋静かな光（脈打たせない） */
+    background: rgba(var(--gold-glow-rgb),0.2); border: 1.5px solid var(--gold);
+    box-shadow: 0 0 26px rgba(var(--gold-glow-rgb),0.25);
+    color: var(--gold); font-size: 16px; font-weight: 700; letter-spacing: 0.15em;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.7);
+    opacity: 0; transform: translateY(12px);
+    transition: opacity 1.1s ease 0.4s, transform 1.1s ease 0.4s, background 0.2s ease, border-color 0.2s ease;
+  }
+  #declaration-slide.revealed .enter-map-prompt { opacity: 1; transform: translateY(0); }
+  .enter-map-prompt, .enter-map-prompt:visited { text-decoration: none; }
+  .enter-map-prompt:hover { background: rgba(var(--gold-glow-rgb),0.32); border-color: var(--gold); }
+  /* 依頼BL：主なページへの普通のリンクの行。控えめな案内（演出のfade-inは付けない） */
+  .intro-links {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px;
+    max-width: 760px; padding: 0 24px; font-size: 12.5px; letter-spacing: 0.04em;
+  }
+  .intro-links a { color: var(--tan-text-2); text-decoration: none; }
+  .intro-links a:hover, .intro-links a:focus-visible { color: var(--gold); text-decoration: underline; }
+  .enter-map-group { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .enter-map-sub {
+    font-size: 13.5px; letter-spacing: 0.08em; color: var(--tan-text); text-decoration: underline; text-underline-offset: 4px;
+    text-decoration-color: rgba(var(--gold-glow-rgb),0.45);
+    opacity: 0; transform: translateY(12px); transition: opacity 1.1s ease 0.7s, transform 1.1s ease 0.7s, color 0.2s ease;
+  }
+  #declaration-slide.revealed .enter-map-sub { opacity: 1; transform: translateY(0); }
+  .enter-map-sub:hover, .enter-map-sub:focus-visible { color: var(--gold); }
+  .enter-map-prompt-arrow { font-size: 18px; transition: transform 0.2s ease; }
+  .enter-map-prompt:hover .enter-map-prompt-arrow { transform: translateX(4px); }
+  /* 新規5（2026-09-26）：AN-1申し送りへの回答＝トップにもプライバシーの1行を
+     入れる（.page-footerを持たないため、既存のadd_privacy_footer_line()の
+     対象外だった）。最後の区画（#declaration-slide）に置く。演出上のfade-in
+     は付けない（法的開示の1行なので、地図へ進むボタンと同じ盛り上げは不要） */
+  .declaration-privacy { font-size: 10.5px; color: var(--tan-text-2); opacity: 0.75; }
+  .declaration-privacy a { color: var(--tan-text-2); text-decoration: underline; }
+  @media (prefers-reduced-motion: reduce) {
+    .declaration-text, .enter-map-prompt, .enter-map-sub { transition: none; }
+  }
+
+  /* 依頼BV-2（2026-10-22）で「↓ 次へ」の小さなリンクに替えたが、本人が「OPからスクロールが消えていた。これは戻してほしい」（2026-10-23）
+     と言ったため、元の「⌄ SCROLL」（金枠のピル・弾む矢印・脈打つ影）に戻した（押せるものではない案内。動画の再生ボタンの脈打つ影も元に戻る） */
+  .scroll-slide-hint {
+    position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 12px 26px; border-radius: 32px;
+    background: rgba(0,0,0,0.4); border: 1px solid rgba(var(--gold-glow-rgb),0.45);
+    font-size: 14px; font-weight: 700; letter-spacing: 0.35em; color: var(--gold);
+    text-shadow: 0 2px 10px rgba(0,0,0,0.7);
+    animation: scrollHintPulse 1.6s ease-in-out infinite;
+  }
+  .scroll-slide-hint-arrow {
+    font-size: 32px; line-height: 1; animation: scrollHintBounce 1.4s ease-in-out infinite;
+  }
+  @keyframes scrollHintBounce {
+    0%, 100% { transform: translateY(0); opacity: 0.65; }
+    50% { transform: translateY(14px); opacity: 1; }
+  }
+  @keyframes scrollHintPulse {
+    0%, 100% { box-shadow: 0 0 14px rgba(var(--gold-glow-rgb),0.2); }
+    50% { box-shadow: 0 0 34px rgba(var(--gold-glow-rgb),0.5); }
+  }
+  /* 本人指定（2026-09-20）：動画が自動再生されない環境（reduced-motion指定・
+     一部端末の節電モード等）のための、クリックを促す表示。JSが必要な時だけ
+     .showを付ける（既定は非表示） */
+  .video-play-prompt {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    z-index: 6; display: none; align-items: center; gap: 10px;
+    padding: 14px 28px; border-radius: 32px; cursor: pointer;
+    background: rgba(0,0,0,0.5); border: 1px solid rgba(var(--gold-glow-rgb),0.5);
+    color: var(--gold); font-size: 15px; font-weight: 700; letter-spacing: 0.1em;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.7);
+    animation: scrollHintPulse 1.6s ease-in-out infinite;
+  }
+  .video-play-prompt.show { display: flex; }
+  .video-play-prompt-icon { font-size: 18px; }
+  /* ── トリプティック（実装キュー実行順7・2026-09-13戦略セッション確定仕様）：
+     ④を縦写真1枚ずつのスクロールから、縦写真3枚を等幅3列で同時に見せる形へ
+     置き換える。`_選定.json`のtriptychs配列が空（モードB未実行）の間は、
+     現行の1枚ずつ3連スクロール（.scroll-slide／zoomout-manifest.json）に
+     フォールバックする——このCSS・JSは既存のものをそのまま残してあり、
+     以下は新しく追加するトリプティック用の別クラス。
+     ⚠️選別ツールのモードB（photo-review.html）もこのCSSをそのまま使う想定
+     （本人指定：「実際のオープニングと同じ並べ方で見せる」）。クラス名を
+     変えるときは両方を必ず揃えて直すこと。 ── */
+  .triptych-section {
+    position: relative; height: 100vh; overflow: hidden;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+    background: #000; scroll-snap-align: start;
+  }
+  .triptych-col { position: relative; overflow: hidden; height: 100%; }
+  .triptych-col img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    filter: saturate(0.92) contrast(1.05);
+    opacity: 0; transition: opacity 1.2s ease;
+  }
+  .triptych-col.revealed img { opacity: 1; }
+  /* 左→中→右の順に時間差でフェードイン（本人指定：ズームではなくフェード。
+     3枚同時のtransformアニメーションは09-11のマーカー描画バグと同じ火種になる
+     ため使わない） */
+  .triptych-col[data-pos="0"] img { transition-delay: 0ms; }
+  .triptych-col[data-pos="1"] img { transition-delay: 200ms; }
+  .triptych-col[data-pos="2"] img { transition-delay: 400ms; }
+  /* ④の固定キャプションは3枚をまたぐ.fixed-captionを使っていたが、
+     トリプティックは1画面に収まるので「またぐ」必要が無い。三連の中に
+     通常配置する（本人指定） */
+  .triptych-caption {
+    position: absolute; left: 50%; bottom: 17%; transform: translateX(-50%);
+    z-index: 10; text-align: center; max-width: 80vw; pointer-events: none;
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+    color: var(--gold); font-size: clamp(20px, 3.6vw, 34px); letter-spacing: 0.06em;
+    text-shadow: 0 4px 24px rgba(0,0,0,0.75);
+    opacity: 0; transition: opacity 1s ease 300ms;
+  }
+  .triptych-caption.triptych-caption-show { opacity: 1; }
+  /* 依頼AH-2（2026-09-20）：静止画にどの神社か分かるよう社名を出す。画像には
+     焼き込まず、HTMLオーバーレイのdata-enで言語切替に乗せる。位置＝真ん中より
+     やや上（本人指摘・2026-09-20：左下は目立たず読み飛ばされるため中央寄りへ
+     変更）。⚠️本人指定（2026-09-20）＝トリプティック（3列同時表示）には使わず、
+     フォールバック（1枚ずつのスクロール、公開プレビューで実際に使われる経路）
+     専用。3枚のうち一部しか社名を引けず不揃いになるため、トリプティック側の
+     ラベル付与は撤去した。
+     ⚠️`left:50%+transform`で中央寄せしていた旧実装は、幅autoの絶対配置要素の
+     shrink-to-fit計算が「containing block幅 − left」に縮んでしまい、日本語
+     テキストが1文字ずつ縦積みで折り返すバグを引いた（狭い列幅の.triptych-col
+     で発覚）。`left:0; right:0`で幅を確定させ、text-alignで中央寄せする形に
+     修正。背景の黒帯も外し、他のキャプション（.fixed-caption等）と同じ
+     縁取り文字（text-shadow）の流儀に揃えた */
+  .photo-shrine-name {
+    position: absolute; left: 0; right: 0; top: 40%; transform: translateY(-50%);
+    z-index: 5; display: flex; justify-content: center; padding: 0 10px; pointer-events: none;
+  }
+  /* 本人指摘（2026-09-21）：写真によっては背景が明るく、text-shadowだけでは
+     文字が読みにくいことがあった。外側のdivは幅確定（shrink-to-fitバグ回避）
+     のため left:0/right:0 のまま残し、実際に見える背景は文字の幅だけに
+     収まる内側のバッジへ持たせる（全幅の黒帯には戻さない） */
+  .photo-shrine-name-badge {
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+    font-size: clamp(18px, 2.8vw, 26px); letter-spacing: 0.1em; color: var(--gold);
+    background: rgba(10,6,2,0.6); padding: 9px 22px; border-radius: 6px;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.6); max-width: 100%;
+  }
+  @media (max-width: 480px) {
+    .triptych-caption { font-size: clamp(15px, 4.4vw, 22px); bottom: 12%; }
+  }
+  /* 依頼BM-2（2026-10-11・本人「PCでは文字がいい感じだが、スマホでは大きすぎるのと、
+     改行の場所が不自然」）：スマホ（480px以下）だけ、文字を小さくし、改行の位置を
+     文ごとに決め打ちする。PCの見た目・改行は変えない（この@mediaの中だけ）。
+     真因＝①最小サイズが大きい（タグライン18px・②の字幕18px・③24px・④24pxは
+     どれもclamp()の下限で、スマホでは常に下限）②句の途中で折り返さない処理は、
+     375pxで英語の長い句がはみ出したため、PC（641px以上）だけに限定されていた
+     ＝スマホでは文字の途中のどこででも折り返していた。
+     直し＝改行の位置は「句の境目」と一致する（日本語は「、」の後・英語は「,」「.」の後）
+     ので、スマホでは句と句の間に強制の改行を入れ、句の中では折り返さない。
+     JSが作る<span class="phrase">の末尾に、::afterで改行（\A）を足す形＝1文字ずつ現れる
+     演出（.char/.word）の中でもそのまま保たれ、バッジ（.caption-badge・.ivc-line）の
+     背景も行ごとに付く。②の1行目「神宮、大社、一宮、二宮。」は列挙なので改行しない。
+     320pxで1行が収まらない時は、単語の切れ目（英語）でだけ折り返す（.wordのnowrapはそのまま） */
+  @media (max-width: 480px) {
+    html[lang] .intro-tagline .phrase, html[lang] .intro-video-caption .phrase,
+    html[lang] .fixed-caption .phrase, html[lang] .triptych-caption .phrase,
+    html[lang] .declaration-text .phrase {
+      display: inline; white-space: normal;
+    }
+    .intro-tagline .phrase:not(:last-child)::after, .intro-video-caption .phrase:not(:last-child)::after,
+    .fixed-caption .phrase:not(:last-child)::after, .triptych-caption .phrase:not(:last-child)::after,
+    .declaration-text .phrase:not(:last-child)::after {
+      content: "\A"; white-space: pre;
+    }
+    .intro-video-caption .ivc-line:first-child .phrase::after { content: none; }
+    /* 🔴left:50%＋translateX(-50%)の中央寄せは、幅autoの絶対配置だと「幅＝画面の半分−α」に
+       縮んでしまう（shrink-to-fit。依頼AHの注記と同じ罠）。スマホでは左右16pxずつの
+       枠（left/right指定）に広げ、中の文字をtext-alignで中央に寄せる */
+    .intro-tagline, .intro-video-caption, .fixed-caption, .triptych-caption {
+      left: 16px; right: 16px; transform: none; max-width: none;
+    }
+    .intro-tagline { font-size: 16px; }
+    .intro-video-caption { font-size: 16px; }
+    .intro-video-caption .ivc-line { padding: 8px 12px; }
+    .fixed-caption, .triptych-caption { font-size: 20px; }
+    .fixed-caption .caption-badge, .triptych-caption .caption-badge { padding: 8px 14px; }
+    .declaration-text { font-size: 22px; padding: 0 16px; }
+  }
+  /* 320px前後の英語だけ、指定位置以外で折り返さないよう少し詰める（16pxだと
+     "Jingu, Taisha, Ichinomiya, Ninomiya." が288pxに入らず "Ninomiya." が1語だけ落ちる）。
+     日本語は16pxのまま320pxに収まるので触らない。 */
+  @media (max-width: 340px) {
+    html:is([lang="en"], [lang="de"]) .intro-tagline { font-size: 15px; }
+    html:is([lang="en"], [lang="de"]) .intro-video-caption { font-size: 13.5px; }
+    html:is([lang="en"], [lang="de"]) .intro-video-caption .ivc-line { padding: 8px 6px; }
+  }
+  /* 2026-10-11（本人「スマホを縦にすると、アップしすぎて解像度が荒い」）：縦画面の
+     スマホ（390x844）で横長の動画・写真を全画面のobject-fit:coverにすると、元の高さ
+     （動画は1080px・写真は900px）を画面の高さ844px×端末の画素比3＝2532pxに引き伸ばす
+     ＝約2.3〜2.8倍の拡大になる（横画面は約1.3倍）。縦画面だけ、横長のメディアを
+     幅100%・縦横比4:5の枠（390pxなら高さ488px＝拡大は約1.4倍）に収め、上下の端を
+     背景色へ溶かす。縦長の写真（鹿島神宮）と3枚合成（triptych-*）は、4:5に切ると縦が
+     欠けるので対象外（.is-landscapeを付けた写真だけ。付与は下のrenderSlides内）。
+     枠の位置は画面の中央より少し上（45%）＝下に字幕・SCROLLの置き場を空ける。
+     maskが使えない環境では、枠の縁が溶けず直線のまま（見た目だけの差） */
+  @media (orientation: portrait) and (max-width: 820px) {
+    .intro-video-media, .scroll-slide > img.is-landscape {
+      inset: auto; left: 0; top: 45%; width: 100%; height: auto; aspect-ratio: 4 / 5;
+      transform: translateY(-50%) scale(1.18);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%);
+    }
+    .scroll-slide.revealed .intro-video-media,
+    .scroll-slide.revealed > img.is-landscape { transform: translateY(-50%) scale(1); }
+    /* 依頼BV-3（2026-10-22）：3枚目は2700×1600の合成画像（縦写真3枚を横に並べたもの）。縦画面のスマホ（390×844）に
+       coverで敷くと、横の約27%しか見えず真ん中の1枚だけになる（三連の意味が無くなる）。この画面だけ、全体が見える
+       containにする（上下の余白は今の暗い地の色）。PC・横画面は今のまま。画像は差し替えない。社名入りの最初の2枚は変えない */
+    .scroll-slide > img.is-triptych { object-fit: contain; background: var(--bg-body); }
+  }
+  /* 2026-10-11（本人「スマホ横画面のOPを確認」→確認の結果、字幕が高さに対して大きい）：
+     字幕の文字サイズが画面の幅（vw）基準のため、横画面（844x390）では幅が大きく高さが
+     小さく、動画の字幕が高さの30%・固定の字幕が26%を占め、下の「SCROLL」の矢印とも重なった。
+     横向き＆高さ500px以下だけ、①文字サイズを高さ（vh）でも頭打ちにする（今の幅基準の値と
+     高さ基準の値の小さい方。PC・縦画面は変わらない）②SCROLLの矢印を横1行の小さな形にして
+     下端へ寄せる（矢印の弾みも小さく）。縦画面・PCには影響しない */
+  @media (orientation: landscape) and (max-height: 500px) {
+    .intro-tagline { font-size: min(clamp(18px, 3vw, 28px), 5vh); }
+    .intro-video-caption { font-size: min(clamp(18px, 2.9vw, 29px), 4.6vh); }
+    .fixed-caption { font-size: min(clamp(24px, 4vw, 38px), 6vh); }
+    .triptych-caption { font-size: min(clamp(20px, 3.6vw, 34px), 6vh); }
+    .declaration-text { font-size: min(clamp(24px, 4.4vw, 44px), 7.5vh); }
+    .photo-shrine-name-badge { font-size: min(clamp(18px, 2.8vw, 26px), 5vh); padding: 6px 16px; }
+    .scroll-slide-hint {
+      bottom: 8px; flex-direction: row; gap: 8px; padding: 4px 16px;
+      font-size: 11px; letter-spacing: 0.3em;
+    }
+    .scroll-slide-hint-arrow { font-size: 18px; animation-name: scrollHintBounceSm; }
+    @keyframes scrollHintBounceSm {
+      0%, 100% { transform: translateY(-2px); opacity: 0.65; }
+      50% { transform: translateY(3px); opacity: 1; }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .triptych-col img { transition: none; transition-delay: 0ms; }
+    .triptych-caption { transition: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scroll-slide-hint { animation: none; }
+    .scroll-slide-hint-arrow { animation: none; }
+  }
+
+  /* ── ここから下は「本体（地図・メニュー画面）」。地図本体は本番index.htmlの実装を流用 ── */
+  /* サイドバー実装時に発覚：min-height:100vhのままだと配下の#map-areaがflex:1でも
+     「残りの縦幅を使う」動作にならず、サイドバーのリスト項目（152件の実コンテンツ）
+     がそのまま縦に伸び、地図・サイドバー全体が4700px超まで引き伸ばされてしまう。
+     heightを確定値にして初めてflex:1とoverflow-y:autoが機能する */
+  .mock-app { height: 100vh; display: flex; flex-direction: column; scroll-snap-align: start; }
+  .mock-header {
+    padding: 16px 20px; border-bottom: 1px solid var(--border-4);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .mock-header .torii-icon { font-size: 24px; filter: drop-shadow(0 0 8px rgba(220,80,30,0.75)); }
+  .mock-header h1 {
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+    font-size: 18px; color: var(--gold); margin: 0; letter-spacing: 0.04em;
+  }
+  /* 言語切替（本人指摘・2026-09-08：漢字1文字のタグは海外版では意味をなさない。
+     タグ・神社名の表現を英語に切り替えて見比べられるようにする試作） */
+  .lang-toggle { display: flex; gap: 4px; margin-left: auto; flex-shrink: 0; }
+  .lang-btn {
+    font-size: 11px; letter-spacing: 0.05em; padding: 5px 10px; border-radius: 14px;
+    border: 1px solid var(--border-4); background: transparent; color: var(--tan-text);
+    cursor: pointer; font-family: inherit;
+  }
+  .lang-btn.active { background: rgba(var(--gold-glow-rgb),0.22); border-color: var(--gold); color: var(--gold); }
+  /* 個別神社ページへの導線とタグフィルターを1段にまとめる（本人指定・2026-09-10：
+     タグは右端に並べる。個別神社紹介は横並びのアイコン列ではなく、縦の収納型
+     ――普段は閉じていてクリックで縦リストが開くドロップダウン――にする。
+     「理想の形はあるが伝えにくいので、一般的なものを一旦採用」とのことなので、
+     最も一般的なドロップダウンメニューの型を採用した */
+  .mock-toolbar {
+    display: flex; align-items: center; justify-content: flex-start; gap: 12px;
+    padding: 10px 20px; border-bottom: 1px solid var(--border-4);
+    position: relative;
+  }
+  .shrine-dropdown { position: relative; flex-shrink: 0; }
+  .shrine-dropdown-toggle {
+    display: flex; align-items: center; gap: 7px;
+    padding: 7px 14px; border-radius: 20px; border: 1px solid var(--border-4);
+    background: rgba(0,0,0,0.22); color: var(--tan-text);
+    font-family: inherit; font-size: 13px; letter-spacing: 0.03em; cursor: pointer;
+    transition: all var(--dur-slow);
+  }
+  .shrine-dropdown-toggle:hover { border-color: var(--gold-muted); color: var(--gold-2); }
+  .shrine-dropdown.open .shrine-dropdown-toggle { border-color: var(--gold); color: var(--gold); background: rgba(var(--gold-glow-rgb),0.14); }
+  .shrine-dropdown-caret { font-size: 9px; opacity: 0.7; transition: transform var(--dur-slow); }
+  .shrine-dropdown.open .shrine-dropdown-caret { transform: rotate(180deg); }
+  .shrine-dropdown-panel {
+    /* z-indexはLeafletの内部ペイン（ズームコントロール1000・ポップアップペイン700等）より
+       確実に上に来る値にする。#map-area・#shrine-mapのどちらもposition:relativeのみで
+       z-indexを持たず独自の重なりコンテキストを作らないため、Leafletの内部要素の
+       z-indexがそのままこのドロップダウンパネルと直接競合し、低い値だと地図の下に
+       埋もれてしまう（本人指摘・2026-09-10で発覚） */
+    position: absolute; top: calc(100% + 8px); left: 0; z-index: 2000;
+    min-width: 230px; max-height: 70vh; overflow-y: auto; padding: 6px;
+    background: linear-gradient(180deg, var(--bg-popup-1) 0%, var(--bg-popup-2) 100%);
+    border: 1px solid var(--border-header); border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    display: none;
+  }
+  .shrine-dropdown.open .shrine-dropdown-panel { display: block; }
+  .shrine-dropdown-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 6px; text-decoration: none; }
+  .shrine-dropdown-item:hover { background: rgba(var(--gold-glow-rgb),0.10); }
+  .shrine-dropdown-badge {
+    width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', serif; font-size: 13px; font-weight: bold; color: #fff;
+  }
+  .shrine-dropdown-name { font-size: 13px; color: var(--tan-text); white-space: nowrap; }
+
+  /* タグフィルター（本人指定・2026-09-10：海外版は神宮・大社・一宮・二宮の4タグに厳選。
+     見た目・構成は本番index.htmlの.controls-tagsに合わせるが、参拝記録・令制国絞り込み・
+     達成状況モーダルはこの地図には持ち込まない） */
+  /* 本人指摘（2026-09-13）：「エリア」アイコンの配置が真ん中寄りに見えていた
+     真因＝.mock-toolbarのjustify-content:space-betweenが3つの直接の子（基礎知識・
+     エリア・タグ操作列）の間を均等な余白で押し広げていたため、2番目の「エリア」が
+     隣の「基礎知識」から離れて浮いて見えていた（開いた時のパネルが左に寄りすぎた
+     のも同じ原因＝ボタン自体が右へ押し出されていた分をパネル側の右寄せで
+     打ち消していたための副作用）。.mock-toolbar側をflex-start＋ここでmargin-left:autoに
+     変更し、2つのドロップダウンは隣接させたまま、タグ操作列だけを右端へ寄せる形にした */
+  .mock-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: auto; }
+  .filter-btn {
+    display: flex; align-items: center; gap: 5px;
+    padding: 5px 11px; border-radius: 20px; border: 1.5px solid;
+    cursor: pointer; font-family: inherit; font-size: 13px; letter-spacing: 0.05em;
+    transition: all var(--dur-slower); opacity: 0.42; background: transparent;
+  }
+  .filter-btn.active { opacity: 1; }
+  .filter-btn.jingu  { border-color: var(--tag-jingu);  color: var(--tag-jingu-light);  background: rgba(var(--tag-jingu-rgb),0.12); }
+  .filter-btn.jingu.active  { background: rgba(var(--tag-jingu-rgb),0.38);  box-shadow: 0 0 9px rgba(var(--tag-jingu-rgb),0.4); }
+  .filter-btn.taisha { border-color: var(--tag-taisha); color: var(--tag-taisha-light); background: rgba(var(--tag-taisha-rgb),0.12); }
+  .filter-btn.taisha.active { background: rgba(var(--tag-taisha-rgb),0.32); box-shadow: 0 0 9px rgba(var(--tag-taisha-rgb),0.4); }
+  .filter-btn.ichi   { border-color: var(--tag-ichi);   color: var(--tag-ichi-light);   background: rgba(var(--tag-ichi-rgb),0.12); }
+  .filter-btn.ichi.active   { background: rgba(var(--tag-ichi-rgb),0.36);   box-shadow: 0 0 9px rgba(var(--tag-ichi-rgb),0.4); }
+  .filter-btn.ni     { border-color: var(--tag-ni);     color: var(--tag-ni-light);     background: rgba(var(--tag-ni-rgb),0.12); }
+  .filter-btn.ni.active     { background: rgba(var(--tag-ni-rgb),0.32);     box-shadow: 0 0 9px rgba(var(--tag-ni-rgb),0.4); }
+  .filter-btn.meisha { border-color: var(--tag-meisha); color: var(--tag-meisha-light); background: rgba(var(--tag-meisha-rgb),0.12); }
+  .filter-btn.meisha.active { background: rgba(var(--tag-meisha-rgb),0.32); box-shadow: 0 0 9px rgba(var(--tag-meisha-rgb),0.4); }
+  .filter-btn .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  /* 格式の?ボタン（実装キュー依頼N-1・2026-09-13）：タグ列全体に1つだけ。
+     押すと個別記事へは飛ばず、5タグを比較できる窓（モーダル）を開く
+     （本人指定：格式は「比べないと意味が分からない」もの） */
+  .rank-help-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%; margin-left: 2px;
+    font-family: inherit; font-size: 12px; line-height: 1; color: var(--tan-text); opacity: 0.6;
+    border: 1px solid var(--border-4); background: rgba(255,255,255,0.03); cursor: pointer;
+    transition: opacity var(--dur-slow), background var(--dur-slow); flex-shrink: 0;
+  }
+  .rank-help-btn:hover { opacity: 1; background: rgba(var(--gold-glow-rgb),0.14); }
+
+  .rank-modal {
+    position: fixed; inset: 0; z-index: 3000; display: none;
+    align-items: center; justify-content: center; padding: 24px;
+    background: rgba(8,6,3,0.72);
+  }
+  .rank-modal.open { display: flex; }
+  .rank-modal-content {
+    width: 100%; max-width: 480px; max-height: 84vh; overflow-y: auto;
+    background: linear-gradient(180deg, var(--bg-popup-1) 0%, var(--bg-popup-2) 100%);
+    border: 1px solid var(--border-header); border-radius: 12px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6); padding: 22px 22px 18px; position: relative;
+  }
+  .rank-modal-title { font-size: 15px; color: var(--gold); letter-spacing: 0.03em; margin: 0 30px 16px 0; }
+  .rank-modal-close {
+    position: absolute; top: 14px; right: 14px; width: 26px; height: 26px; border-radius: 50%;
+    border: 1px solid var(--border-4); background: none; color: var(--tan-text); font-size: 15px; cursor: pointer;
+  }
+  .rank-modal-close:hover { background: rgba(255,255,255,0.08); }
+  .rank-modal-row { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid rgba(255,255,255,0.07); }
+  .rank-modal-row:first-child { border-top: none; }
+  .rank-modal-badge {
+    flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', serif; font-size: 15px; font-weight: bold; color: #fff;
+  }
+  .rank-modal-text { flex: 1; min-width: 0; }
+  .rank-modal-row-title { font-size: 13px; color: var(--tan-text); display: flex; align-items: baseline; gap: 8px; }
+  .rank-modal-count { font-size: 11px; color: var(--gold-muted); }
+  .rank-modal-row p { margin: 4px 0 0; font-size: 12px; line-height: 1.8; color: var(--tan-text-2); }
+  .rank-modal-more {
+    display: block; text-align: center; margin-top: 16px; padding-top: 14px;
+    border-top: 1px solid var(--border-4); font-size: 12px; color: var(--gold); text-decoration: none;
+  }
+  .rank-modal-more:hover { text-decoration: underline; }
+  .ctrl-divider { width: 1px; height: 22px; background: var(--border-4); margin: 0 2px; flex-shrink: 0; }
+  .mock-stats { font-size: 12px; color: var(--tan-text-2); border-left: 1px solid var(--border-4); padding-left: 10px; white-space: nowrap; }
+
+  #map-area { flex: 1; display: flex; position: relative; overflow: hidden; min-height: 320px; }
+  #shrine-map { flex: 1; min-width: 0; width: 100%; }
+  #sidebar {
+    width: 220px; flex-shrink: 0;
+    background: linear-gradient(180deg, var(--bg-popup-1) 0%, var(--bg-popup-2) 100%);
+    border-left: 1px solid var(--border-header);
+    display: flex; flex-direction: column;
+  }
+  .sidebar-top {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 9px 12px; border-bottom: 1px solid var(--border-header);
+    background: rgba(44,24,16,0.6); flex-shrink: 0;
+  }
+  .sidebar-title { font-size: 12px; letter-spacing: 0.08em; color: var(--tan-text); }
+  .sidebar-count { font-size: 11px; color: var(--gold-muted); }
+  #sidebar-list {
+    flex: 1; overflow-y: auto;
+    scrollbar-width: thin; scrollbar-color: var(--border-header) transparent;
+  }
+  .sidebar-section-title {
+    position: sticky; top: 0; z-index: 10;
+    padding: 6px 12px 6px 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.05em;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .sidebar-section-count { font-size: 10.5px; font-weight: 400; opacity: 0.65; }
+  .shrine-item {
+    display: flex; align-items: center; gap: 8px; padding: 6px 12px;
+    cursor: pointer; border-bottom: 1px solid rgba(58,30,8,0.4);
+    transition: background var(--dur-fast);
+  }
+  .shrine-item:hover { background: rgba(var(--gold-glow-rgb),0.08); }
+  .shrine-item-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .shrine-item-name {
+    font-size: 11.5px; color: var(--tan-text); flex: 1; min-width: 0;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .shrine-item-pref { font-size: 10px; color: var(--gold-muted); flex-shrink: 0; }
+
+  /* 🔴依頼X-1（2026-09-13・最優先）：幹（index.html）は2026-09-09〜11に
+     「マーカーが消える」「発光が明るすぎる」の2件を受けて3段階の修正を重ね、
+     最終的にtransform:scaleを廃止してopacity単独に変更（コミットe7276a2）した。
+     理由＝Leafletがマーカーの位置決めに同じtransformを使っており、CSSの
+     scaleアニメーションと衝突する。海外版はこの修正が未反映で、同じバグを
+     踏める状態のまま残っていた。幹と同じ形（opacityのみ）に揃える。
+     「拡大しながら出現」の効果は失うが、フェードのみでも段階的出現は成立する
+     （幹で実証済み）。durationも幹と同じ--dur-slower/--dur-fastに揃えた */
+  @keyframes markerPopIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  .marker-pop-in { animation: markerPopIn var(--dur-slower) ease-out both; }
+  .marker-pop-out { animation: markerPopIn var(--dur-fast) ease-in reverse both; }
+
+  /* 依頼X-3（2026-09-13）：幹だけが持っていた「サイドバーの追従」演出を移植。
+     マーカーは速く反応する主役、サイドバーのリスト項目はやや遅れて横から
+     スライドして追従する脇役、という速度差で「今どちらが主役か」を示す
+     （枝2プランのparallax as hierarchy）。0.6s＝--dur-bar(0.4s)の1.5倍。
+     transformを使うが、Leafletのマーカーとは無関係な通常のDOM要素なので
+     X-1の問題（transformの衝突）は起きない */
+  @keyframes listItemIn {
+    from { opacity: 0; transform: translateX(14px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  .shrine-item.list-item-in { animation: listItemIn 0.6s ease-out both; }
+
+  /* 実行順F（依頼P-2＋R-4・2026-09-13）：エリア選択時の地図上の囲い表現。
+     上のマーカーアニメーションの教訓（transformでのアニメーションはLeafletの
+     位置決めと衝突する）を踏まえ、囲い自体（L.rectangle/L.circle）はLeafletが
+     SVGのd属性で描画するため対象外だが、周辺のUI（マーカーの減光・CTAピル）も
+     念のためopacityのみでアニメーションする */
+  .leaflet-marker-icon { transition: opacity var(--dur-slowest) ease; }
+  .marker-dimmed { opacity: 0.22 !important; }
+  .area-enclosure-cta-wrap {
+    /* 本人指摘（2026-09-20）：中央だとサイドバーも含めた全幅の真ん中になり
+       ゴチャつくため、左寄せにする */
+    position: absolute; top: 14px; left: 0; right: 0; z-index: 900;
+    display: flex; justify-content: flex-start; padding-left: 16px; pointer-events: none;
+  }
+  .area-enclosure-cta {
+    /* 本人指摘（2026-09-20）：浮かび上がる東京ページアイコンを前より大きく */
+    display: none; align-items: center; gap: 10px; pointer-events: auto;
+    padding: 13px 24px; border-radius: 28px; border: 1px solid var(--gold);
+    background: rgba(20,14,6,0.92); color: var(--gold); font-size: 17px;
+    letter-spacing: 0.03em; text-decoration: none; cursor: pointer;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.5); opacity: 0; transition: opacity var(--dur-slower) ease;
+  }
+  .area-enclosure-cta.visible { display: flex; opacity: 1; }
+  .area-enclosure-cta:hover { background: rgba(var(--gold-glow-rgb),0.22); }
+  .area-enclosure-cta-close { opacity: 0.6; font-size: 18px; line-height: 1; padding-left: 2px; }
+  .area-enclosure-cta-close:hover { opacity: 1; }
+  /* 依頼Z-2①（2026-09-14）：エリアのLv表示を、カーソル追従のtooltipから
+     枠の内側左上に常時表示する固定ラベルへ変更。理由＝マーカーホバーの社名表示
+     （下の#hover-cursor-tag）とカーソル追従の表示先が競合するため、Lv表示は
+     カーソルから退避させる（本人指定）。L.marker+divIconで作るため、
+     Leafletのdivicon既定スタイル（白背景・枠線）を上書きする必要がある */
+  /* pointer-events:none＝Leafletのinteractive:falseはクリック判定こそ外すが
+     ネイティブのmouseoverイベントまでは止めないため、CSS側でも明示的に無効化する。
+     これが無いと、ラベルにカーソルを乗せた時に.leaflet-marker-icon一致で
+     マーカー社名のホバー表示（下の#hover-cursor-tag）と誤って競合する */
+  .leaflet-div-icon.area-level-label-icon { background: transparent; border: none; pointer-events: none; }
+  .area-level-label {
+    display: inline-block; white-space: nowrap;
+    background: rgba(20,14,6,0.92); border: 1px solid var(--gold); color: var(--gold);
+    font-family: inherit; font-size: 11px; letter-spacing: 0.03em; padding: 3px 9px;
+    border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+  }
+
+  /* 依頼Z-2②（2026-09-14）：本番index.htmlの`initHoverCursorTag()`（枝2-B3）を
+     移植。マーカーにカーソルを乗せると社名を、サイドバー項目に乗せると
+     「地図へ」をカーソルのすぐ横に出す。CSSは本番と同一（色だけこのファイルの
+     トークンに合わせている） */
+  #hover-cursor-tag {
+    position: fixed;
+    z-index: 3000;
+    pointer-events: none;
+    padding: 4px 10px;
+    border-radius: 12px;
+    background: rgba(var(--bg-popup-1-rgb),0.92);
+    border: 1px solid var(--border-header);
+    color: var(--gold);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translate(14px, 18px) scale(0.9);
+    transition: opacity var(--dur-fast), transform var(--dur-fast);
+  }
+  #hover-cursor-tag.visible { opacity: 1; transform: translate(14px, 18px) scale(1); }
+
+  /* 狭幅では引き出し式サイドバー等は作り込まず、まず地図の表示領域を優先する
+     （本番のボトムシート化まではこの試作の現段階ではスコープ外） */
+  @media (max-width: 640px) {
+    #sidebar { display: none; }
+  }
+  /* タイルのみ暗色反転（マーカー・ポップアップには影響しない。本番index.htmlと同一処理） */
+  .leaflet-tile-pane {
+    filter: invert(0.91) hue-rotate(180deg) contrast(0.80) brightness(0.88) saturate(0.60);
+  }
+  .shrine-popup .leaflet-popup-content-wrapper {
+    background: linear-gradient(135deg, var(--bg-popup-1) 0%, var(--bg-popup-2) 100%);
+    border: 1px solid var(--border-header); border-radius: 8px; color: var(--text-body);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.8), 0 0 15px rgba(200,80,20,0.12);
+  }
+  .shrine-popup .leaflet-popup-tip { background: var(--border-header); }
+  .shrine-popup .leaflet-popup-close-button { color: var(--gold-muted) !important; }
+  .popup-content { min-width: 190px; }
+  .popup-badges { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
+  .popup-badge { display:inline-block; padding:2px 9px; border-radius:10px; font-size:11px; letter-spacing:0.06em; border:1px solid; }
+  .popup-badge.jingu    { background:rgba(var(--tag-jingu-rgb),0.22);    border-color:var(--tag-jingu);    color:var(--tag-jingu-light); }
+  .popup-badge.taisha   { background:rgba(var(--tag-taisha-rgb),0.22);   border-color:var(--tag-taisha);   color:var(--tag-taisha-light); }
+  .popup-badge.ichi     { background:rgba(var(--tag-ichi-rgb),0.22);     border-color:var(--tag-ichi);     color:var(--tag-ichi-light); }
+  .popup-badge.ni       { background:rgba(var(--tag-ni-rgb),0.22);       border-color:var(--tag-ni);       color:var(--tag-ni-light); }
+  .popup-badge.meisha   { background:rgba(var(--tag-meisha-rgb),0.22);   border-color:var(--tag-meisha);   color:var(--tag-meisha-light); }
+  .popup-badge.meisha2  { background:rgba(var(--tag-meisha2-rgb),0.22);  border-color:var(--tag-meisha2);  color:var(--tag-meisha2-light); }
+  .popup-badge.meisha3  { background:rgba(var(--tag-meisha3-rgb),0.22);  border-color:var(--tag-meisha3);  color:var(--tag-meisha3-light); }
+  .popup-badge.hachiman { background:rgba(var(--tag-hachiman-rgb),0.22); border-color:var(--tag-hachiman); color:var(--tag-hachiman-light); }
+  .popup-badge.inari    { background:rgba(var(--tag-inari-rgb),0.22);    border-color:var(--tag-inari);    color:var(--tag-inari-light); }
+  .popup-name { font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif; font-size:16px; font-weight:bold; color:var(--gold); margin-bottom:3px; text-shadow:0 0 8px rgba(var(--gold-glow-rgb),0.3); }
+  .popup-pref { font-size:11px; color:var(--gold-muted); margin-bottom:7px; }
+  .popup-province { font-size:11px; color:var(--tan-text-2); padding:3px 8px; background:rgba(255,255,255,0.05); border-radius:4px; margin-bottom:5px; }
+  .popup-reason { font-size:11px; color:var(--color-popup-reason); padding:3px 8px; background:rgba(0,255,128,0.04); border-radius:4px; margin-bottom:5px; }
+  .popup-deity { font-size:11px; color:var(--color-popup-deity); line-height:1.6; margin-bottom:8px; }
+  /* サイト内への導線（実装キュー依頼N-2・2026-09-13）：外部3本（地図・公式・Wiki）
+     より上に置く。外部リンクを置く画面には必ずサイト内への導線を上に置く、
+     という今後の規則の最初の適用箇所 */
+  .popup-link-detail {
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 6px 8px; border-radius: 6px; font-size: 11.5px; text-decoration: none;
+    letter-spacing: 0.03em; margin-bottom: 6px;
+    background: rgba(var(--gold-glow-rgb),0.16); border: 1px solid rgba(var(--gold-glow-rgb),0.4); color: var(--gold);
+  }
+  .popup-link-detail:hover { background: rgba(var(--gold-glow-rgb),0.3); }
+  .popup-links { display: flex; gap: 5px; margin-top: 6px; }
+  .popup-link { display: flex; align-items: center; justify-content: center; gap: 4px; flex: 1; min-width: 0; padding: 5px 6px; border-radius: 6px; font-size: 10.5px; text-decoration: none; letter-spacing: 0.03em; white-space: nowrap; }
+  .popup-link-icon { font-size: 12px; }
+  .popup-link.gmaps { background: rgba(66,133,244,0.14); border: 1px solid rgba(66,133,244,0.35); color: var(--color-link); }
+  .popup-link.gmaps:hover { background: rgba(66,133,244,0.28); color: var(--color-link-hover); }
+  .popup-link.official { background: rgba(var(--tag-jingu-rgb),0.14); border: 1px solid rgba(var(--tag-jingu-rgb),0.35); color: var(--gold-2); }
+  .popup-link.official:hover { background: rgba(var(--tag-jingu-rgb),0.28); color: var(--gold); }
+  .popup-link.wiki { background: rgba(150,150,165,0.14); border: 1px solid rgba(150,150,165,0.35); color: var(--color-wiki); }
+  .popup-link.wiki:hover { background: rgba(150,150,165,0.28); color: var(--color-wiki-hover); }
+  .mock-logo { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+</style>
+<link href="https://nocta-works.github.io/chiyonomori/de/" rel="canonical"/><link href="https://nocta-works.github.io/chiyonomori/" hreflang="en" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/ja/" hreflang="ja" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/de/" hreflang="de" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/" hreflang="x-default" rel="alternate"/><meta content="en_US" property="og:locale:alternate"/><style>html[lang="de"] { -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 7 3 3; overflow-wrap: break-word; }</style></head>
+<body><div class="lang-toggle"><a class="lang-btn" data-goatcounter-click="lang-en" href="https://nocta-works.github.io/chiyonomori/">EN</a><a class="lang-btn" data-goatcounter-click="lang-ja" href="https://nocta-works.github.io/chiyonomori/ja/">日本語</a><a class="lang-btn active" data-goatcounter-click="lang-de" href="https://nocta-works.github.io/chiyonomori/de/">DE</a></div>
+<!-- 依頼BV-1（2026-10-22）：導入から写真の区画まで、画面の右上に常に出す小さな「地図へ →」。文字だけの控えめなリンク（金の枠のピルにしない）。
+     普通の<a href>。hrefは下のJSが、最後の大きな入口（#enter-map-prompt）と同じ形（from=intro＋引き継ぐタグ）にする。
+     計測は最後の入口と同じ`to-map`（別のイベントにしない）。宣言の区画（最後の大きな入口が出る所）では隠す。#intro（z-index:5000）の上に出す -->
+<a class="intro-map-link" data-goatcounter-click="to-map" href="map.html" id="intro-map-link"><span>Direkt zur Karte</span> <span aria-hidden="true">→</span></a>
+<div id="intro">
+<div class="intro-overlay"></div>
+<div class="intro-tagline">Ein Land mit 80.000 Schreinen. Über hundert davon finden Sie hier.</div>
+<div class="intro-gate intro-gate-left"></div>
+<div class="intro-gate intro-gate-right"></div>
+<div class="intro-loader">
+<div class="intro-ring">
+<svg viewbox="0 0 90 90">
+<circle class="intro-ring-track" cx="45" cy="45" r="40"></circle>
+<circle class="intro-ring-progress" cx="45" cy="45" r="40"></circle>
+</svg>
+<div class="intro-torii">⛩</div>
+</div>
+<div class="intro-title">Chiyo no Mori</div>
+<div class="intro-percent" id="intro-percent">0</div>
+</div>
+</div>
+<!-- ③動画（本人指定・2026-09-11：タイマーで自動送りせず、④の写真3枚と同じ
+     スクロール対象にする。#introを抜けた直後、最初にスクロールで辿り着く枠） -->
+<section class="scroll-slide reveal-slide" id="video-slide">
+<!-- 依頼BA（2026-10-10）：寒川1か所の8秒から、6場面（白笹稲荷の鳥居トンネル→寒川の滝→
+       川勾の石段→白笹稲荷の竹の水→香取の拝殿→川勾の鳥居）のつなぎ合わせ16秒へ。
+       最後が鳥居・最初が鳥居トンネルなので、ループの継ぎ目も鳥居どうしで繋がる。
+       posterは動画の1コマ目＝reduced-motionで止まって見える絵・読み込み前の絵 -->
+<!-- 依頼BV-5（2026-10-22）：autoplayを外し、導入（#intro）が閉じた後・この区画が見えている間だけJSが再生する（導入の裏で動画が先に進まない）。
+       preload="auto"は残す（読み込みは今までどおり導入の裏で先に進む＝再生の開始は遅れない） -->
+<video class="intro-video-media" loop="" muted="" playsinline="" poster="../assets/op-loop-poster.jpg" preload="auto">
+<source src="../assets/op-loop.mp4" type="video/mp4"/>
+</video>
+<button class="video-play-prompt" id="video-play-prompt" type="button">
+<span class="video-play-prompt-icon">▶</span>
+<span>Video abspielen</span>
+</button>
+<div class="intro-video-caption" id="intro-video-caption"><span class="ivc-line">Jingu, Taisha, Ichinomiya, Ninomiya.</span><br/><span class="ivc-line">Alte Schreinränge, noch heute auf der Karte zu sehen.</span></div>
+<div class="scroll-slide-hint"><span class="scroll-slide-hint-arrow">⌄</span>SCROLL</div>
+</section>
+<div class="fixed-caption" id="fixed-caption">Nur ein Schritt weg von der Straße. Alles klingt anders.</div>
+<div id="scroll-slides"></div>
+<!-- 依頼AE-2④（2026-09-19確定）：一過性の宣言。写真区画を抜けた直後、
+     地図（mock-app）へ入る直前に置く。この直後にAA-1の初期ズーム
+     （日本全体→関東）が起きる想定で、文言と演出を揃えてある -->
+<section class="scroll-slide reveal-slide" id="declaration-slide">
+<div class="declaration-text">Von ganz Japan bis zu einer einzigen Stadt.</div>
+<!-- 依頼BL（2026-10-11）：検索エンジンはボタンを押さないので、トップが行き止まりだった。
+       普通のリンク（<a href>）にする。hrefは最初から書いてあり、JSは下で「from=intro」と
+       引き継ぐタグを足すだけ -->
+<div class="enter-map-group">
+<a class="enter-map-prompt" data-goatcounter-click="to-map" href="map.html" id="enter-map-prompt">
+<span>Karte öffnen</span>
+<span class="enter-map-prompt-arrow">→</span>
+</a>
+<!-- 依頼BV-4（2026-10-22）：補助の入口＝東京の神社のページ。入口が2つになるだけで、「日本から、ひとつの街へ。」は変えない -->
+<a class="enter-map-sub" href="areas/tokyo.html">Schreine rund um Tokio ansehen</a>
+</div>
+<!-- 依頼BL：オープニングを見ずに先へ行きたい人にも、検索エンジンにも、主なページへの
+       普通のリンクを見える形で置く（隠したリンクにはしない） -->
+<nav class="intro-links"><a href="map.html">Schreinkarte</a><a href="areas/tokyo.html">Schreine in Tokio</a><a href="articles/japan-and-shrines.html">Japan und seine Schreine</a><a href="articles/how-to-visit.html">Wie man einen Schrein besucht</a><a href="articles/torii-and-grounds.html">Torii-Tore und Schreingelände</a><a href="../articles/kami-and-classification.html">Kami, Schreinränge und Schreingruppen</a></nav>
+<div class="declaration-privacy">
+<span>Keine Cookies. Nur anonyme Besuchszählung.</span>
+<a href="privacy.html">Datenschutz</a>
+</div>
+</section>
+<script>
+// 本人指摘（2026-09-20）：マップとオープニングを別ページに分離した際、静的HTML
+// （タグライン・動画キャプション・宣言文言・「地図へ進む」等）へ保存済み言語
+// 設定（EN）を反映する処理が、旧・単一ページ時代はmap.html側のapplyLang()に
+// 一本化されていたため、opening-intro.html単体では働かなくなっていた
+// （EN選択中でもオープニングが日本語のまま表示される回帰）。ページ読み込み
+// 直後・文字を1文字ずつ<span>に分割するwrapCharsReveal()より前に、ここで
+// 静的HTML側のdata-en要素を先に英語へ差し替えておく
+(function(){
+  var lang;
+  try { lang = localStorage.getItem('siteLang'); } catch(err) { lang = null; }
+  if (lang !== 'en' && lang !== 'de') return;
+  document.querySelectorAll('[data-en]').forEach(function(el){
+    el.textContent = el.getAttribute('data-en');
+  });
+})();
+// 依頼AM-1（2026-09-23）：字幕が句の途中で改行されて崩れる不具合の対処。
+// 句読点（、。／）や英文のピリオドの直後だけを区切り位置とし、その区切りごとに
+// <span class="phrase">（display:inline-block; white-space:nowrap、CSSは
+// .intro-tagline .phrase 等で定義）へ包む。句の内部では改行できなくなるため、
+// 折り返してよいのは句と句の間だけになる。オープニングの全字幕（タグライン・
+// 動画キャプション・固定キャプション・トリプティック・④宣言）に共通で使う関数
+// なので、どのIIFEからも呼べるようグローバル関数として定義する
+function splitPhrases(text) {
+  // 日本語＝「、」「。」「／」の直後（ゼロ幅）。英語＝カンマ・ピリオド＋空白の
+  // 直後（空白を区切り側に含めて消費するので、句の末尾に半角スペースが残る＝
+  // phrase同士がくっつかず、なおかつ句の内部に空白由来の改行点が増えない）。
+  // 微修正（2026-09-25・本人指摘「13インチで見ると改行がカンマ・ピリオドの
+  // 位置だと綺麗に収まる」）：英語もカンマの直後で区切るよう追加（日本語は
+  // 元から「、」で区切っていたのと揃える）。「80,000」のような桁区切りの
+  // カンマはカンマの直後に空白が無いため誤って区切られない
+  return text.split(/(?<=[、。／])|(?<=[,.]\s)/).filter(function(p){ return p.length > 0; });
+}
+function wrapPhrasesOnly(el) {
+  if (!el) return;
+  el.innerHTML = splitPhrases(el.innerHTML).map(function(p){
+    return '<span class="phrase">' + p + '</span>';
+  }).join('');
+}
+// 依頼AM-2（2026-09-23）：本人「動画・静止画・トリプティックの文字が背景で
+// 分かりにくい」。.photo-shrine-name-badgeと同じ手法（文字の幅だけに背景を
+// 敷く）を.caption-badgeとして適用する。対象は.intro-video-caption（CSS側で
+// .ivc-lineへ直接適用）／.fixed-caption／.triptych-caption の3つのみ
+// （.declaration-textは対象外＝AM-2の指定どおり）
+function wrapPhrasesWithBadge(el) {
+  if (!el) return;
+  var phrasesHtml = splitPhrases(el.innerHTML).map(function(p){
+    return '<span class="phrase">' + p + '</span>';
+  }).join('');
+  el.innerHTML = '<span class="caption-badge">' + phrasesHtml + '</span>';
+}
+wrapPhrasesWithBadge(document.getElementById('fixed-caption'));
+wrapPhrasesOnly(document.querySelector('.declaration-text'));
+(function(){
+  // ②③のキャッチコピー・神社名を1文字ずつ<span>に分割し、transition-delayを
+  // ずらして「順番にゆっくり表示される」演出にする（本人指定・2026-09-08）。
+  // fetchのコールバックは reduced の早期returnと無関係に実行される
+  // ため、CHAR_STEPはここで最初に定義しておく。
+  function wrapCharsReveal(el, stepMs, startIndex) {
+    var i = startIndex || 0;
+    el.innerHTML = el.innerHTML.split('<br>').map(function(line){
+      // 依頼AM-1（2026-09-23）：.charへ分割する前に句（、。／・英文のピリオド）
+      // 単位へ分けておく。.char分割を先にやってしまうと句の外側で行われる
+      // ことになり、.phraseのinline-blockが効かなくなるため順序が重要
+      return splitPhrases(line).map(function(phrase){
+        // 微修正（2026-09-23・本人指摘「英語版の字幕がまだ変なところで改行される」）：
+        // 前回の対処（空白を生の文字のまま出す）だけでは直っていなかった。
+        // 実機検証用に切り出した最小再現で判明した真因＝「.charが1文字ずつ
+        // display:inline-blockになっていると、単語の"内部"（文字と文字の間、
+        // 空白を挟まない箇所）にもブラウザが改行を入れてしまう」——
+        // 隣接するinline-block要素はHTML上に空白が無くても、ブラウザの行分割
+        // アルゴリズムはその間を改行可能点として扱う（"the"がt/heで割れて
+        // 再現した）。空白の有無を直しただけでは、単語の途中で割れる方の
+        // 問題には触れていなかった。
+        // 対処＝句のさらに内側に「単語」の層を追加する。空白で区切った
+        // 各単語を<span class="word">（display:inline-block; white-space:nowrap）
+        // で包み、その内側で.charへ分割する。white-space:nowrapは
+        // inline-blockが作る内部の整形コンテキストに効くため、単語の中の
+        // 文字同士は改行できなくなる。単語と単語の間は生の空白のままなので、
+        // 折り返してよいのは単語の境目だけになる（日本語の句は元々空白を
+        // 持たないため、句1つがそのまま1つの"単語"としてnowrap化されるだけで、
+        // 従来の挙動と変わらない）
+        var wordsHtml = phrase.split(/( )/).map(function(token){
+          if (token === '') return '';
+          if (token === ' ') { i++; return ' '; }
+          var charsHtml = Array.from(token).map(function(ch){
+            var span = '<span class="char" style="transition-delay:' + (i * stepMs) + 'ms">' + ch + '</span>';
+            i++;
+            return span;
+          }).join('');
+          return '<span class="word">' + charsHtml + '</span>';
+        }).join('');
+        return '<span class="phrase">' + wordsHtml + '</span>';
+      }).join('');
+    }).join('<br>');
+    return i;
+  }
+  var CHAR_STEP = 120;   // 1文字あたりの表示間隔(ms)（本人指摘「速すぎる」で60→120に倍増）
+  var CHAR_FADE = 1100;  // 1文字のフェード時間(ms)。CSSの.char transitionと合わせる（同じく倍増）
+  var READ_BUFFER = 2500; // 全文字が表示され終わってから、読む余裕として追加する時間(ms)
+
+  var intro = document.getElementById('intro');
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // 本人指定（2026-09-20）：以前は`sessionStorage`の`introShown`フラグで
+  // 「1セッションに1回だけ」演出（①ロード→②鳥居→gates開く）を見せていたが、
+  // AH-7と同じ理由（セッション状態がタブをまたいで混乱を招く）で撤廃。
+  // リロードや「千代の杜」からの再訪でも毎回演出が流れるようにする
+  if (reduced) { intro.style.display = 'none'; return; }
+
+  var loader = intro.querySelector('.intro-loader');
+  var tagline = intro.querySelector('.intro-tagline');
+  var videoCaption = document.getElementById('intro-video-caption');
+  var gateLeft = intro.querySelector('.intro-gate-left');
+  var gateRight = intro.querySelector('.intro-gate-right');
+  var percentEl = document.getElementById('intro-percent');
+  var finished = false;
+
+  // 本人指定（2026-09-19）：一番始めのローディング（①ロード画面）だけを2倍長く。
+  // ②動画キャプションの文字送り速度（CHAR_STEP）は共有定数なので触らない
+  // （触ると③以降の速度も一緒に変わってしまう）——①専用のステップ・バッファを別に持つ
+  // 依頼AM-1（2026-09-23）：本人「文字が順番に現れるがちょっと早い。1.5倍延ばして」
+  // ＝2 → 3（INTRO_CHAR_STEPが240ms→360ms）
+  var INTRO_SPEED = 3;
+  var INTRO_CHAR_STEP = CHAR_STEP * INTRO_SPEED;
+  // 本人指摘（2026-09-20・EN版で確認）：英語訳は文字数が日本語よりずっと多く
+  // （例＝JA15文字に対しEN64文字）、固定の文字間隔（INTRO_CHAR_STEP）のままだと
+  // 文字が出そろうまでの時間が文字数に比例して伸び、EN版だけ極端に長くなって
+  // いた（64文字×240ms＝15秒超）。文字数に関わらず「全文字が出そろうまで」の
+  // 目標時間をほぼ一定にし、文字数が多いほど1文字あたりの間隔を自動的に詰める
+  // （短い文言ではINTRO_CHAR_STEPが上限になるので、従来どおりの間隔を保つ）
+  // 依頼AM-1（2026-09-23）：INTRO_SPEEDと同じ1.5倍＝2500 → 3750
+  var TAGLINE_SPREAD_MS = 3750;
+  var taglineLen = Array.from(tagline.textContent).length;
+  var taglineStep = taglineLen > 1 ? Math.min(INTRO_CHAR_STEP, TAGLINE_SPREAD_MS / (taglineLen - 1)) : INTRO_CHAR_STEP;
+  var taglineCharCount = wrapCharsReveal(tagline, taglineStep);
+  // ③動画のキャプションは後段でスクロール到達時に表示（下部の別IIFE参照）。
+  // ⚠️2行がそれぞれ独自のdata-en（依頼AE-5）を持つ.ivc-line spanのため、
+  // 親divのinnerHTMLをまとめてwrapCharsRevealに渡すとdata-en属性ごと
+  // 文字ばらしされてしまう。行ごとに個別へ渡し、stepの連番だけ引き継ぐ
+  (function(){
+    var idx = 0;
+    videoCaption.querySelectorAll('.ivc-line').forEach(function(line){
+      idx = wrapCharsReveal(line, CHAR_STEP, idx);
+    });
+  })();
+  // 本人指摘（2026-09-20）：②で鳥居が開いてから③動画に移るまでが「異様に
+  // 時間がかかる」との報告。原因＝ここのフロア値とREAD_BUFFERにまで
+  // INTRO_SPEEDが掛かっており、「①ロード画面だけを2倍長く」という本来の
+  // 意図（直上のコメント）に反して②の待ち時間まで2倍（最低10秒）に
+  // なっていた。文字が出るスピード自体（INTRO_CHAR_STEP）は①の演出の
+  // 一部として維持しつつ、フロア値とREAD_BUFFERはINTRO_SPEEDを
+  // 掛けない形に戻す（最低5秒・実質約7秒に短縮）
+  var taglineHoldMs = Math.max(5000, (taglineCharCount - 1) * taglineStep + CHAR_FADE + READ_BUFFER);
+
+  var RING_MS = 1400 * INTRO_SPEED;
+  var start = performance.now();
+  function tickPercent(now) {
+    var p = Math.min(100, Math.round((now - start) / RING_MS * 100));
+    percentEl.textContent = p;
+    if (p < 100 && !finished) requestAnimationFrame(tickPercent);
+  }
+  requestAnimationFrame(tickPercent);
+
+  function finish() {
+    if (finished) return;
+    finished = true;
+    intro.classList.add('intro-hide');
+    setTimeout(function(){ intro.style.display = 'none'; }, 650);
+    // 微修正（2026-09-27・本人指摘）：③動画キャプションの文字送りが、②の画面を
+    // ちゃんと見てからクリックしても既に全部表示され終わっている不具合。
+    // 原因＝#introはposition:fixedでドキュメントの流れに幅を持たないため、
+    // 直後の#video-slideはページ読み込み直後からビューポートと幾何学的に
+    // 重なっている（#introがz-index:5000で覆って見えないだけ）。そのため
+    // 旧実装のIntersectionObserver（#video-slideのthreshold:0.4）はページ
+    // 読み込み直後にほぼ即座に発火し、②の演出を見ている間に③の文字送りが
+    // 裏側で先に終わってしまっていた。#introが実際に閉じる（＝③が見え始める）
+    // この瞬間を起点にするよう、ここで直接表示させる
+    if (videoCaption) videoCaption.classList.add('intro-video-caption-show');
+    document.dispatchEvent(new Event('op-intro-closed'));   // 依頼BV-5：動画の再生を始める合図
+  }
+  function openGates() {
+    loader.classList.add('intro-loader-hide');
+    gateLeft.classList.add('intro-gate-open');
+    gateRight.classList.add('intro-gate-open');
+    tagline.classList.add('intro-tagline-show');
+  }
+  intro.addEventListener('click', finish);
+  setTimeout(openGates, 1500 * INTRO_SPEED);   // ①ロード完了→gateが開く（2026-09-19：2倍長くした）
+  // ②→③：本人指定・2026-09-11：③動画をタイマーの自動送りから外し、④の写真3枚と
+  // 同じスクロール対象にした。そのため②の文字が読み終わったら即#introを閉じ、
+  // 後は本人が実際にスクロールして③動画→④写真3枚と辿る方式にしている
+  setTimeout(finish, 1500 * INTRO_SPEED + taglineHoldMs);
+})();
+
+// 依頼AG-3（2026-09-19）：自動再生ループ動画はprefers-reduced-motion指定時、
+// 再生せず1フレーム目の静止画として止める（海外版の他6箇所と同じ流儀）。
+// 2026-09-20追加（本人指定）：reduced-motion時、または一部端末（節電モード等）
+// で自動再生そのものがブロックされた時のために、クリックで再生を促す表示を出す
+// 依頼BV-5（2026-10-22）：再生の始め方を変えた。以前は`autoplay`で、導入（#intro・約12秒）の裏で
+// 動画が先に進んでいた。今は`autoplay`を外し、①導入が閉じた後（finish()が`op-intro-closed`を出す）
+// ②この区画が画面に見えている間だけ、JSが再生する（見えなくなったら止める）。
+// preload="auto"は残してあるので、読み込みは導入の裏で進み、導入が閉じた瞬間に再生が始まる（遅れない）。
+// 自動再生が拒否された環境・動きを減らす設定では、ポスター（1コマ目）と再生ボタンを出す
+(function(){
+  var video = document.querySelector('.intro-video-media');
+  var prompt = document.getElementById('video-play-prompt');
+  if (!video) return;
+  function showPrompt(){ if (prompt) prompt.classList.add('show'); }
+  function hidePrompt(){ if (prompt) prompt.classList.remove('show'); }
+  if (prompt) {
+    prompt.addEventListener('click', function(){
+      video.setAttribute('loop', '');
+      var p = video.play();
+      if (p && p.then) { p.then(hidePrompt).catch(function(){}); } else { hidePrompt(); }
+    });
+    video.addEventListener('playing', hidePrompt);
+  }
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced) {
+    video.removeAttribute('loop');
+    video.pause();
+    video.currentTime = 0;
+    showPrompt();
+    return;
+  }
+  var introEl = document.getElementById('intro');
+  var introClosed = !introEl || getComputedStyle(introEl).display === 'none';
+  var inView = false;
+  function sync() {
+    if (!introClosed) return;
+    if (inView) {
+      var p = video.play();
+      if (p && p.catch) p.catch(showPrompt);   // 自動再生を拒否された環境では、再生ボタンを出す
+    } else {
+      video.pause();
+    }
+  }
+  document.addEventListener('op-intro-closed', function(){ introClosed = true; sync(); });
+  var slide = document.getElementById('video-slide');
+  if (slide && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ inView = e.isIntersecting; });
+      sync();
+    }, { threshold: 0.25 }).observe(slide);
+  } else {
+    inView = true; sync();
+  }
+})();
+
+// ③動画のキャプションの表示トリガーは、上のfinish()（#introが閉じた瞬間）に
+// 移設した（微修正・2026-09-27）。#introはposition:fixedでドキュメントの
+// 流れに幅を持たないため、直後の#video-slideはページ読み込み直後から
+// ビューポートと幾何学的に重なっており、ここにあった旧・IntersectionObserver
+// （#video-slideのthreshold:0.4）はページ読み込み直後にほぼ即発火していた
+// （#introが覆って見えないだけで、実際には②の演出中に③の文字送りが裏側で
+// 先に終わっていた）。#introの開閉に幾何学的な意味が無い以上、スクロール駆動
+// ではなく「#introが閉じた瞬間」で直接トリガーする方が実態に合っている
+
+// ④の固定キャプションは、写真スクロール領域（#scroll-slides）が画面に入っている
+// 間だけ表示する（本人指定・2026-09-11：③動画をスクロール対象化したのに伴い、
+// 表示開始のトリガーを「#introが閉じた瞬間」から「実際に写真の枠までスクロール
+// してきた瞬間」に変更。以前は#introを閉じた直後に表示していたため、③動画を
+// スクロール中の間もキャプションが出てしまい、動画自体のキャプションと
+// 位置が重なる問題があった）
+(function(){
+  var fixedCaption = document.getElementById('fixed-caption');
+  var photoArea = document.getElementById('scroll-slides');
+  if (!fixedCaption || !photoArea) return;
+  if (!('IntersectionObserver' in window)) { fixedCaption.classList.add('fixed-caption-show'); return; }
+  var io2 = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      fixedCaption.classList.toggle('fixed-caption-show', entry.isIntersecting);
+    });
+  }, { threshold: 0.2 });
+  io2.observe(photoArea);
+})();
+
+// 本人指定（2026-09-20）：マップとオープニングを別ページに分離。地図へは
+// このボタンのクリックで実際のページ遷移をする（スクロール継続ではない）。
+// URLに?shrine=や?tags=が付いていた場合はそのままmap.htmlへ引き継ぐ
+// 本人指摘（2026-09-30）：地図側の起動演出（日本全体→東京へズーム）は、
+// このオープニングを通過した時だけ再生されるべきで、詳細ページ等から
+// 「地図に戻る」で来た時には再生してほしくない。オープニング経由である
+// ことをmap.html側が判定できるよう、from=introの目印を付けて遷移する
+(function(){
+  var btn = document.getElementById('enter-map-prompt');
+  if (!btn) return;
+  // 依頼BV-1（2026-10-22）：右上の「地図へ →」も、最後の入口と同じhrefにする（押した時の処理は同じ）
+  var topLink = document.getElementById('intro-map-link');
+  // 依頼BL（2026-10-11）：<button>＋location.hrefだった「地図へ進む」を普通のリンク
+  // （<a href="map.html">）にした。検索エンジンはJSを動かさなくてもhrefを辿れる。
+  // 人が見る時は、読み込み時にhrefへ「from=intro」と引き継ぐタグを足しておく
+  // （クリックを横取りしない＝中クリックや新しいタブでも同じ地図演出になる）
+  var params = new URLSearchParams(location.search);
+  params.set('from', 'intro');
+  btn.setAttribute('href', 'map.html?' + params.toString());
+  if (topLink) {
+    topLink.setAttribute('href', 'map.html?' + params.toString());
+    // 最後の大きな入口（宣言の区画）が画面に出ている間は隠す（同じ画面に入口を2つ並べない）
+    var decl = document.getElementById('declaration-slide');
+    if (decl && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function(entries){
+        entries.forEach(function(e){ topLink.classList.toggle('intro-map-link-hide', e.isIntersecting); });
+      }, { threshold: 0.3 }).observe(decl);
+    }
+  }
+})();
+
+// ④スクロール連動のズームアウト：画面に入った写真だけ.revealedを付与
+// （本人指定・2026-09-10：候補写真が増えたため、固定3枚ではなくマニフェストから
+// 毎回ランダムに3枚選んで表示する。スライドをJSで動的に生成するため、
+// このIntersectionObserver設定は挿入後に呼べるよう関数化してある）
+function initScrollSlideReveal() {
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var items = document.querySelectorAll('.reveal-slide');
+  if (reduced || !('IntersectionObserver' in window)) {
+    items.forEach(function(el){ el.classList.add('revealed'); });
+    return;
+  }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if (entry.isIntersecting) {
+        entry.target.classList.add('revealed');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.4 });
+  items.forEach(function(el){ io.observe(el); });
+}
+
+// トリプティック（実装キュー実行順7・2026-09-13戦略セッション確定仕様）：
+// ④を縦写真1枚ずつのスクロールから、縦写真3枚を等幅3列で同時に見せる形へ
+// 置き換える。写真動画/_選定.json の triptychs 配列（本人がモードBで承認した
+// 組み合わせ）から1組をランダムに選んで表示する。配列が空、またはこの
+// ファイル自体が無い（=公開プレビュー環境。写真動画/は本番未同期）場合は、
+// 従来どおりzoomout-manifest.jsonを使った1枚ずつ3連スクロールにフォールバック
+// する——本人指定「空のときは現行のフォールバックにすること。ここを実装
+// しないと、本人がモードBを回すまでオープニングが壊れる」。
+(function(){
+  var FALLBACK = [
+    { file: '../assets/katori-backlit.jpg', alt: '香取神宮' },
+    { file: '../assets/kashima-hall.jpg', alt: '鹿島神宮' },
+    { file: '../assets/samukawa-sakura.jpg', alt: '寒川神社' },
+  ];
+  var SLIDE_COUNT = 3;
+  // 依頼AH-2：フォールバック経路の写真は`alt`に社名が入っているものだけ社名を
+  // 出せる（zoomout-manifest.jsonの大半はalt空欄＝どの社か特定できない写真の
+  // ため、その場合はラベルを出さない＝本人指定の「無難」な扱い）
+  var FALLBACK_NAME_EN = { '香取神宮': 'Katori Jingu', '鹿島神宮': 'Kashima Jingu', '寒川神社': 'Samukawa Jinja' };
+
+  function pickRandom(list, n) {
+    var pool = list.slice();
+    var picked = [];
+    while (picked.length < n && pool.length) {
+      var idx = Math.floor(Math.random() * pool.length);
+      picked.push(pool.splice(idx, 1)[0]);
+    }
+    return picked;
+  }
+
+  function pickOne(list) {
+    return list[Math.floor(Math.random() * list.length)];
+  }
+
+  // このIIFEは地図本体のapplyLang()と別クロージャで、写真は非同期fetch完了後に
+  // 挿入されるため、挿入前に既にEN選択済みだった場合そのまま日本語で残ってしまう。
+  // localStorageの保存値を直接見て、挿入直後だけその場でdata-enへ差し替える
+  // 依頼BV-5（2026-10-22）：後の写真は、近づいてから読む。以前は写真のimgに`loading="lazy"`も何も無く、
+  // 3枚とも最初の表示の時に読まれていた（＝導入と動画の間に、まだ見ない写真が通信を使っていた）。
+  // IntersectionObserverで「画面の下端から画面の高さ×0.9まで」に入った写真だけ、`data-src`を`src`にして読む
+  // ＝動画を見ている間に1枚目、1枚目を見ている間に2枚目（1画面先）。3枚目の合成も同じ。
+  // IntersectionObserverが無い環境では、すぐ全部読む
+  function loadSlidesAhead(root) {
+    var imgs = Array.prototype.slice.call(root.querySelectorAll('img[data-src]'));
+    function load(img) { img.setAttribute('src', img.getAttribute('data-src')); img.removeAttribute('data-src'); }
+    if (!('IntersectionObserver' in window)) { imgs.forEach(load); return; }
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if (e.isIntersecting) { load(e.target); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px 90% 0px' });
+    imgs.forEach(function(img){ io.observe(img); });
+  }
+  function applyStoredLangTo(root) {
+    // 🔴2026-10-11（本人「英語版なのに、神社の字幕が日本語になってる」）：言語を
+    // localStorageから読んでいたため、公開版の英語ページ（<html lang="en">が焼き込み済み・
+    // localStorageは空の初回訪問者）では'en'にならず、JSが後から差し込む社名（鹿島神宮・
+    // 寒川神社など）が日本語のまま残っていた。公開版は<html lang>がURLごとに固定され、
+    // ソース側は上の906行目付近が<html lang>をlocalStorageから設定するので、
+    // どちらでも<html lang>を見れば正しい（日本語ページでlocalStorageが'en'の人にも
+    // 英語を出さない）
+    var lang = document.documentElement.lang;
+    // 2026-09-20発見：ここで先にjaCacheを確定させておかないと、地図本体側の
+    // applyLang()の汎用スイッチが「その時点のtextContent」を日本語原文だと
+    // 誤ってキャッシュしてしまう（このIIFEが先にEN文字列へ差し替えた後だと、
+    // EN文字列がjaCacheとして固定され、以後JAへ戻せなくなるバグがあった）
+    root.querySelectorAll('[data-en]').forEach(function(el){
+      if (el.dataset.jaCache === undefined) el.dataset.jaCache = el.textContent;
+    });
+    if (lang !== 'en' && lang !== 'de') return;
+    root.querySelectorAll('[data-en]').forEach(function(el){
+      el.textContent = el.getAttribute('data-en');
+    });
+  }
+
+  // フォールバック経路：呼び出し側（startFallback）で既に3枚・順序込みで
+  // 確定済みのlistをそのまま描画する（本人指定・2026-09-20＝3枚目を必ず
+  // トリプティック合成画像にするため、ここで改めてシャッフルしてはいけない）
+  function renderSlides(list) {
+    var container = document.getElementById('scroll-slides');
+    if (!container) return;
+    var picked = list;
+    container.innerHTML = picked.map(function(item, i){
+      var idAttr = i === picked.length - 1 ? ' id="last-scroll-slide"' : '';
+      var nameEn = item.alt ? FALLBACK_NAME_EN[item.alt] : null;
+      var nameHtml = (item.alt && nameEn)
+        ? '<div class="photo-shrine-name"><span class="photo-shrine-name-badge" data-en="' + nameEn + '">' + item.alt + '</span></div>'
+        : '';
+      return '<section class="scroll-slide reveal-slide"' + idAttr + '>' +
+        // 依頼BV-5：写真は`data-src`にして、下のloadSlidesAhead()が「1画面先」に近づいてから読む（以前は全部を最初に読んでいた）
+        '<img data-src="' + item.file + '" alt="' + (item.alt || '') + '" decoding="async">' +
+        nameHtml +
+        '<div class="scroll-slide-hint"><span class="scroll-slide-hint-arrow">⌄</span>SCROLL</div>' +
+        '</section>';
+    }).join('');
+    // 縦画面の枠（上のCSS・.is-landscape）の対象＝横長の写真だけ。3枚合成
+    // （triptych-*）は横長だが、3枚の縦写真を並べた画像なので全画面のまま
+    container.querySelectorAll('.scroll-slide > img').forEach(function(img){
+      var isTriptych = /triptych-/.test(img.getAttribute('data-src') || img.getAttribute('src') || '');
+      // 依頼BV-3（2026-10-22）：3枚合成（triptych-*）の印。スマホ縦だけ、全体が見える表示（contain）にする（CSSの`.is-triptych`）
+      if (isTriptych) img.classList.add('is-triptych');
+      function mark() {
+        if (img.naturalHeight && img.naturalWidth / img.naturalHeight > 1.5 && !isTriptych) img.classList.add('is-landscape');
+      }
+      if (img.complete && img.naturalWidth) mark(); else img.addEventListener('load', mark);
+    });
+    loadSlidesAhead(container);
+    applyStoredLangTo(container);
+    initScrollSlideReveal();
+    var fixedCaption = document.getElementById('fixed-caption');
+    if (fixedCaption) fixedCaption.style.display = '';
+  }
+
+  // トリプティック経路（新規）：写真動画/内の元画像を直接参照する
+  // （design-lab/../assets/への縮小コピーは作っていない＝ローカルのdesign-lab
+  // 環境専用の演出で、公開プレビューでは写真動画/自体が同期されないため
+  // 自動的にフォールバック経路になる）
+  function renderTriptych(photos) {
+    var container = document.getElementById('scroll-slides');
+    if (!container) return;
+    // 公開プレビューでは動かさない機能なので、フォールバックの.fixed-caption
+    // が同じ#scroll-slidesの交差判定で表示されてしまわないよう明示的に隠す
+    var fixedCaption = document.getElementById('fixed-caption');
+    if (fixedCaption) fixedCaption.style.display = 'none';
+    container.innerHTML =
+      '<section class="triptych-section reveal-triptych">' +
+      photos.map(function(path, i){
+        return '<div class="triptych-col" data-pos="' + i + '">' +
+          '<img src="../' + path + '" alt="">' +
+          '</div>';
+      }).join('') +
+      '<div class="triptych-caption" data-en="Nur ein Schritt weg von der Straße. Alles klingt anders.">通りから一歩で、音が変わる。</div>' +
+      '<div class="scroll-slide-hint"><span class="scroll-slide-hint-arrow">⌄</span>SCROLL</div>' +
+      '</section>';
+    // トリプティック経路はこの関数専用のIntersectionObserver（下記）しか回さないため、
+    // 静的HTML側に置いた#declaration-slide（依頼AE-2④）が別途initScrollSlideReveal()
+    // を呼ばないと永久にrevealされない。フォールバック経路（renderSlides）は既に
+    // 呼んでいるので、ここでも同じ関数を呼んで両経路を揃える
+    applyStoredLangTo(container);
+    initScrollSlideReveal();
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var section = container.querySelector('.triptych-section');
+    var cols = container.querySelectorAll('.triptych-col');
+    var caption = container.querySelector('.triptych-caption');
+    wrapPhrasesWithBadge(caption); // 依頼AM-1/AM-2：言語確定後に句分割＋バッジ適用
+    // 本人指定（2026-09-20）：トリプティック（3列同時表示）には社名ラベルを
+    // 載せない。フォールバック（1枚ずつのスクロール）側だけに残す——依頼AH-2
+    // 当初はここにも列ごとの社名ラベルを付けていたが、3枚のうち一部しか
+    // ラベルを引けない（掲載社の外の写真が混ざる）ため見た目が不揃いになる
+    function reveal(){
+      cols.forEach(function(el){ el.classList.add('revealed'); });
+      if (caption) caption.classList.add('triptych-caption-show');
+    }
+    if (reduced || !('IntersectionObserver' in window)) {
+      reveal();
+      return;
+    }
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if (entry.isIntersecting) { reveal(); io.unobserve(entry.target); }
+      });
+    }, { threshold: 0.4 });
+    io.observe(section);
+  }
+
+  // 🔴2026-10-04（本人指摘「日本語ページのオープニングで静止画が写ってない」）：
+  // マニフェスト内のfileは「../assets/…」というページ基準の書き方。EN版（/）では
+  // そのまま通るが、JA版（/ja/）はビルドが書き換えるのがHTML内の文字列だけで
+  // JSONの中身には届かず、/ja/../assets/…（存在しない）に解決されて静止画3枚とも
+  // 404になっていた（AN-1で/ja/を作った時から）。マニフェスト自身の場所
+  // （ビルド後はENが「../assets/」、JAが「../../assets/」）から、assetsの手前までの
+  // 相対パス（ENは空、JAは「../」）を割り出し、各fileの前に付ける
+  var ZOOMOUT_MANIFEST = '../assets/zoomout-manifest.json';
+  var ASSET_ROOT = ZOOMOUT_MANIFEST.split('zoomout-manifest.json')[0].replace(/assets\/$/, '');
+
+  function startFallback() {
+    fetch(ZOOMOUT_MANIFEST)
+      .then(function(res){ return res.json(); })
+      .then(function(list){
+        list = (list || []).map(function(item){
+          return Object.assign({}, item, { file: ASSET_ROOT + item.file });
+        });
+        // 本人指定（2026-09-20）：静止画3枚目には必ずトリプティック（複数写真を
+        // 1枚に合成した横長画像。ファイル名がtriptych-で始まる3件）を出す。
+        // 単体版と混ざるとランダム抽選で出たり出なかったりしていたため固定する
+        var triptychs = list.filter(function(item){ return /triptych-/.test(item.file); });
+        // 1・2枚目＝本人指摘（2026-09-20・依頼AH-2の続き）：zoomout-manifest.json
+        // の26枚中23枚はaltが空欄（社名を特定できない写真）で、そのままランダムに
+        // 選ぶと社名ラベルが1枚も出ない確率の方が高かった。alt付きの候補だけに
+        // 絞り込む（トリプティック合成画像は元々alt空欄＝ラベルは出ない）
+        var labeled = list.filter(function(item){ return item.alt; });
+        var firstTwo = labeled.length >= 2 ? pickRandom(labeled, 2) : labeled.slice();
+        var third = triptychs.length ? pickOne(triptychs) : null;
+        var slides = third ? firstTwo.concat([third]) : firstTwo;
+        renderSlides(slides.length === SLIDE_COUNT ? slides : FALLBACK);
+      })
+      .catch(function(){ renderSlides(FALLBACK); });
+  }
+
+  // {cache:'no-store'}が要る：モードBで承認するたびに更新されるファイルなので、
+  // ブラウザキャッシュが古いtriptychsを返し続ける事故を防ぐ（検証中に実際に発生した）
+  fetch('../写真動画/_選定.json', { cache: 'no-store' })
+    .then(function(res){ if (!res.ok) throw new Error('not found'); return res.json(); })
+    .then(function(data){
+      var triptychs = data && data.triptychs;
+      if (triptychs && triptychs.length) {
+        renderTriptych(pickOne(triptychs).photos);
+      } else {
+        startFallback();
+      }
+    })
+    .catch(function(){ startFallback(); });
+})();
+
+</script>
+<script async="" data-goatcounter="https://chiyonomori.goatcounter.com/count" src="//gc.zgo.at/count.js"></script></body>
+</html>

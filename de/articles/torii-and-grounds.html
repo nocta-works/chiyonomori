@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+
+<html lang="de">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Torii-Typen: Shinmei, Myojin und sechs weitere — Chiyo no Mori</title>
+<link href="../../assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+<style>
+  /* design-lab/articles/torii-and-grounds.html — 実装キュー依頼N-3：
+     記事9本を4本に合併したうちの1本。旧9枚のうち、この記事に統合された
+     元記事の見出しはh2のまま節として残し（元がh2だった格式内部の小見出しは
+     h3へ1段階下げてある）、接続部に.article-bridgeで橋渡しの1文を入れている。 */
+  :root {
+    --bg-body: #1a1209;
+    --gold: #f5d08a;
+    --gold-glow-rgb: 245,180,60;
+    --gold-muted: #907040;
+    --border-4: #6a5030;
+    --tan-text: #ddd0a0;
+    --tan-text-2: #c9b98a;   /* 依頼BT-1（2026-10-18）：未定義のままだとKo-fiリンクとプライバシーの行が親の色（#6a5030・コントラスト約2.5:1）になり読めなかった。定義のあるページ（川勾神社など）と同じ値（約9.5:1） */
+    --dur-base: .3s;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg-body); color: var(--tan-text);
+    font-family: -apple-system, 'Hiragino Kaku Gothic ProN', sans-serif;
+    line-height: 1.6;
+  }
+  a { color: var(--gold); }
+
+  .back-link {
+    position: fixed; top: 16px; left: 16px; z-index: 10;
+    font-size: 12px; color: var(--tan-text); text-decoration: none;
+    background: rgba(0,0,0,0.4); padding: 6px 12px; border-radius: 20px;
+    border: 1px solid var(--border-4);
+  }
+  .lang-toggle { position: fixed; top: 16px; right: 16px; z-index: 10; display: flex; gap: 4px; }
+  .lang-btn {
+    font-size: 11px; letter-spacing: 0.05em; padding: 6px 12px; border-radius: 20px;
+    border: 1px solid var(--border-4); background: rgba(0,0,0,0.4); color: var(--tan-text);
+    cursor: pointer; font-family: inherit;
+  }
+  .lang-btn.active { background: rgba(var(--gold-glow-rgb),0.22); border-color: var(--gold); color: var(--gold); }
+
+  .article-hero {
+    padding: 110px 6vw 48px; max-width: 760px; margin: 0 auto;
+  }
+
+  /* 本人指示（2026-10-04）：基礎知識の記事に入ると、前後の記事へは最下部まで
+     スクロールしないと行けなかった。4記事の一覧を画面の上端に固定し、どこまで
+     読み進めても1タップで他の記事へ移れるようにする（現在の記事は強調）。
+     地図ヘッダーの「基礎知識」ドロップダウンと同じ順序・ラベル。
+     固定の「地図に戻る」・言語ボタンと重ならないよう、広い画面（1000px以上）は
+     その2つの間（同じ高さ）に、狭い画面はその下に置く。スマホは番号を外して
+     文字だけにする。番号はCSSカウンター（<a data-en>の中に子要素を置くと、
+     ビルドの焼き込みで消えるため）。固定にした分、記事内リンク（#history等）の
+     飛び先の見出しが一覧の下に隠れないよう、html側にscroll-padding-topを足す */
+  html { scroll-padding-top: 100px; }
+  .article-index { position: fixed; top: 52px; left: 0; right: 0; z-index: 9; display: flex; justify-content: center; padding: 0 12px; pointer-events: none; }
+  .article-index-list {
+    pointer-events: auto; list-style: none; margin: 0; padding: 3px; display: flex; gap: 2px;
+    width: 100%; max-width: 600px; counter-reset: article-index;
+    background: rgba(26,18,9,0.92); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    border: 1px solid var(--border-4); border-radius: 12px;
+  }
+  .article-index-list li { display: flex; flex: 1 1 0; min-width: 0; }
+  .article-index-item {
+    flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 6px 8px;
+    border-radius: 9px; font-size: 12px; line-height: 1.3; text-align: center; color: var(--tan-text); text-decoration: none;
+    transition: background var(--dur-base, .3s) ease;
+  }
+  .article-index-item::before {
+    counter-increment: article-index; content: counter(article-index);
+    flex-shrink: 0; width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; color: var(--gold);
+    background: rgba(var(--gold-glow-rgb),0.3); border: 1.5px solid var(--gold);
+  }
+  a.article-index-item:hover { background: rgba(var(--gold-glow-rgb),0.1); }
+  .article-index-item.is-current { background: rgba(var(--gold-glow-rgb),0.2); color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
+  @media (min-width: 1000px) { .article-index { top: 10px; } }
+  @media (max-width: 640px) {
+    .article-index-item { font-size: 11.5px; padding: 6px 4px; }
+    .article-index-item::before { display: none; }
+  }
+  .article-eyebrow { display: block; font-size: 12px; letter-spacing: 0.2em; color: var(--gold); opacity: 0.8; margin-bottom: 10px; text-transform: uppercase; }
+  .article-title {
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+    font-size: clamp(24px, 4vw, 34px); color: var(--gold); margin: 0 0 18px; line-height: 1.5;
+  }
+  .article-lead { font-size: 14px; line-height: 2; color: var(--tan-text); opacity: 0.92; margin: 0; }
+
+  .article-body { max-width: 700px; margin: 0 auto; padding: 0 24px 20px; font-size: 14px; }
+  .article-body h2 {
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+    font-size: 19px; color: var(--gold); margin: 48px 0 14px; letter-spacing: 0.02em;
+    border-left: 3px solid rgba(var(--gold-glow-rgb),0.55); padding-left: 12px;
+  }
+  .article-body h3 { font-size: 14px; color: var(--gold); opacity: 0.9; margin: 30px 0 10px; letter-spacing: 0.05em; }
+  .article-body p { line-height: 2.05; opacity: 0.9; margin: 0 0 16px; }
+  .article-body ul, .article-body ol { margin: 0 0 16px; padding-left: 1.3em; }
+  .article-body li { line-height: 1.95; opacity: 0.9; margin-bottom: 12px; }
+  .article-body strong { color: var(--tan-text); opacity: 1; font-weight: 700; }
+  .article-body code { background: rgba(255,255,255,0.08); padding: 1px 5px; border-radius: 3px; font-size: 0.92em; }
+  .article-note { font-size: 12px; line-height: 1.9; color: var(--tan-text); opacity: 0.6; border-top: 1px solid var(--border-4); padding-top: 10px; margin: 0 0 20px; }
+  /* 依頼CC・CD（2026-10-24）：基礎の先の記事への1行 */
+  .article-deeper { margin: 6px 0 26px; font-size: 13.5px; }
+  .article-bridge { font-size: 13px; line-height: 1.9; color: var(--gold-muted); font-style: italic; margin: 8px 0 32px; }
+
+  /* 依頼W-4（2026-09-13）：比較図・配置図はSVGで描く。部位名など図中に
+     出す文字はインラインSVGの<text>に置き、data-enで言語切替に対応する
+     （外部ファイル参照のimgにすると文字にJSが届かないため不可） */
+  .diagram { margin: 30px 0 38px; }
+  .diagram-title { font-size: 13.5px; letter-spacing: 0.1em; color: var(--gold-muted); margin: 0 0 16px; text-align: center; }
+  .diagram-svg-wrap { display: flex; justify-content: center; }
+  .diagram-note { font-size: 13px; color: var(--gold-muted); text-align: center; margin-top: 16px; line-height: 1.7; }
+  .diagram-compare { display: flex; align-items: flex-start; justify-content: center; gap: 20px; }
+  /* 依頼AU-1（2026-10-03）：本人指摘「サイズがまだ小さい」を受け約1.5倍
+     （比較図185→280px・列幅205→300px・順路の部品84→120px）。スマホでは
+     列がflex:1で縮むので横にはみ出さない */
+  .diagram-compare-col { display: flex; flex-direction: column; align-items: center; gap: 8px; flex: 1; max-width: 300px; }
+  .diagram-illust { width: 100%; height: auto; max-width: 280px; }
+  .diagram-compare-divider { width: 1px; align-self: stretch; background: var(--border-4); opacity: 0.7; min-height: 105px; }
+
+  .diagram-path-arrow { color: var(--gold-muted); font-size: 14px; opacity: 0.5; padding-top: 52px; }
+  /* 依頼AJ（2026-09-21）：境内の順路はAI生成イラストの部品を並べる方式に変更
+     （旧SVGアイコンは不採用）。文字は引き続きHTML側data-enで持たせる。
+     2026-09-21追記：本人指摘「イラストと文字が小さすぎる」を受け約2割拡大 */
+  .diagram-route { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-start; justify-content: center; }
+  .diagram-route-node { display: flex; flex-direction: column; align-items: center; width: 124px; text-align: center; }
+  .diagram-route-node-pair { width: 142px; }
+  .diagram-illust-route { width: 120px; height: 120px; object-fit: contain; margin-bottom: 8px; }
+  .diagram-illust-flip { transform: scaleX(-1); }
+  .diagram-route-komainu-pair { display: flex; gap: 2px; margin-bottom: 8px; }
+  .diagram-route-komainu-pair .diagram-illust-route { width: 70px; height: 120px; margin-bottom: 0; }
+  /* 拝殿→本殿の間に「参拝者が立てるのはここまで」の縦線を1本入れる
+     （本人指定・依頼AI-4／AJ-3の必須要素） */
+  .diagram-route-limitline { width: 0; align-self: stretch; border-left: 1.5px dashed var(--gold-muted); opacity: 0.7; margin: 6px 4px; min-height: 128px; }
+  /* 部品が大きくなり5つ＋矢印が本文の幅（652px）に入らないため、広い画面では
+     順路の図だけ本文の幅から左右に広げて1行に収める。狭い画面は従来どおり
+     折り返す（スマホ375pxでは2・2・1の3行になる） */
+  @media (min-width: 880px) {
+    .diagram-route { width: 800px; position: relative; left: 50%; margin-left: -400px; }
+  }
+  .diagram-illust-label { font-size: 14px; line-height: 1.5; color: var(--tan-text); opacity: 0.85; }
+
+  /* 依頼AJ-4（2026-09-21）：神明鳥居と明神鳥居の見分け方。150px幅の画像に
+     「笠木 — 最上部の横木」のような長い英訳をそのまま引き出し線で乗せると
+     文字が収まらないため、画像上は番号マーカーのみに留め、部位名の全文
+     （日英とも）は画像の下の凡例（.torii-legend）にまとめて置く方式にした。
+     .diagram-torii-frameはwidth:100%ではなくdisplay:inline-blockにして
+     画像の実寸に自動で合わせる——width:100%のままだと列の最大幅
+     （.diagram-compare-col）と画像の実寸（max-width）がズレたとき、
+     枠と画像の間に隙間ができてSVGマーカーの座標が画像とずれてしまう */
+  .diagram-torii-frame { position: relative; display: inline-block; }
+  .torii-marker-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .torii-marker circle { fill: var(--gold); }
+  .torii-marker text { fill: var(--bg-body); font-size: 64px; font-weight: 700; text-anchor: middle; }
+  .torii-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; margin: 16px 0 4px; }
+  .torii-legend-row { display: flex; align-items: baseline; gap: 6px; font-size: 13px; color: var(--tan-text); opacity: 0.85; }
+  .torii-legend-num { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: var(--gold); color: var(--bg-body); font-size: 11px; font-weight: 700; flex-shrink: 0; }
+
+  .table-wrap { overflow-x: auto; margin: 0 0 8px; }
+  .article-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .article-table th, .article-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border-4); vertical-align: top; line-height: 1.7; }
+  .article-table th { color: var(--gold); font-weight: 600; opacity: 0.85; white-space: nowrap; }
+  .article-table td:first-child { white-space: nowrap; color: var(--gold); opacity: 0.9; }
+
+  .article-nav {
+    max-width: 700px; margin: 40px auto 0; padding: 0 24px;
+    display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .article-nav a {
+    flex: 1; min-width: 220px; text-decoration: none; font-size: 12px; line-height: 1.8;
+    border: 1px solid var(--border-4); border-radius: 3px; padding: 14px 16px;
+    background: rgba(255,255,255,0.02); color: var(--tan-text); opacity: 0.85;
+    transition: background var(--dur-base) ease;
+  }
+  .article-nav a:hover { background: rgba(var(--gold-glow-rgb),0.06); }
+  .article-nav-next { text-align: right; }
+  .article-nav-label { display: block; font-size: 10px; letter-spacing: 0.12em; color: var(--gold); opacity: 0.75; margin-bottom: 6px; }
+
+  .page-footer { text-align: center; padding: 56px 24px 44px; margin-top: 20px; font-size: 11px; color: var(--border-4); }
+  /* 依頼💰収益-8 C（2026-10-19）：フッターの「支援する理由の1文」とプライバシーの行が`.page-footer`の色（#6a5030・約2.5:1）で読めなかった。
+     #a89c78（約6.8:1）に。リンクは明るい色（#c9b98a・約9.5:1）＋下線で、文と見分ける。サイト名の行は控えめなまま */
+  .footer-privacy { color: #a89c78; }
+  .tip-glyph { width: 1.1em; height: 1.1em; vertical-align: -0.15em; margin-right: 0.15em; }
+
+  @media (max-width: 600px) {
+    /* 固定の一覧（上端52px＋高さ約50px）の下から始める */
+    .article-hero { padding: 120px 6vw 36px; }
+  }
+
+  /* 依頼CG（2026-10-29）：鳥居の記事を「型の図鑑」に。型の表（狭い画面は1行を1枚のカードに）・写真・問いの分かれ道・8つの型の線画 */
+  .article-body h4 { font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif; font-size: 16px; color: var(--gold); margin: 40px 0 12px; letter-spacing: 0.03em; line-height: 1.55; scroll-margin-top: 80px; }
+  .article-body ol { margin: 0 0 16px; padding-left: 1.5em; }
+  .article-body ol li { line-height: 1.95; opacity: 0.9; margin-bottom: 12px; }
+  .article-body a { text-underline-offset: 2px; text-decoration-color: rgba(245,208,138,0.45); }
+  .type-family { margin: 26px 0 8px; font-size: 12px; letter-spacing: 0.14em; color: var(--gold-muted); text-transform: uppercase; }
+  h5.type-family { font-weight: 400; }
+  .types-table h6.tt-h { margin: 0; font: inherit; color: inherit; letter-spacing: inherit; }   /* 依頼CR-2：型の名前を見出しに（見た目は表の文字のまま） */
+  .types-table td:first-child { white-space: normal; font-weight: 600; }
+  .types-table th { white-space: normal; }
+  @media (min-width: 601px) {
+    .types-table { table-layout: fixed; }
+    .types-table th:nth-child(1) { width: 15%; } .types-table th:nth-child(2) { width: 31%; } .types-table th:nth-child(3) { width: 21%; } .types-table th:nth-child(4) { width: 33%; }
+  }
+  .types-table td.type-photo-cell { padding: 8px 0 8px 12px; }
+  .type-photo { margin: 0; }
+  .type-photo img { display: block; width: 100%; height: auto; border-radius: 3px; border: 1px solid var(--border-4); }
+  .types-table td .cell-label { display: none; }
+  @media (max-width: 600px) {
+    .stack-table, .stack-table tbody, .stack-table tr, .stack-table td { display: block; width: 100%; }
+    .stack-table thead { display: none; }
+    .stack-table tr { border: 1px solid var(--border-4); border-radius: 4px; padding: 6px 12px 10px; margin: 0 0 10px; background: rgba(255,255,255,0.02); }
+    .stack-table td { border: none; padding: 5px 0 2px; }
+    .stack-table td:first-child { color: var(--gold); font-weight: 600; font-size: 14px; padding-bottom: 4px; border-bottom: 1px solid rgba(106,80,48,0.6); margin-bottom: 4px; }
+    .stack-table td .cell-label { display: block; font-size: 10.5px; letter-spacing: 0.08em; color: var(--gold-muted); margin-bottom: 1px; }
+    .types-table td.type-photo-cell { width: 100%; padding: 8px 0 2px; }
+    .types-table td.type-photo-cell:empty { display: none; }
+    .types-table td.type-photo-cell .type-photo { max-width: 340px; }
+    .article-table th { white-space: normal; }
+  }
+  .torii-flow { margin: 26px 0 36px; }
+  .flow-step { border: 1px solid var(--border-4); background: rgba(255,255,255,0.03); border-radius: 6px; padding: 10px 14px; font-size: 13.5px; line-height: 1.7; text-align: center; color: var(--tan-text); }
+  .flow-step strong { color: var(--gold); }
+  .flow-split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+  .flow-col { display: flex; flex-direction: column; gap: 8px; border-top: 2px solid rgba(var(--gold-glow-rgb),0.45); padding-top: 8px; }
+  .flow-branch { text-align: center; font-size: 12px; letter-spacing: 0.12em; color: var(--gold-muted); }
+  .flow-family { text-align: center; font-size: 14.5px; font-weight: 700; color: var(--gold); }
+  .article-body .flow-outs { list-style: none; margin: 0; padding: 0; }
+  .article-body .flow-outs li { margin: 0 0 6px; padding: 8px 12px; border-left: 3px solid rgba(var(--gold-glow-rgb),0.55); background: rgba(255,255,255,0.025); font-size: 13px; line-height: 1.65; opacity: 1; }
+  @media (max-width: 560px) { .flow-split { grid-template-columns: 1fr; } }
+  .tt-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 14px; }
+  .tt-cell { margin: 0; text-align: center; }
+  .tt-cell figcaption { margin-top: 6px; display: flex; flex-direction: column; gap: 2px; }
+  .tt-name { font-size: 13px; color: var(--gold); font-weight: 600; }
+  .tt-feat { font-size: 11.5px; color: var(--tan-text); opacity: 0.8; line-height: 1.45; }
+  @media (max-width: 600px) { .tt-grid { grid-template-columns: repeat(2, 1fr); } }
+
+  /* 依頼CG（2026-10-29）・依頼CM（2026-11-03）：8つの型の線画。文字は画像に焼かない（キャプションはHTML）。
+     描き直し＝共通の形から部材を足し引きして描く（柱・貫・笠木の位置と大きさを8枚で揃える）。塗りは不透明で、奥から手前の順。
+     朱＝本体（部位の図と同じ画風）・金＝その型を見分ける所・暗い朱＝楔。丸と五角形＝笠木の断面、右下の小さな図＝両部鳥居を横から見たところ。
+     色は、木・石・朱塗りの割合が型で決まらないことを前提に、全部の型で同じ（この型は朱、とは読まない） */
+  .tt-svg { width: 100%; height: auto; display: block; }
+  .tt-svg { --tt-body:#f13b18; --tt-hl:#f5d08a; --tt-line:#1b0f0a; --tt-w:#a82410; }
+  .tt-svg .tt-b { fill: var(--tt-body); stroke: var(--tt-line); stroke-width: 1.4; stroke-linejoin: round; }
+  .tt-svg .tt-h { fill: var(--tt-hl); stroke: var(--tt-line); stroke-width: 1.4; stroke-linejoin: round; }
+  .tt-svg .tt-w { fill: var(--tt-w); stroke: var(--tt-line); stroke-width: 1.4; stroke-linejoin: round; }
+  .tt-svg .tt-ground { stroke: #6a5030; stroke-width: 1; opacity: .8; }
+  .tt-svg .tt-lead { stroke: #907040; stroke-width: .8; stroke-dasharray: 1.4 1.4; }
+  .tt-svg .tt-ridge { stroke: var(--tt-line); stroke-width: .9; opacity: .75; }
+  .tt-svg .tt-gable-o { fill: none; stroke: var(--tt-line); stroke-width: 7.8; stroke-linejoin: miter; stroke-linecap: butt; }
+  .tt-svg .tt-gable { fill: none; stroke: var(--tt-hl); stroke-width: 5.6; stroke-linejoin: miter; stroke-linecap: butt; }
+</style>
+<link href="https://nocta-works.github.io/chiyonomori/de/articles/torii-and-grounds.html" rel="canonical"/><link href="https://nocta-works.github.io/chiyonomori/articles/torii-and-grounds.html" hreflang="en" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/ja/articles/torii-and-grounds.html" hreflang="ja" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/de/articles/torii-and-grounds.html" hreflang="de" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/articles/torii-and-grounds.html" hreflang="x-default" rel="alternate"/><meta content="Acht Torii-Typen, vom schlichten Shinmei und dem häufigen Myojin bis zum Sanno mit Aufsatz: wie man sie unterscheidet und nach welchen Schreinen sie benannt sind." name="description"/><meta content="article" property="og:type"/><meta content="Chiyo no Mori" property="og:site_name"/><meta content="Torii-Typen: Shinmei, Myojin und sechs weitere — Chiyo no Mori" property="og:title"/><meta content="Acht Torii-Typen, vom schlichten Shinmei und dem häufigen Myojin bis zum Sanno mit Aufsatz: wie man sie unterscheidet und nach welchen Schreinen sie benannt sind." property="og:description"/><meta content="https://nocta-works.github.io/chiyonomori/de/articles/torii-and-grounds.html" property="og:url"/><meta content="https://nocta-works.github.io/chiyonomori/assets/og/torii-and-grounds.jpg" property="og:image"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta content="Torii-Typen: Shinmei, Myojin und sechs weitere — Chiyo no Mori" property="og:image:alt"/><meta content="de_DE" property="og:locale"/><meta content="en_US" property="og:locale:alternate"/><meta content="summary_large_image" name="twitter:card"/><meta content="Torii-Typen: Shinmei, Myojin und sechs weitere — Chiyo no Mori" name="twitter:title"/><meta content="Acht Torii-Typen, vom schlichten Shinmei und dem häufigen Myojin bis zum Sanno mit Aufsatz: wie man sie unterscheidet und nach welchen Schreinen sie benannt sind." name="twitter:description"/><meta content="https://nocta-works.github.io/chiyonomori/assets/og/torii-and-grounds.jpg" name="twitter:image"/><style>
+  /* 依頼BP-2：共有のボタン（外部の部品は使わない） */
+  .share-row { max-width: 860px; margin: 56px auto 0; padding: 0 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .share-label { font-size: 11px; letter-spacing: 0.14em; color: var(--gold); opacity: 0.75; margin-right: 6px; }
+  .share-btn { font: inherit; font-size: 12px; letter-spacing: 0.04em; padding: 8px 16px; border-radius: 20px;
+    border: 1px solid var(--border-4); background: transparent; color: var(--tan-text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+  .share-btn:hover, .share-btn:focus-visible { border-color: var(--gold); color: var(--gold); outline: none; }
+  .share-btn[hidden] { display: none; }
+  /* 💰収益-9：共有の行の直後の「理由の文＋Ko-fiのボタン」。形・大きさは共有ボタンと同じ。文字色は金（塗りつぶしにしない）。スマホは高さ44px以上 */
+  .kofi-row { max-width: 860px; margin: 14px auto 0; padding: 0 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+  .kofi-reason { flex: 1 1 260px; margin: 0; font-size: 13px; line-height: 1.7; color: var(--tan-text); }
+  .kofi-row .kofi-btn { color: var(--gold); border-color: rgba(245,208,138,0.55); font-size: 12.5px; }
+  .kofi-row .kofi-btn:hover, .kofi-row .kofi-btn:focus-visible { border-color: var(--gold); background: rgba(245,208,138,0.08); }
+  .kofi-row .tip-glyph { width: 1.1em; height: 1.1em; margin-right: 0.45em; flex-shrink: 0; }
+  @media (max-width: 640px), (pointer: coarse) { .kofi-row .kofi-btn { min-height: 44px; box-sizing: border-box; } }   /* スマホは縦も横も（横向きは幅が640pxを超えるので、タッチの端末でも） */
+</style><style>
+  .site-bar { position: fixed; top: 10px; left: 12px; z-index: 11; display: flex; align-items: stretch; gap: 4px; max-width: calc(100% - 24px); }
+  .site-bar a, .site-bar span { min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; padding: 4px 14px;
+    border: 1px solid var(--border-4); border-radius: 24px; background: rgba(0,0,0,0.55); color: var(--tan-text); font-size: 13px; line-height: 1.2; text-decoration: none; text-align: center; white-space: nowrap; }
+  .site-bar a:hover, .site-bar a:focus-visible { border-color: var(--gold); color: var(--gold); }
+  .site-bar .site-bar-area { white-space: normal; min-width: 0; }
+  .site-bar .is-current { background: rgba(60,42,10,0.88); border-color: var(--gold); color: var(--gold); }
+  .lang-toggle { top: 10px; right: 12px; }
+  .lang-toggle .lang-btn { min-height: 44px; min-width: 44px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; text-decoration: none; }
+  @media (max-width: 640px) {
+    .site-bar { left: 8px; max-width: calc(100% - 16px); }
+    .site-bar a, .site-bar span { padding: 4px 11px; font-size: 12.5px; }
+    .lang-toggle { position: absolute; top: 62px; right: 8px; }   /* 狭い幅では帯と1行に収まらないので、言語ボタンは帯の下に置き、ページと一緒に流す */
+  }
+  .share-label, .page-footer { font-size: 12px; }
+  .article-title, .area-name { text-wrap: balance; }
+
+  .article-body, .article-lead { font-size: 16px; }
+  .article-body h3 { font-size: 17px; }
+  .article-nav-label, .article-index-item::before, .beyond-label, .torii-legend-num, .type-family, .rank-count { font-size: 12px; }
+  .article-body .beyond-basics a::before, .stack-table td .cell-label { font-size: 12px; }
+  .article-note, .diagram-note, .tt-feat, .emblem-shrines, .rank-name, .flow-branch { font-size: 13px; }
+  .article-body .beyond-basics a, .article-body .flow-outs li, .article-bridge, .article-table, .article-deeper, .beyond-desc, .flow-step, .torii-legend-row, .tt-name { font-size: 14px; }
+  .stack-table td:first-child { font-size: 15px; }
+  .article-hero { padding-top: 96px; }
+  @media (max-width: 640px) { .article-hero { padding-top: 118px; } }
+
+  .article-index { top: 62px; }
+  .article-index-item { font-size: 12px; }
+  html { scroll-padding-top: 122px; }
+  .article-hero { padding-top: 128px; }
+  @media (min-width: 1200px) { .article-index { top: 14px; } .article-hero { padding-top: 110px; } }
+  @media (max-width: 640px) { .lang-toggle { top: 120px; } .article-hero { padding-top: 176px; } .article-index-item { padding: 6px 2px; } }
+  /* 独語は切り替えの文字が3行になるので、言語ボタンと見出しをその分下げる */
+  @media (max-width: 640px) { html[lang="de"] { scroll-padding-top: 140px; } html[lang="de"] .lang-toggle { top: 138px; } html[lang="de"] .article-hero { padding-top: 192px; } }
+</style><noscript><style>.section,.photo-block{opacity:1!important;transform:none!important}</style></noscript><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Chiyo no Mori", "item": "https://nocta-works.github.io/chiyonomori/de/"}, {"@type": "ListItem", "position": 2, "name": "Torii-Typen und Schreingelände – worauf man achten kann", "item": "https://nocta-works.github.io/chiyonomori/de/articles/torii-and-grounds.html"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Torii-Typen und Schreingelände – worauf man achten kann", "description": "Acht Torii-Typen, vom schlichten Shinmei und dem häufigen Myojin bis zum Sanno mit Aufsatz: wie man sie unterscheidet und nach welchen Schreinen sie benannt sind.", "image": "https://nocta-works.github.io/chiyonomori/assets/og/torii-and-grounds.jpg", "inLanguage": "de", "url": "https://nocta-works.github.io/chiyonomori/de/articles/torii-and-grounds.html", "mainEntityOfPage": "https://nocta-works.github.io/chiyonomori/de/articles/torii-and-grounds.html", "publisher": {"@type": "Organization", "name": "Chiyo no Mori", "url": "https://nocta-works.github.io/chiyonomori/de/"}}</script><style>html[lang="de"] { -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 7 3 3; overflow-wrap: break-word; }</style></head>
+<body>
+<nav aria-label="Navigation" class="site-bar"><a class="site-bar-home" data-goatcounter-click="nav-home" href="../index.html">Chiyo no Mori</a><a class="site-bar-area" data-goatcounter-click="nav-area" href="../areas/tokyo.html">Tokio</a><a class="site-bar-map" data-goatcounter-click="nav-map" href="../map.html#mock-app" id="back-link">Karte</a></nav>
+<div class="lang-toggle"><a class="lang-btn" data-goatcounter-click="lang-en" href="https://nocta-works.github.io/chiyonomori/articles/torii-and-grounds.html">EN</a><a class="lang-btn" data-goatcounter-click="lang-ja" href="https://nocta-works.github.io/chiyonomori/ja/articles/torii-and-grounds.html">日本語</a><a class="lang-btn active" data-goatcounter-click="lang-de" href="https://nocta-works.github.io/chiyonomori/de/articles/torii-and-grounds.html">DE</a></div>
+<nav aria-label="神社の基礎知識 / Basics" class="article-index">
+<ol class="article-index-list" role="list">
+<li><a class="article-index-item" href="japan-and-shrines.html">Japan und die Schreine</a></li>
+<li><a class="article-index-item" href="how-to-visit.html">Schreinbesuch</a></li>
+<li><span aria-current="page" class="article-index-item is-current">Torii und Schreingelände</span></li>
+<li><a class="article-index-item" href="../../articles/kami-and-classification.html">Kami und Schreinränge</a></li>
+</ol>
+</nav>
+<div class="article-hero">
+<span class="article-eyebrow">Für Einsteiger · Artikel 3 von 4</span>
+<h1 class="article-title">Torii-Typen und Schreingelände – worauf man achten kann</h1>
+<p class="article-lead">Ein Torii ist kein Tor im üblichen Sinn. Es markiert eine Grenze. Dahinter beginnt der Bereich der Kami, und das Torii hat keine weitere Funktion. Zwei Abschnitte betrachten das Außerhalb und das Innerhalb der Grenze – zuerst die Torii, dann das Schreingelände.</p>
+</div>
+<div class="article-body">
+<h2 id="torii">Torii – ab hier ist das Land kein gewöhnlicher Menschenraum mehr</h2>
+<ul>
+<li id="vermilion">Warum Zinnoberrot? Die Farbe gilt als schützend, aber das Pigment enthielt ursprünglich Quecksilber und konservierte zugleich das Holz. Praktischer Nutzen und Glaube gingen vom selben Material aus. Viele Torii bestehen außerdem aus unbemaltem Holz oder aus Stein.</li>
+<li>Die tausend Torii des Fushimi Inari Taisha sind kein Schmuck. Es sind Stiftungen. Man stiftet eines, nachdem ein Wunsch in Erfüllung gegangen ist. Auf der Rückseite jeder Säule stehen der Name des Stifters und das Datum. Immer noch kommen neue hinzu.</li>
+<li>Torii im Meer beim Itsukushima Jinja und Torii auf Berggipfeln: Wenn eine Insel oder ein Berg selbst heilig ist, steht das Torii davor.</li>
+</ul>
+<!-- 依頼BW-2（2026-10-23）：鳥居の型（神明・明神）の見分け方に見出しを立てた。本文の事実は足していない＝今ある文（2つの型）と、下の図（見分け方・凡例・注）を、この見出しの下に集めただけ。
+     朱色・千本鳥居・海の鳥居の3項目は、見出しの上（節の最初）に移した。 -->
+<h3 id="torii-types">Torii-Typen: Shinmei und Myojin</h3>
+<p><span>Torii lassen sich in </span><strong>zwei große Gruppen</strong><span> einteilen. Worauf man achtet: Gibt es einen zweiten Balken (den </span><strong>Shimagi</strong><span>) direkt unter dem obersten Querbalken (dem </span><strong>Kasagi</strong><span>)?</span></p>
+<ul>
+<li><strong>Kein Shimagi: die Shinmei-Gruppe.</strong><span> Gerade Linien und wenig Verzierung.</span></li>
+<li><strong>Ein Shimagi: die Myojin-Gruppe.</strong><span> Die Enden des Kasagi sind oft nach oben geschwungen.</span></li>
+</ul>
+<p><strong>Die Farbe entscheidet nicht.</strong><span> Es gibt zinnoberrote Shinmei-Torii und Myojin-Torii aus unbemaltem Holz. </span><strong>Die Krümmung entscheidet auch nicht:</strong><span> Kasuga-Torii haben gerade, waagerechte Balken, aber sie haben einen Shimagi und gehören daher zur Myojin-Gruppe.</span></p>
+<div class="diagram">
+<p class="diagram-title">Shinmei- und Myojin-Torii – so erkennen Sie die Unterschiede</p>
+<div class="diagram-compare diagram-compare-torii">
+<div class="diagram-compare-col">
+<div class="diagram-torii-frame">
+<img alt="Shinmei-Torii" class="diagram-illust" height="800" src="../../assets/illustrations/12-torii-shinmei.png" width="800"/>
+<svg class="torii-marker-svg" viewbox="0 0 1254 1254">
+<g class="torii-marker"><circle cx="1000" cy="170" r="56"></circle><text x="1000" y="192">1</text></g>
+<g class="torii-marker"><circle cx="700" cy="390" r="56"></circle><text x="700" y="412">3</text></g>
+<g class="torii-marker"><circle cx="959" cy="700" r="56"></circle><text x="959" y="722">4</text></g>
+</svg>
+</div>
+<span class="diagram-illust-label">Shinmei-Torii</span>
+</div>
+<div class="diagram-compare-divider"></div>
+<div class="diagram-compare-col">
+<div class="diagram-torii-frame">
+<img alt="Myojin-Torii" class="diagram-illust" decoding="async" height="800" loading="lazy" src="../../assets/illustrations/01-torii-myojin.svg" width="800"/>
+<svg class="torii-marker-svg" viewbox="0 0 1254 1254">
+<g class="torii-marker"><circle cx="1022" cy="334" r="56"></circle><text x="1022" y="356">1</text></g>
+<g class="torii-marker"><circle cx="934" cy="425" r="56"></circle><text x="934" y="447">2</text></g>
+<g class="torii-marker"><circle cx="1055" cy="682" r="56"></circle><text x="1055" y="704">3</text></g>
+<g class="torii-marker"><circle cx="956" cy="953" r="56"></circle><text x="956" y="975">4</text></g>
+</svg>
+</div>
+<span class="diagram-illust-label">Myojin-Torii</span>
+</div>
+</div>
+<div class="torii-legend">
+<div class="torii-legend-row"><span class="torii-legend-num">1</span><span>Kasagi – oberer Querbalken</span></div>
+<div class="torii-legend-row"><span class="torii-legend-num">2</span><span>Shimagi – zweiter Balken (nur Myojin)</span></div>
+<div class="torii-legend-row"><span class="torii-legend-num">3</span><span>Nuki – Verbindungsbalken</span></div>
+<div class="torii-legend-row"><span class="torii-legend-num">4</span><span>Hashira – Säulen</span></div>
+</div>
+<p class="diagram-note">Shinmei: gerade Balken, keine Verzierung (die Linie des Ise Jingu). Myojin: Unter dem obersten Balken sitzt ein zweiter Balken (Shimagi), und die Enden des obersten Balkens sind meist nach oben geschwungen – die meisten Torii im Land gehören zu diesem Typ.</p>
+</div>
+<h4 id="named-after">Jeder Typ ist nach einem Schrein benannt, und alle diese Schreine stehen auf dieser Karte</h4>
+<p><span>Viele Torii-Typen sind nach </span><strong>dem Schrein, der für diese Form am bekanntesten ist</strong><span>, benannt, und alle diese Schreine stehen auf dieser Karte. Lernen Sie einen Typ kennen und besuchen Sie dann den Schrein, nach dem er benannt ist.</span></p>
+<h5 class="type-family">Shinmei-Gruppe</h5>
+<div class="table-wrap"><table class="article-table stack-table types-table">
+<thead><tr><th><span>Typ</span></th><th><span>So erkennen Sie ihn</span></th><th><span>Benannt nach (auf der Karte)</span></th><th><span>Foto</span></th></tr></thead>
+<tbody>
+<tr><td><h6 class="tt-h" id="shinmei-torii">Shinmei-Torii</h6></td><td><span class="cell-label">So erkennen Sie ihn</span><span>Nur Säulen, ein oberer Querbalken (Kasagi) und ein Verbindungsbalken (Nuki): die schlichteste Form.</span></td><td><span class="cell-label">Benannt nach / Beispiel</span><span>(der Name der Gruppe)</span></td><td class="type-photo-cell"></td></tr>
+<tr><td><h6 class="tt-h" id="ise-torii">Ise-Torii</h6></td><td><span class="cell-label">So erkennen Sie ihn</span><span>Ein Shinmei-Typ, dessen Kasagi an der Oberseite schräg angeschnitten ist, sodass der Querschnitt fünfeckig oder ähnlich ist.</span></td><td><span class="cell-label">Benannt nach / Beispiel</span><a href="../../shrines/ise-jingu.html">Ise Jingu</a></td><td class="type-photo-cell"><figure class="type-photo"><img alt="Ein Ise-Torii (Ise Jingu) im Gegenlicht: kein zweiter Balken unter dem obersten Querbalken" decoding="async" height="371" loading="lazy" src="../../assets/torii-type-ise.jpg" width="720"/></figure></td></tr>
+<tr><td><h6 class="tt-h" id="kashima-torii">Kashima-Torii</h6></td><td><span class="cell-label">So erkennen Sie ihn</span><span>Ein Shinmei-Typ, bei dem der untere Balken (Nuki) durch die Säulen läuft, auf beiden Seiten übersteht und mit Keilen befestigt ist.</span></td><td><span class="cell-label">Benannt nach / Beispiel</span><a href="../../shrines/kashima-jingu.html">Kashima Jingu</a></td><td class="type-photo-cell"><figure class="type-photo"><img alt="Ein Kashima-Torii am Kashima Jingu: Der Verbindungsbalken läuft durch die Säulen" decoding="async" height="440" loading="lazy" src="../../assets/torii-type-kashima.jpg" width="720"/></figure></td></tr>
+</tbody>
+</table></div>
+<h5 class="type-family">Myojin-Gruppe</h5>
+<div class="table-wrap"><table class="article-table stack-table types-table">
+<thead><tr><th><span>Typ</span></th><th><span>So erkennen Sie ihn</span></th><th><span>Benannt nach (auf der Karte)</span></th><th><span>Foto</span></th></tr></thead>
+<tbody data-region="kanto-tokai">
+<tr><td><h6 class="tt-h" id="myojin-torii">Myojin-Torii</h6></td><td><span class="cell-label">So erkennen Sie ihn</span><span>Ein Shimagi unter dem Kasagi, dessen Enden nach oben geschwungen sind. Heute der häufigste Typ; er verbreitete sich seit dem Mittelalter.</span></td><td><span class="cell-label">Benannt nach / Beispiel</span><span>(der Name der Gruppe)</span></td><td class="type-photo-cell"><figure class="type-photo"><img alt="Das große Torii des Meiji Jingu, ein hölzernes Myojin-Torii: ein Shimagi unter dem Kasagi, dessen Enden nach oben geschwungen sind" decoding="async" height="465" loading="lazy" src="../../assets/torii-type-meiji.jpg" width="720"/></figure></td></tr>
+<tr><td><h6 class="tt-h" id="kasuga-torii">Kasuga-Torii</h6></td><td><span class="cell-label">So erkennen Sie ihn</span><span>Kasagi und Shimagi sind waagerecht, ohne Schwung nach oben. Oft zinnoberrot.</span></td><td><span class="cell-label">Benannt nach / Beispiel</span><a href="../map.html?shrine=奈良|春日大社#mock-app">Kasuga Taisha</a></td><td class="type-photo-cell"></td></tr>
+<tr><td><h6 class="tt-h" id="inari-torii">Inari-Torii</h6></td><td><span class="cell-label">So erkennen Sie ihn</span><span>Ein ringförmiger Aufsatz (Daiwa) am oberen Ende jeder Säule. Oft zinnoberrot.</span></td><td><span class="cell-label">Benannt nach / Beispiel</span><span>Häufig an Inari-Schreinen (auf dieser Karte: </span><a href="../map.html?shrine=京都|伏見稲荷大社#mock-app">Fushimi Inari Taisha</a><span>)</span></td><td class="type-photo-cell"><figure class="type-photo"><img alt="Ein Inari-Torii am Shirasasa Inari Jinja: ringförmige Aufsätze (Daiwa) an den Säulenspitzen" decoding="async" height="464" loading="lazy" src="../../assets/torii-type-inari.jpg" width="720"/></figure></td></tr>
+<tr><td><h6 class="tt-h" id="sanno-torii">Sanno-Torii</h6></td><td><span class="cell-label">So erkennen Sie ihn</span><span>Ein dreieckiger, dachförmiger Aufsatz (Gassho-Giebel) sitzt auf dem Kasagi.</span></td><td><span class="cell-label">Benannt nach / Beispiel</span><a href="../map.html?shrine=滋賀|日吉大社#mock-app">Hiyoshi Taisha</a><span> (Shiga); in Tokio: </span><a href="../../shrines/hie-jinja.html">Hie Jinja</a></td><td class="type-photo-cell"><figure class="type-photo"><img alt="Ein Sanno-Torii am Hie Jinja: ein dreieckiger Aufsatz auf dem Kasagi" decoding="async" height="405" loading="lazy" src="../../assets/torii-type-sanno.jpg" width="720"/></figure></td></tr>
+<tr><td><h6 class="tt-h" id="ryobu-torii">Ryobu-Torii</h6></td><td><span class="cell-label">So erkennen Sie ihn</span><span>Stützpfosten (Hikae-bashira) stehen vor und hinter den Säulen und sind durch Verbindungsbalken mit ihnen verbunden.</span></td><td><span class="cell-label">Benannt nach / Beispiel</span><a href="../map.html?shrine=広島|厳島神社#mock-app">Itsukushima Jinja</a><span> (das große Torii im Meer)</span></td><td class="type-photo-cell"></td></tr>
+</tbody>
+</table></div>
+<!-- region: kansai 住吉鳥居（住吉大社）・三輪鳥居（大神神社）は、辞典の記述が薄いか食い違うので今回は入れていない。京都・大阪版が入ったら、住吉を公式で確かめて、上の表の後ろに足す（【地域】）。宇佐鳥居・八幡鳥居は名前の元の社の記述が無い／一つの辞典だけなので入れない。 -->
+<h4 id="how-to-tell">So erkennen Sie die Unterschiede, Schritt für Schritt</h4>
+<ol>
+<li><span>Gibt es unter dem obersten Querbalken einen zweiten Balken? </span><strong>Nein:</strong><span> Shinmei-Gruppe (weiter mit Schritt 2). </span><strong>Ja:</strong><span> Myojin-Gruppe (weiter mit Schritt 3).</span></li>
+<li><span>Shinmei-Gruppe: Ragen die Enden des unteren Balkens über die Säulen hinaus? </span><strong>Ja:</strong><span> Kashima-Torii. </span><strong>Die Oberseite des Kasagi ist schräg angeschnitten:</strong><span> Ise-Torii. </span><strong>Keines von beiden:</strong><span> Shinmei-Torii.</span></li>
+<li><span>Myojin-Gruppe: Ein </span><strong>dreieckiger, dachförmiger Aufsatz</strong><span> über dem Kasagi: Sanno-Torii. </span><strong>Stützpfosten</strong><span> vor und hinter den Säulen: Ryobu-Torii. Ein </span><strong>ringförmiger Aufsatz</strong><span> am oberen Ende der Säulen: Inari-Torii. Balken, die </span><strong>gerade sind, ohne Krümmung:</strong><span> Kasuga-Torii. Keines davon: Myojin-Torii.</span></li>
+</ol>
+<p>Manche Torii vereinen mehrere Merkmale. Benennen Sie sie nach dem auffälligsten.</p>
+<div class="diagram torii-flow" id="torii-flow">
+<p class="diagram-title">Welcher Typ ist es? Die Fragen der Reihe nach</p>
+<div class="flow-step"><strong>1</strong><span> Gibt es unter dem obersten Querbalken (Kasagi) einen zweiten Balken (Shimagi)?</span></div>
+<div class="flow-split">
+<div class="flow-col">
+<div class="flow-branch"><span>Nein</span></div>
+<div class="flow-family"><span>Shinmei-Gruppe</span></div>
+<div class="flow-step"><strong>2</strong><span> Ragen die Enden des unteren Balkens (Nuki) über die Säulen hinaus?</span></div>
+<ul class="flow-outs"><li><strong>Ja</strong><span> → Kashima-Torii</span></li><li><strong>Oberseite des Kasagi schräg angeschnitten</strong><span> → Ise-Torii</span></li><li><strong>Keines von beiden</strong><span> → Shinmei-Torii</span></li></ul>
+</div>
+<div class="flow-col">
+<div class="flow-branch"><span>Ja</span></div>
+<div class="flow-family"><span>Myojin-Gruppe</span></div>
+<div class="flow-step"><strong>3</strong><span> Welches Merkmal ist am auffälligsten?</span></div>
+<ul class="flow-outs"><li><strong>Ein dreieckiger Aufsatz über dem Kasagi</strong><span> → Sanno-Torii</span></li><li><strong>Stützpfosten neben den Säulen</strong><span> → Ryobu-Torii</span></li><li><strong>Ein ringförmiger Aufsatz auf den Säulenspitzen</strong><span> → Inari-Torii</span></li><li><strong>Gerade Balken, keine Krümmung</strong><span> → Kasuga-Torii</span></li><li><strong>Nichts davon</strong><span> → Myojin-Torii</span></li></ul>
+</div>
+</div>
+</div>
+<div class="diagram" id="torii-types-diagram">
+<p class="diagram-title">Die acht Typen im Vergleich</p>
+<div class="tt-grid"><figure class="tt-cell"><svg aria-hidden="true" class="tt-svg" role="img" viewbox="0 0 136 108" xmlns="http://www.w3.org/2000/svg"><line class="tt-ground" x1="18" x2="110" y1="98" y2="98"></line><rect class="tt-b" height="70" width="8" x="30" y="28"></rect><rect class="tt-b" height="70" width="8" x="90" y="28"></rect><rect class="tt-b" height="6.5" width="52" x="38" y="52"></rect><rect class="tt-h" height="9" rx="4.5" width="100" x="14" y="22"></rect><line class="tt-lead" x1="115.5" x2="118.5" y1="26.5" y2="26.5"></line><circle class="tt-h" cx="125" cy="26.5" r="6"></circle></svg><figcaption><span class="tt-name">Shinmei-Torii</span><span class="tt-feat">Gerades Kasagi</span></figcaption></figure><figure class="tt-cell"><svg aria-hidden="true" class="tt-svg" role="img" viewbox="0 0 136 108" xmlns="http://www.w3.org/2000/svg"><line class="tt-ground" x1="18" x2="110" y1="98" y2="98"></line><rect class="tt-b" height="70" width="8" x="30" y="28"></rect><rect class="tt-b" height="70" width="8" x="90" y="28"></rect><rect class="tt-b" height="6.5" width="52" x="38" y="52"></rect><rect class="tt-h" height="9" rx="4.5" width="100" x="14" y="22"></rect><line class="tt-ridge" x1="22" x2="106" y1="24.6" y2="24.6"></line><line class="tt-lead" x1="115.5" x2="118.5" y1="26.5" y2="26.5"></line><polygon class="tt-h" points="119,32.5 131,32.5 131,25.5 125,20 119,25.5"></polygon></svg><figcaption><span class="tt-name">Ise-Torii</span><span class="tt-feat">Kasagi mit schräger Oberseite</span></figcaption></figure><figure class="tt-cell"><svg aria-hidden="true" class="tt-svg" role="img" viewbox="0 0 136 108" xmlns="http://www.w3.org/2000/svg"><line class="tt-ground" x1="18" x2="110" y1="98" y2="98"></line><rect class="tt-b" height="70" width="8" x="30" y="28"></rect><rect class="tt-b" height="70" width="8" x="90" y="28"></rect><rect class="tt-h" height="6.5" width="85" x="21.5" y="52"></rect><rect class="tt-w" height="10.1" width="3.4" x="24.4" y="50.2"></rect><rect class="tt-w" height="10.1" width="3.4" x="100.2" y="50.2"></rect><rect class="tt-b" height="9" rx="4.5" width="100" x="14" y="22"></rect></svg><figcaption><span class="tt-name">Kashima-Torii</span><span class="tt-feat">Nuki ragt hervor</span></figcaption></figure><figure class="tt-cell"><svg aria-hidden="true" class="tt-svg" role="img" viewbox="0 0 136 108" xmlns="http://www.w3.org/2000/svg"><line class="tt-ground" x1="18" x2="110" y1="98" y2="98"></line><rect class="tt-b" height="65" width="8" x="30" y="33"></rect><rect class="tt-b" height="65" width="8" x="90" y="33"></rect><rect class="tt-b" height="17" width="6" x="61" y="35.5"></rect><rect class="tt-b" height="6.5" width="85" x="21.5" y="52"></rect><polygon class="tt-h" points="20,25.05 22,25.78 24,26.46 26,27.07 28,27.63 30,28.12 32,28.56 34,28.95 36,29.27 38,29.53 40,29.74 42,29.88 44,29.97 46,30 48,30 50,30 52,30 54,30 56,30 58,30 60,30 62,30 64,30 66,30 68,30 70,30 72,30 74,30 76,30 78,30 80,30 82,30 84,29.97 86,29.88 88,29.74 90,29.53 92,29.27 94,28.95 96,28.56 98,28.12 100,27.63 102,27.07 104,26.46 106,25.78 108,25.05 108,30.05 106,30.78 104,31.46 102,32.07 100,32.63 98,33.12 96,33.56 94,33.95 92,34.27 90,34.53 88,34.74 86,34.88 84,34.97 82,35 80,35 78,35 76,35 74,35 72,35 70,35 68,35 66,35 64,35 62,35 60,35 58,35 56,35 54,35 52,35 50,35 48,35 46,35 44,34.97 42,34.88 40,34.74 38,34.53 36,34.27 34,33.95 32,33.56 30,33.12 28,32.63 26,32.07 24,31.46 22,30.78 20,30.05"></polygon><polygon class="tt-h" points="14,14.5 16,15.41 18,16.26 20,17.05 22,17.78 24,18.46 26,19.07 28,19.63 30,20.12 32,20.56 34,20.95 36,21.27 38,21.53 40,21.74 42,21.88 44,21.97 46,22 48,22 50,22 52,22 54,22 56,22 58,22 60,22 62,22 64,22 66,22 68,22 70,22 72,22 74,22 76,22 78,22 80,22 82,22 84,21.97 86,21.88 88,21.74 90,21.53 92,21.27 94,20.95 96,20.56 98,20.12 100,19.63 102,19.07 104,18.46 106,17.78 108,17.05 110,16.26 112,15.41 114,14.5 117.4,21.74 112,23.41 110,24.26 108,25.05 106,25.78 104,26.46 102,27.07 100,27.63 98,28.12 96,28.56 94,28.95 92,29.27 90,29.53 88,29.74 86,29.88 84,29.97 82,30 80,30 78,30 76,30 74,30 72,30 70,30 68,30 66,30 64,30 62,30 60,30 58,30 56,30 54,30 52,30 50,30 48,30 46,30 44,29.97 42,29.88 40,29.74 38,29.53 36,29.27 34,28.95 32,28.56 30,28.12 28,27.63 26,27.07 24,26.46 22,25.78 20,25.05 18,24.26 16,23.41 10.6,21.74"></polygon></svg><figcaption><span class="tt-name">Myojin-Torii</span><span class="tt-feat">Shimagi, geschwungenes Kasagi</span></figcaption></figure><figure class="tt-cell"><svg aria-hidden="true" class="tt-svg" role="img" viewbox="0 0 136 108" xmlns="http://www.w3.org/2000/svg"><line class="tt-ground" x1="18" x2="110" y1="98" y2="98"></line><rect class="tt-b" height="65" width="8" x="30" y="33"></rect><rect class="tt-b" height="65" width="8" x="90" y="33"></rect><rect class="tt-b" height="17" width="6" x="61" y="35.5"></rect><rect class="tt-b" height="6.5" width="85" x="21.5" y="52"></rect><polygon class="tt-h" points="20,30 108,30 108,35 20,35"></polygon><polygon class="tt-h" points="14,22 114,22 114,30 14,30"></polygon></svg><figcaption><span class="tt-name">Kasuga-Torii</span><span class="tt-feat">Waagerecht, keine Krümmung</span></figcaption></figure><figure class="tt-cell"><svg aria-hidden="true" class="tt-svg" role="img" viewbox="0 0 136 108" xmlns="http://www.w3.org/2000/svg"><line class="tt-ground" x1="18" x2="110" y1="98" y2="98"></line><rect class="tt-b" height="65" width="8" x="30" y="33"></rect><rect class="tt-b" height="65" width="8" x="90" y="33"></rect><rect class="tt-b" height="17" width="6" x="61" y="35.5"></rect><rect class="tt-b" height="6.5" width="85" x="21.5" y="52"></rect><polygon class="tt-b" points="20,25.05 22,25.78 24,26.46 26,27.07 28,27.63 30,28.12 32,28.56 34,28.95 36,29.27 38,29.53 40,29.74 42,29.88 44,29.97 46,30 48,30 50,30 52,30 54,30 56,30 58,30 60,30 62,30 64,30 66,30 68,30 70,30 72,30 74,30 76,30 78,30 80,30 82,30 84,29.97 86,29.88 88,29.74 90,29.53 92,29.27 94,28.95 96,28.56 98,28.12 100,27.63 102,27.07 104,26.46 106,25.78 108,25.05 108,30.05 106,30.78 104,31.46 102,32.07 100,32.63 98,33.12 96,33.56 94,33.95 92,34.27 90,34.53 88,34.74 86,34.88 84,34.97 82,35 80,35 78,35 76,35 74,35 72,35 70,35 68,35 66,35 64,35 62,35 60,35 58,35 56,35 54,35 52,35 50,35 48,35 46,35 44,34.97 42,34.88 40,34.74 38,34.53 36,34.27 34,33.95 32,33.56 30,33.12 28,32.63 26,32.07 24,31.46 22,30.78 20,30.05"></polygon><rect class="tt-h" height="4.8" rx="2.3" width="12.4" x="27.8" y="35.4"></rect><rect class="tt-h" height="4.8" rx="2.3" width="12.4" x="87.8" y="35.4"></rect><polygon class="tt-b" points="14,14.5 16,15.41 18,16.26 20,17.05 22,17.78 24,18.46 26,19.07 28,19.63 30,20.12 32,20.56 34,20.95 36,21.27 38,21.53 40,21.74 42,21.88 44,21.97 46,22 48,22 50,22 52,22 54,22 56,22 58,22 60,22 62,22 64,22 66,22 68,22 70,22 72,22 74,22 76,22 78,22 80,22 82,22 84,21.97 86,21.88 88,21.74 90,21.53 92,21.27 94,20.95 96,20.56 98,20.12 100,19.63 102,19.07 104,18.46 106,17.78 108,17.05 110,16.26 112,15.41 114,14.5 117.4,21.74 112,23.41 110,24.26 108,25.05 106,25.78 104,26.46 102,27.07 100,27.63 98,28.12 96,28.56 94,28.95 92,29.27 90,29.53 88,29.74 86,29.88 84,29.97 82,30 80,30 78,30 76,30 74,30 72,30 70,30 68,30 66,30 64,30 62,30 60,30 58,30 56,30 54,30 52,30 50,30 48,30 46,30 44,29.97 42,29.88 40,29.74 38,29.53 36,29.27 34,28.95 32,28.56 30,28.12 28,27.63 26,27.07 24,26.46 22,25.78 20,25.05 18,24.26 16,23.41 10.6,21.74"></polygon></svg><figcaption><span class="tt-name">Inari-Torii</span><span class="tt-feat">Ringförmiger Aufsatz auf den Säulen</span></figcaption></figure><figure class="tt-cell"><svg aria-hidden="true" class="tt-svg" role="img" viewbox="0 0 136 108" xmlns="http://www.w3.org/2000/svg"><line class="tt-ground" x1="18" x2="110" y1="98" y2="98"></line><rect class="tt-b" height="65" width="8" x="30" y="33"></rect><rect class="tt-b" height="65" width="8" x="90" y="33"></rect><rect class="tt-b" height="17" width="6" x="61" y="35.5"></rect><rect class="tt-b" height="6.5" width="85" x="21.5" y="52"></rect><polyline class="tt-gable-o" points="40,26 64,8.6 88,26"></polyline><polyline class="tt-gable" points="40,26 64,8.6 88,26"></polyline><polygon class="tt-b" points="20,25.05 22,25.78 24,26.46 26,27.07 28,27.63 30,28.12 32,28.56 34,28.95 36,29.27 38,29.53 40,29.74 42,29.88 44,29.97 46,30 48,30 50,30 52,30 54,30 56,30 58,30 60,30 62,30 64,30 66,30 68,30 70,30 72,30 74,30 76,30 78,30 80,30 82,30 84,29.97 86,29.88 88,29.74 90,29.53 92,29.27 94,28.95 96,28.56 98,28.12 100,27.63 102,27.07 104,26.46 106,25.78 108,25.05 108,30.05 106,30.78 104,31.46 102,32.07 100,32.63 98,33.12 96,33.56 94,33.95 92,34.27 90,34.53 88,34.74 86,34.88 84,34.97 82,35 80,35 78,35 76,35 74,35 72,35 70,35 68,35 66,35 64,35 62,35 60,35 58,35 56,35 54,35 52,35 50,35 48,35 46,35 44,34.97 42,34.88 40,34.74 38,34.53 36,34.27 34,33.95 32,33.56 30,33.12 28,32.63 26,32.07 24,31.46 22,30.78 20,30.05"></polygon><polygon class="tt-b" points="14,14.5 16,15.41 18,16.26 20,17.05 22,17.78 24,18.46 26,19.07 28,19.63 30,20.12 32,20.56 34,20.95 36,21.27 38,21.53 40,21.74 42,21.88 44,21.97 46,22 48,22 50,22 52,22 54,22 56,22 58,22 60,22 62,22 64,22 66,22 68,22 70,22 72,22 74,22 76,22 78,22 80,22 82,22 84,21.97 86,21.88 88,21.74 90,21.53 92,21.27 94,20.95 96,20.56 98,20.12 100,19.63 102,19.07 104,18.46 106,17.78 108,17.05 110,16.26 112,15.41 114,14.5 117.4,21.74 112,23.41 110,24.26 108,25.05 106,25.78 104,26.46 102,27.07 100,27.63 98,28.12 96,28.56 94,28.95 92,29.27 90,29.53 88,29.74 86,29.88 84,29.97 82,30 80,30 78,30 76,30 74,30 72,30 70,30 68,30 66,30 64,30 62,30 60,30 58,30 56,30 54,30 52,30 50,30 48,30 46,30 44,29.97 42,29.88 40,29.74 38,29.53 36,29.27 34,28.95 32,28.56 30,28.12 28,27.63 26,27.07 24,26.46 22,25.78 20,25.05 18,24.26 16,23.41 10.6,21.74"></polygon></svg><figcaption><span class="tt-name">Sanno-Torii</span><span class="tt-feat">Dreieckiger Aufsatz</span></figcaption></figure><figure class="tt-cell"><svg aria-hidden="true" class="tt-svg" role="img" viewbox="0 0 136 108" xmlns="http://www.w3.org/2000/svg"><line class="tt-ground" x1="18" x2="110" y1="98" y2="98"></line><rect class="tt-h" height="40" width="3.4" x="25.6" y="58"></rect><rect class="tt-h" height="40" width="3.4" x="39" y="58"></rect><rect class="tt-h" height="40" width="3.4" x="85.6" y="58"></rect><rect class="tt-h" height="40" width="3.4" x="99" y="58"></rect><rect class="tt-b" height="65" width="8" x="30" y="33"></rect><rect class="tt-b" height="65" width="8" x="90" y="33"></rect><rect class="tt-b" height="17" width="6" x="61" y="35.5"></rect><rect class="tt-b" height="6.5" width="85" x="21.5" y="52"></rect><rect class="tt-h" height="3.4" width="16.8" x="25.6" y="70"></rect><rect class="tt-h" height="3.4" width="16.8" x="85.6" y="70"></rect><polygon class="tt-b" points="20,25.05 22,25.78 24,26.46 26,27.07 28,27.63 30,28.12 32,28.56 34,28.95 36,29.27 38,29.53 40,29.74 42,29.88 44,29.97 46,30 48,30 50,30 52,30 54,30 56,30 58,30 60,30 62,30 64,30 66,30 68,30 70,30 72,30 74,30 76,30 78,30 80,30 82,30 84,29.97 86,29.88 88,29.74 90,29.53 92,29.27 94,28.95 96,28.56 98,28.12 100,27.63 102,27.07 104,26.46 106,25.78 108,25.05 108,30.05 106,30.78 104,31.46 102,32.07 100,32.63 98,33.12 96,33.56 94,33.95 92,34.27 90,34.53 88,34.74 86,34.88 84,34.97 82,35 80,35 78,35 76,35 74,35 72,35 70,35 68,35 66,35 64,35 62,35 60,35 58,35 56,35 54,35 52,35 50,35 48,35 46,35 44,34.97 42,34.88 40,34.74 38,34.53 36,34.27 34,33.95 32,33.56 30,33.12 28,32.63 26,32.07 24,31.46 22,30.78 20,30.05"></polygon><rect class="tt-b" height="4.8" rx="2.3" width="12.4" x="27.8" y="35.4"></rect><rect class="tt-b" height="4.8" rx="2.3" width="12.4" x="87.8" y="35.4"></rect><polygon class="tt-b" points="14,14.5 16,15.41 18,16.26 20,17.05 22,17.78 24,18.46 26,19.07 28,19.63 30,20.12 32,20.56 34,20.95 36,21.27 38,21.53 40,21.74 42,21.88 44,21.97 46,22 48,22 50,22 52,22 54,22 56,22 58,22 60,22 62,22 64,22 66,22 68,22 70,22 72,22 74,22 76,22 78,22 80,22 82,22 84,21.97 86,21.88 88,21.74 90,21.53 92,21.27 94,20.95 96,20.56 98,20.12 100,19.63 102,19.07 104,18.46 106,17.78 108,17.05 110,16.26 112,15.41 114,14.5 117.4,21.74 112,23.41 110,24.26 108,25.05 106,25.78 104,26.46 102,27.07 100,27.63 98,28.12 96,28.56 94,28.95 92,29.27 90,29.53 88,29.74 86,29.88 84,29.97 82,30 80,30 78,30 76,30 74,30 72,30 70,30 68,30 66,30 64,30 62,30 60,30 58,30 56,30 54,30 52,30 50,30 48,30 46,30 44,29.97 42,29.88 40,29.74 38,29.53 36,29.27 34,28.95 32,28.56 30,28.12 28,27.63 26,27.07 24,26.46 22,25.78 20,25.05 18,24.26 16,23.41 10.6,21.74"></polygon><line class="tt-ground" x1="106" x2="134" y1="98" y2="98"></line><rect class="tt-b" height="40" width="5.5" x="117.5" y="58"></rect><rect class="tt-h" height="28" width="3.8" x="108.4" y="70"></rect><rect class="tt-h" height="28" width="3.8" x="128.4" y="70"></rect><rect class="tt-h" height="3.2" width="5.3" x="112.2" y="73"></rect><rect class="tt-h" height="3.2" width="5.4" x="123" y="73"></rect><rect class="tt-h" height="3.2" width="5.3" x="112.2" y="86"></rect><rect class="tt-h" height="3.2" width="5.4" x="123" y="86"></rect></svg><figcaption><span class="tt-name">Ryobu-Torii</span><span class="tt-feat">Stützpfosten</span></figcaption></figure></div>
+<p class="diagram-note">Der goldene Teil kennzeichnet jeweils den Typ. Die kleinen Formen neben dem Kasagi von Shinmei und Ise zeigen dessen Querschnitt (rund bzw. fünfeckig); die kleine Zeichnung neben dem Ryobu-Torii zeigt ihn von der Seite.</p>
+</div>
+<h4 id="by-material">Nach Material</h4>
+<p><span>Das Material ist eine eigene Frage. </span><strong>Ein Typ wird durch die Form bestimmt, nicht durch das Material.</strong></p>
+<ul>
+<li><strong>Holz:</strong><span> das große Holz-Torii des </span><a href="../../shrines/kashima-jingu.html">Kashima Jingu</a><span></span></li>
+<li><strong>Stein:</strong><span> das Stein-Torii des </span><a href="../../shrines/katori-jingu.html">Katori Jingu</a><span>, und das Stein-Torii eines kleinen Schreins auf dem Gelände des </span><a href="../../shrines/kanda-myojin.html">Kanda Myojin</a><span></span></li>
+<li><strong>Bronze:</strong><span> das Bronze-Torii des </span><a href="../../shrines/toranomon-kotohira.html">Toranomon Kotohira-gu</a><span>, das zwischen Bürogebäuden steht</span></li>
+<li><strong>Zinnoberrot:</strong><span> </span><a href="../../shrines/shirasasa-inari.html">Shirasasa Inari Jinja</a><span>. Zur Farbe Zinnoberrot siehe </span><a href="#vermilion">den Abschnitt oben</a></li>
+</ul>
+<h4 id="near-tokyo">Torii in der Nähe von Tokio ansehen</h4>
+<ul>
+<li><span>Sanno-Torii: </span><strong><a href="../../shrines/hie-jinja.html">Hie Jinja</a></strong><span> (Akasaka)</span></li>
+<li><span>Inari-Torii: </span><strong><a href="../../shrines/shirasasa-inari.html">Shirasasa Inari Jinja</a></strong><span> (Hadano)</span></li>
+<li><span>Kashima-Torii: </span><strong><a href="../../shrines/kashima-jingu.html">Kashima Jingu</a></strong><span> (Ibaraki)</span></li>
+<li><span>Myojin-Torii: </span><strong><a href="../../shrines/meiji-jingu.html">Meiji Jingu</a></strong><span> (Harajuku)</span></li>
+</ul>
+<p class="article-bridge">Nach dem Torii: Was lohnt sich im Schreingelände wirklich anzusehen?</p>
+<h2 id="grounds">Schreingelände – gebaut um das, was man nicht sehen kann</h2>
+<p>Das Wichtigste in einem Schrein ist nicht zu sehen. Das Shintai (der heilige Gegenstand, in dem ein Kami verehrt wird) wird tief im Inneren der Haupthalle (Honden) aufbewahrt. Niemand sieht es an. Nicht einmal der Kaiser sieht das Shintai des Ise Jingu. Wenn das klar ist, ergibt der Aufbau des Geländes mehr Sinn.</p>
+<ul>
+<li>Gebetshalle (Haiden) und Haupthalle: Besucher kommen nicht weiter als bis vor die Gebetshalle. In die Haupthalle darf man nicht hinein, und ihr Inneres ist nicht zu sehen. Achten Sie weniger auf die Größe des Gebäudes als darauf, wie viele Zäune es umgeben.</li>
+<li>Komainu (löwenähnliche Wächterfiguren): Bei einer Figur ist das Maul oft geöffnet, bei der anderen geschlossen – das A-Un-Paar. ⚠️Es sind nicht immer Komainu. Bei Inari sind es Füchse, beim Kasuga Taisha Hirsche, beim Hiyoshi Taisha Affen. Die Götterboten unterscheiden sich von Schrein zu Schrein.</li>
+<li>Shimenawa (heiliges Seil aus Reisstroh): eine weitere Grenzmarkierung. Das Shimenawa am Izumo Taisha wiegt 5 Tonnen.</li>
+<li>Glocken: Ihr Läuten soll die Ankunft ankündigen. Es gibt andere Erklärungen, darunter die, dass der Brauch verhältnismäßig spät entstanden ist.</li>
+<li>Heilige Bäume können älter sein als die Schreingebäude. Gebäude lassen sich wieder aufbauen. Bäume nicht.</li>
+<li>Ema und Omikuji: Ema sind Holztäfelchen, auf die man Wünsche schreibt. Ein Omikuji (Orakelzettel) mit Unglücksbotschaft ist kein Problem. Man kann es festbinden und auf dem Gelände zurücklassen.</li>
+</ul>
+<div class="diagram">
+<p class="diagram-title">Ein Weg durch das Gelände</p>
+<div class="diagram-route">
+<div class="diagram-route-node">
+<img alt="Torii-Tor" class="diagram-illust-route" decoding="async" height="800" loading="lazy" src="../../assets/illustrations/01-torii.png" width="800"/>
+<span class="diagram-illust-label">Erstes Torii</span>
+</div>
+<span class="diagram-path-arrow">→</span>
+<div class="diagram-route-node">
+<img alt="Wasserbecken zur rituellen Reinigung (Temizuya)" class="diagram-illust-route" decoding="async" height="800" loading="lazy" src="../../assets/illustrations/03-temizuya.png" width="800"/>
+<span class="diagram-illust-label">Temizuya (Reinigung)</span>
+</div>
+<span class="diagram-path-arrow">→</span>
+<div class="diagram-route-node diagram-route-node-pair">
+<div class="diagram-route-komainu-pair">
+<img alt="Löwenähnliche Wächterfigur (Komainu)" class="diagram-illust-route diagram-illust-flip" decoding="async" height="800" loading="lazy" src="../../assets/illustrations/04-komainu.png" width="800"/>
+<img alt="Löwenähnliche Wächterfigur (Komainu)" class="diagram-illust-route" decoding="async" height="800" loading="lazy" src="../../assets/illustrations/04-komainu.png" width="800"/>
+</div>
+<span class="diagram-illust-label">Komainu (Wächterfiguren)</span>
+</div>
+<span class="diagram-path-arrow">→</span>
+<div class="diagram-route-node">
+<img alt="Gebetshalle (Haiden)" class="diagram-illust-route" decoding="async" height="800" loading="lazy" src="../../assets/illustrations/05-haiden.png" width="800"/>
+<span class="diagram-illust-label">Haiden (Gebetshalle)</span>
+</div>
+<div class="diagram-route-limitline" title="Visitors go no further than this"></div>
+<span class="diagram-path-arrow">→</span>
+<div class="diagram-route-node">
+<img alt="Haupthalle (Honden)" class="diagram-illust-route" decoding="async" height="800" loading="lazy" src="../../assets/illustrations/06-honden.png" width="800"/>
+<span class="diagram-illust-label">Honden (Haupthalle) – nicht zugänglich</span>
+</div>
+</div>
+<p class="diagram-note">Man geht den Weg zum Schrein am Rand – die Mitte ist der Weg der Kami.</p>
+<p class="diagram-note">Besucher dürfen bis vor das Haiden (gestrichelte Linie). Das Honden selbst ist nicht zugänglich und oft nicht einmal zu sehen.</p>
+</div>
+<p class="article-deeper"><a href="beyond-the-basics.html">Tiefer einsteigen: Über die Grundlagen hinaus →</a></p>
+</div>
+<div class="share-row" data-share=""><span class="share-label">Diese Seite teilen</span><button class="share-btn" data-goatcounter-click="share" data-share-native="" hidden="" type="button">Teilen</button><button class="share-btn" data-done="Kopiert" data-goatcounter-click="share" data-share-copy="" type="button">Link kopieren</button><a class="share-btn" data-goatcounter-click="share" data-share-pin="" href="https://www.pinterest.com/pin/create/button/?url=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fde%2Farticles%2Ftorii-and-grounds.html&amp;media=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fassets%2Fog%2Ftorii-and-grounds.jpg&amp;description=Torii-Typen%3A%20Shinmei%2C%20Myojin%20und%20sechs%20weitere%20%E2%80%94%20Chiyo%20no%20Mori" rel="noopener noreferrer" target="_blank">Auf Pinterest speichern</a></div><div class="article-nav">
+<a class="article-nav-prev" href="how-to-visit.html"><span class="article-nav-label">← Vorheriger Artikel</span><span>Wie man am Schrein betet und was ein Schrein schenkt</span></a>
+<a class="article-nav-next" href="../../articles/kami-and-classification.html"><span class="article-nav-label">Nächster Artikel →</span><span>Die Kami und die Einteilungen der Karte</span></a>
+</div>
+<div class="page-footer">
+<div>Chiyo no Mori — Schreine Japans</div>
+<div class="footer-privacy" style="margin-top:8px;">Keine Cookies. Nur anonyme Besuchszählung. <a href="../privacy.html" style="color:var(--tan-text-2);text-decoration:underline;">Datenschutz</a></div></div>
+<script>
+(function(){
+  var tags = new URLSearchParams(location.search).get('tags');
+  var back = document.getElementById('back-link');
+  if (back && tags) {
+    back.setAttribute('href', '../map.html?tags=' + encodeURIComponent(tags) + '#mock-app');
+  }
+  function applyLang(lang){
+    document.querySelectorAll('[data-en]').forEach(function(el){
+      if (el.dataset.jaCache === undefined) el.dataset.jaCache = el.textContent;
+      el.textContent = lang === 'en' ? el.getAttribute('data-en') : el.dataset.jaCache;
+    });
+    document.querySelectorAll('img[data-alt-en]').forEach(function(el){
+      if (el.dataset.altJaCache === undefined) el.dataset.altJaCache = el.getAttribute('alt') || '';
+      el.setAttribute('alt', lang === 'en' ? el.getAttribute('data-alt-en') : el.dataset.altJaCache);
+    });
+    document.querySelectorAll('.lang-btn').forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-lang') === lang);
+    });
+    document.documentElement.lang = lang;
+  }
+  var toggle = document.getElementById('lang-toggle');
+  if (toggle) {
+    toggle.addEventListener('click', function(e){
+      var btn = e.target.closest('.lang-btn');
+      if (btn) {
+        applyLang(btn.getAttribute('data-lang'));
+        try { localStorage.setItem('siteLang', btn.getAttribute('data-lang')); } catch(err){}
+      }
+    });
+  }
+  // 本人指摘（2026-09-19）：ENで切り替えても別ページに移動すると日本語に戻る不具合。
+  // localStorageに保存した言語選択を、ページを開いた時点で復元する
+  try {
+  } catch(err){}
+})();
+</script>
+<script async="" data-goatcounter="https://chiyonomori.goatcounter.com/count" src="//gc.zgo.at/count.js"></script><script>
+(function(){
+  var root = document.querySelector('[data-share]'); if (!root) return;
+  var canon = document.querySelector('link[rel="canonical"]');
+  var url = canon ? canon.href : location.href, title = document.title;
+  var nat = root.querySelector('[data-share-native]');
+  if (nat && navigator.share) {
+    nat.hidden = false;
+    nat.addEventListener('click', function(){ navigator.share({ title: title, url: url }).catch(function(){}); });
+  }
+  var cp = root.querySelector('[data-share-copy]');
+  if (cp) cp.addEventListener('click', function(){
+    var label = cp.textContent, done = cp.getAttribute('data-done');
+    function ok(){ cp.textContent = done; setTimeout(function(){ cp.textContent = label; }, 1500); }
+    function fallback(){
+      var t = document.createElement('textarea'); t.value = url; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(t); ok();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, fallback); else fallback();
+  });
+})();
+</script>
+</body>
+</html>

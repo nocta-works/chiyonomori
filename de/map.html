@@ -1,0 +1,2890 @@
+<!DOCTYPE html>
+
+<html lang="de">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Schreinkarte — Chiyo no Mori</title>
+<meta content="Eine Karte von mehr als hundert Schreinen, mit besonders ausführlicher Darstellung von Tokio." name="description"/>
+<meta content="website" property="og:type"/>
+<meta content="Chiyo no Mori" property="og:site_name"/>
+<meta content="Schreinkarte — Chiyo no Mori" property="og:title"/>
+<meta content="Eine Karte von mehr als hundert Schreinen, mit besonders ausführlicher Darstellung von Tokio." property="og:description"/>
+<meta content="https://nocta-works.github.io/chiyonomori/de/map.html" property="og:url"/>
+<meta content="https://nocta-works.github.io/chiyonomori/assets/og-image.jpg" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="de_DE" property="og:locale"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="Schreinkarte — Chiyo no Mori" name="twitter:title"/>
+<meta content="Eine Karte von mehr als hundert Schreinen, mit besonders ausführlicher Darstellung von Tokio." name="twitter:description"/>
+<meta content="https://nocta-works.github.io/chiyonomori/assets/og-image.jpg" name="twitter:image"/>
+<link href="../assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+<!-- 依頼AV（2026-10-06）：Leaflet 1.9.4を外部（unpkg）から読まず自前で配る。unpkg・jsDelivr・cdnjsで同一内容を確認済み（js sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo= ／css sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=）。更新する時は同じ照合をする -->
+<link href="../assets/leaflet/leaflet.css" rel="stylesheet"/>
+<style>
+  /* ══════════════════════════════════════════════════════════════
+     design-lab/opening-intro.html
+     位置づけ：本番index.html（幹）とは完全に分離した独立プロトタイプ。
+     海外版（枝1）の基礎デザインとして育てる想定。
+     ④（大画面写真3枚）は自動送り版とスクロール版を比較した結果、
+     本人が2026-09-07にスクロール版を採用決定。自動送り版は
+     archive-opening-intro-auto.html に控えとして残してある。
+     ══════════════════════════════════════════════════════════════ */
+  :root {
+    --bg-body: #1a1209;
+    --bg-header-1: #2c1810;
+    --gold: #f5d08a;
+    --gold-2: #e0b060;
+    --gold-glow-rgb: 245,180,60;
+    --gold-muted: #907040;
+    --border-4: #6a5030;
+    --tan-text: #ddd0a0;
+    --tan-text-2: #b08858;
+    /* ── 以下、本番index.htmlのポップアップ配色をそのまま流用（⑤本体の神宮・大社地図用） ── */
+    --bg-popup-1: #1e0e06;
+    --bg-popup-1-rgb: 30,14,6;
+    --bg-popup-2: #0f0a1a;
+    --border-header: #6b3a1f;
+    --text-body: #f0e6c8;
+    --color-link: #7eb8ff;
+    --color-link-hover: #aad4ff;
+    --color-wiki: #b8b8c8;
+    --color-wiki-hover: #d8d8e8;
+    --color-popup-reason: #708870;
+    --color-popup-deity: #906848;
+    /* 依頼X-2（2026-09-13）：幹（index.html）と同じ6個のモーショントークンを
+       移植。海外版はこれまで秒数を直書きしていたため、一括調整ができなかった */
+    --dur-fast: 0.12s;
+    --dur-base: 0.15s;
+    --dur-slow: 0.2s;
+    --dur-slower: 0.25s;
+    --dur-slowest: 0.28s;
+    --dur-bar: 0.4s;
+    /* 依頼BN-3（2026-10-11）：格式5つの色を伝統色に。神宮＝金茶・大社＝古代紫・一宮＝朱・二宮＝藍・名社＝常磐。
+       地の色（--tag-X）は暗い地図の上でも沈まない明るさ、薄い色（-light）は非表示時の線・文字に使う */
+    --tag-jingu: #a8791f;    --tag-jingu-rgb: 168,121,31;   --tag-jingu-light: #e6c886;
+    --tag-taisha: #6a4580;   --tag-taisha-rgb: 106,69,128;  --tag-taisha-light: #c4a6d4;
+    --tag-ichi: #b23a24;     --tag-ichi-rgb: 178,58,36;     --tag-ichi-light: #e8a090;
+    --tag-ni: #2c5585;       --tag-ni-rgb: 44,85,133;       --tag-ni-light: #9db6d6;
+    --tag-meisha: #2c6249;   --tag-meisha-rgb: 44,98,73;    --tag-meisha-light: #9cc4ae;
+    --tag-meisha2: #0284c7;  --tag-meisha2-rgb: 2,132,199;  --tag-meisha2-light: #7dd3fc;
+    --tag-meisha3: #b45309;  --tag-meisha3-rgb: 180,83,9;   --tag-meisha3-light: #fcd34d;
+    --tag-hachiman: #be185d; --tag-hachiman-rgb: 190,24,93; --tag-hachiman-light: #f9a8d4;
+    --tag-inari: #0d9488;    --tag-inari-rgb: 13,148,136;   --tag-inari-light: #5eead4;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-snap-type: y proximity; }
+  body {
+    margin: 0; background: var(--bg-body); color: var(--tan-text);
+    font-family: -apple-system, 'Hiragino Kaku Gothic ProN', sans-serif;
+  }
+
+  /* ── ①②③（自動送り版と同一）：ロード画面→鳥居の静止画→全画面動画 ── */
+  #intro {
+    position: fixed; inset: 0; z-index: 5000;
+    background: var(--bg-body);
+    cursor: pointer;
+    transition: opacity 0.6s ease;
+  }
+  #intro.intro-hide { opacity: 0; pointer-events: none; }
+
+  .intro-loader {
+    position: absolute; inset: 0; z-index: 3;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    transition: opacity 0.5s ease;
+  }
+  .intro-loader.intro-loader-hide { opacity: 0; }
+
+  .intro-ring { position: relative; width: 88px; height: 88px; display: grid; place-items: center; }
+  .intro-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .intro-ring circle { fill: none; stroke-width: 2; }
+  .intro-ring-track { stroke: var(--border-4); opacity: 0.4; }
+  .intro-ring-progress {
+    stroke: var(--gold); stroke-dasharray: 251; stroke-dashoffset: 251;
+    filter: drop-shadow(0 0 4px rgba(var(--gold-glow-rgb),0.7));
+    animation: introRingFill 1.4s cubic-bezier(0.4,0,0.2,1) forwards;
+  }
+  .intro-torii { font-size: 34px; filter: drop-shadow(0 0 8px rgba(220,80,30,0.75)); }
+  @keyframes introRingFill { to { stroke-dashoffset: 0; } }
+
+  .intro-percent {
+    font-variant-numeric: tabular-nums;
+    color: var(--border-4); font-size: 11px; letter-spacing: 0.1em;
+  }
+
+  .intro-title {
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+    color: var(--gold); font-size: 18px; letter-spacing: 0.08em;
+    opacity: 0; animation: introFadeIn 0.6s ease 0.3s forwards;
+  }
+  @keyframes introFadeIn { to { opacity: 1; } }
+
+
+  /* ③動画（本人指定・2026-09-11：④の写真3枚と同じくスクロール対象の
+     .scroll-slideとして表示。ズームアウト演出（scale 1.18→1）も写真と揃える） */
+  .intro-video-media {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    background: var(--bg-header-1);
+    transform: scale(1.18);
+    transition: transform 5.5s cubic-bezier(0.16,0.6,0.3,1);
+  }
+  .scroll-slide.revealed .intro-video-media { transform: scale(1); }
+  .intro-video-label {
+    position: absolute; left: 14px; bottom: 14px; z-index: 1;
+    font-size: 10px; letter-spacing: 0.06em; color: rgba(221,208,160,0.55);
+    background: rgba(0,0,0,0.35); padding: 4px 8px; border-radius: 3px;
+  }
+
+  .intro-overlay {
+    position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(to top, rgba(0,0,0,0.55), rgba(0,0,0,0.1) 40%, rgba(0,0,0,0.35));
+  }
+  .intro-tagline {
+    position: absolute; left: 50%; bottom: 14%; transform: translateX(-50%); white-space: nowrap;
+    z-index: 1;
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+    color: var(--tan-text); font-size: 15px; letter-spacing: 0.06em;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+  }
+  /* ③動画だけのキャッチコピー（本人指定・2026-09-06：コラージュ見出し用の一文をここへ移動） */
+  .intro-video-caption {
+    position: absolute; left: 50%; bottom: 14%; transform: translateX(-50%);
+    z-index: 1; text-align: center; max-width: 82vw;
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+    color: var(--gold); font-size: clamp(20px, 3.2vw, 32px); letter-spacing: 0.05em;
+    line-height: 1.6;
+    text-shadow: 0 2px 14px rgba(0,0,0,0.7);
+  }
+  /* ②③共通：文字を1文字ずつ順番にゆっくり表示する演出（本人指定・2026-09-08）。
+     「絶対に見せる」演出ではなく、自然に読み進めるうちに次（④3枚の写真）へ
+     気持ちが向くようにするための間（ま）。JSがテキストを1文字ずつ<span>に
+     分割し、transition-delayをずらして設定する（wrapCharsReveal関数）。 */
+  .intro-tagline .char, .intro-video-caption .char {
+    display: inline-block; opacity: 0; transform: translateY(8px);
+    transition: opacity 1.1s ease, transform 1.1s ease;
+  }
+  .intro-tagline.intro-tagline-show .char,
+  .intro-video-caption.intro-video-caption-show .char {
+    opacity: 1; transform: translateY(0);
+  }
+
+  .intro-gate {
+    position: absolute; top: 0; bottom: 0; width: 50%; z-index: 2;
+    background: var(--bg-body);
+    transition: transform 1.65s cubic-bezier(0.65,0,0.35,1);
+  }
+  .intro-gate-left { left: 0; }
+  .intro-gate-right { right: 0; }
+  .intro-gate::before {
+    content: ''; position: absolute; top: 20%; width: 30px; height: 4px;
+    background: var(--gold); box-shadow: 0 0 8px rgba(var(--gold-glow-rgb),0.6);
+  }
+  .intro-gate-left::before { right: -2px; }
+  .intro-gate-right::before { left: -2px; }
+  .intro-gate-left.intro-gate-open { transform: translateX(-100%); }
+  .intro-gate-right.intro-gate-open { transform: translateX(100%); }
+
+  @media (prefers-reduced-motion: reduce) {
+    #intro { display: none !important; }
+  }
+
+  /* ── ④3枚の全画面写真をscroll-snapで縦に並べる（本人採用決定・2026-09-07）。
+     scale(1.18)→scale(1)のズームアウトを、IntersectionObserverで
+     画面に入った瞬間にトリガーする ── */
+  .scroll-slide {
+    position: relative; height: 100vh; overflow: hidden;
+    scroll-snap-align: start;
+  }
+  .scroll-slide img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    filter: saturate(0.92) contrast(1.05);
+    transform: scale(1.18);
+    transition: transform 5.5s cubic-bezier(0.16,0.6,0.3,1);
+  }
+  .scroll-slide.revealed img { transform: scale(1); }
+
+  /* ④3枚の写真をまたいで「動かず・変わらない」1本の文字情報（本人指定・2026-09-06）。
+     position:fixedでビューポートに固定し、スクロールしても位置も内容も一切変わらない。
+     写真セクションを抜けて本体（mock-app）に入ったら消える ── */
+  .fixed-caption {
+    position: fixed; left: 50%; bottom: 17%; transform: translateX(-50%);
+    z-index: 10; text-align: center; max-width: 80vw; pointer-events: none;
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+    color: var(--gold); font-size: clamp(24px, 4vw, 38px); letter-spacing: 0.06em;
+    text-shadow: 0 4px 24px rgba(0,0,0,0.75);
+    opacity: 0; transition: opacity 1s ease;
+  }
+  .fixed-caption.fixed-caption-show { opacity: 1; }
+
+  /* 依頼AE-2④（2026-09-19確定）：写真区画を抜けた直後・地図に入る直前に置く
+     「一過性の宣言」。他のscroll-slideと同じreveal-slide機構でフェードインする */
+  #declaration-slide {
+    display: flex; align-items: center; justify-content: center;
+    background: var(--bg-body);
+  }
+  .declaration-text {
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+    color: var(--gold); font-size: clamp(24px, 4.4vw, 44px); letter-spacing: 0.06em;
+    text-align: center; padding: 0 24px;
+    opacity: 0; transform: translateY(12px);
+    transition: opacity 1.1s ease, transform 1.1s ease;
+  }
+  #declaration-slide.revealed .declaration-text { opacity: 1; transform: translateY(0); }
+  @media (prefers-reduced-motion: reduce) {
+    .declaration-text { transition: none; }
+  }
+
+  .scroll-slide-hint {
+    position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 12px 26px; border-radius: 32px;
+    background: rgba(0,0,0,0.4); border: 1px solid rgba(var(--gold-glow-rgb),0.45);
+    font-size: 14px; font-weight: 700; letter-spacing: 0.35em; color: var(--gold);
+    text-shadow: 0 2px 10px rgba(0,0,0,0.7);
+    animation: scrollHintPulse 1.6s ease-in-out infinite;
+  }
+  .scroll-slide-hint-arrow {
+    font-size: 32px; line-height: 1; animation: scrollHintBounce 1.4s ease-in-out infinite;
+  }
+  @keyframes scrollHintBounce {
+    0%, 100% { transform: translateY(0); opacity: 0.65; }
+    50% { transform: translateY(14px); opacity: 1; }
+  }
+  @keyframes scrollHintPulse {
+    0%, 100% { box-shadow: 0 0 14px rgba(var(--gold-glow-rgb),0.2); }
+    50% { box-shadow: 0 0 34px rgba(var(--gold-glow-rgb),0.5); }
+  }
+  /* 本人指定（2026-09-20）：動画が自動再生されない環境（reduced-motion指定・
+     一部端末の節電モード等）のための、クリックを促す表示。JSが必要な時だけ
+     .showを付ける（既定は非表示） */
+  .video-play-prompt {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    z-index: 6; display: none; align-items: center; gap: 10px;
+    padding: 14px 28px; border-radius: 32px; cursor: pointer;
+    background: rgba(0,0,0,0.5); border: 1px solid rgba(var(--gold-glow-rgb),0.5);
+    color: var(--gold); font-size: 15px; font-weight: 700; letter-spacing: 0.1em;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.7);
+    animation: scrollHintPulse 1.6s ease-in-out infinite;
+  }
+  .video-play-prompt.show { display: flex; }
+  .video-play-prompt-icon { font-size: 18px; }
+  /* ── トリプティック（実装キュー実行順7・2026-09-13戦略セッション確定仕様）：
+     ④を縦写真1枚ずつのスクロールから、縦写真3枚を等幅3列で同時に見せる形へ
+     置き換える。`_選定.json`のtriptychs配列が空（モードB未実行）の間は、
+     現行の1枚ずつ3連スクロール（.scroll-slide／zoomout-manifest.json）に
+     フォールバックする——このCSS・JSは既存のものをそのまま残してあり、
+     以下は新しく追加するトリプティック用の別クラス。
+     ⚠️選別ツールのモードB（photo-review.html）もこのCSSをそのまま使う想定
+     （本人指定：「実際のオープニングと同じ並べ方で見せる」）。クラス名を
+     変えるときは両方を必ず揃えて直すこと。 ── */
+  .triptych-section {
+    position: relative; height: 100vh; overflow: hidden;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+    background: #000; scroll-snap-align: start;
+  }
+  .triptych-col { position: relative; overflow: hidden; height: 100%; }
+  .triptych-col img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    filter: saturate(0.92) contrast(1.05);
+    opacity: 0; transition: opacity 1.2s ease;
+  }
+  .triptych-col.revealed img { opacity: 1; }
+  /* 左→中→右の順に時間差でフェードイン（本人指定：ズームではなくフェード。
+     3枚同時のtransformアニメーションは09-11のマーカー描画バグと同じ火種になる
+     ため使わない） */
+  .triptych-col[data-pos="0"] img { transition-delay: 0ms; }
+  .triptych-col[data-pos="1"] img { transition-delay: 200ms; }
+  .triptych-col[data-pos="2"] img { transition-delay: 400ms; }
+  /* ④の固定キャプションは3枚をまたぐ.fixed-captionを使っていたが、
+     トリプティックは1画面に収まるので「またぐ」必要が無い。三連の中に
+     通常配置する（本人指定） */
+  .triptych-caption {
+    position: absolute; left: 50%; bottom: 17%; transform: translateX(-50%);
+    z-index: 10; text-align: center; max-width: 80vw; pointer-events: none;
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+    color: var(--gold); font-size: clamp(20px, 3.6vw, 34px); letter-spacing: 0.06em;
+    text-shadow: 0 4px 24px rgba(0,0,0,0.75);
+    opacity: 0; transition: opacity 1s ease 300ms;
+  }
+  .triptych-caption.triptych-caption-show { opacity: 1; }
+  /* 依頼AH-2（2026-09-20）：静止画にどの神社か分かるよう社名を出す。画像には
+     焼き込まず、HTMLオーバーレイのdata-enで言語切替に乗せる。位置＝真ん中より
+     やや上（本人指摘・2026-09-20：左下は目立たず読み飛ばされるため中央寄りへ
+     変更）。⚠️本人指定（2026-09-20）＝トリプティック（3列同時表示）には使わず、
+     フォールバック（1枚ずつのスクロール、公開プレビューで実際に使われる経路）
+     専用。3枚のうち一部しか社名を引けず不揃いになるため、トリプティック側の
+     ラベル付与は撤去した。
+     ⚠️`left:50%+transform`で中央寄せしていた旧実装は、幅autoの絶対配置要素の
+     shrink-to-fit計算が「containing block幅 − left」に縮んでしまい、日本語
+     テキストが1文字ずつ縦積みで折り返すバグを引いた（狭い列幅の.triptych-col
+     で発覚）。`left:0; right:0`で幅を確定させ、text-alignで中央寄せする形に
+     修正。背景の黒帯も外し、他のキャプション（.fixed-caption等）と同じ
+     縁取り文字（text-shadow）の流儀に揃えた */
+  .photo-shrine-name {
+    position: absolute; left: 0; right: 0; top: 40%; transform: translateY(-50%);
+    z-index: 5; text-align: center; padding: 0 10px; pointer-events: none;
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+    font-size: clamp(20px, 3.2vw, 30px); letter-spacing: 0.1em; color: var(--gold);
+    text-shadow: 0 4px 20px rgba(0,0,0,0.8);
+  }
+  @media (max-width: 480px) {
+    .triptych-caption { font-size: clamp(15px, 4.4vw, 22px); bottom: 12%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .triptych-col img { transition: none; transition-delay: 0ms; }
+    .triptych-caption { transition: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scroll-slide-hint { animation: none; }
+    .scroll-slide-hint-arrow { animation: none; }
+  }
+
+  /* ── ここから下は「本体（地図・メニュー画面）」。地図本体は本番index.htmlの実装を流用 ── */
+  /* サイドバー実装時に発覚：min-height:100vhのままだと配下の#map-areaがflex:1でも
+     「残りの縦幅を使う」動作にならず、サイドバーのリスト項目（152件の実コンテンツ）
+     がそのまま縦に伸び、地図・サイドバー全体が4700px超まで引き伸ばされてしまう。
+     heightを確定値にして初めてflex:1とoverflow-y:autoが機能する */
+  .mock-app { height: 100vh; display: flex; flex-direction: column; scroll-snap-align: start; }
+  /* 2026-10-23・本人の指示：地図のページは縦にスクロールさせない。スマホでは100vhがアドレスバーの分だけ見える高さを超えるため、
+     動的な画面高（100dvh）があればそれに合わせる（横画面の指定は下の@mediaにも残してある） */
+  @supports (height: 100dvh) { .mock-app { height: 100dvh; } }
+  .mock-header {
+    padding: 16px 20px; border-bottom: 1px solid var(--border-4);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .mock-header .torii-icon { font-size: 24px; filter: drop-shadow(0 0 8px rgba(220,80,30,0.75)); }
+  .mock-header h1 {
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+    font-size: 18px; color: var(--gold); margin: 0; letter-spacing: 0.04em;
+  }
+  /* 言語切替（本人指摘・2026-09-08：漢字1文字のタグは海外版では意味をなさない。
+     タグ・神社名の表現を英語に切り替えて見比べられるようにする試作） */
+  .lang-toggle { display: flex; gap: 4px; margin-left: auto; flex-shrink: 0; }
+  .lang-btn {
+    font-size: 11px; letter-spacing: 0.05em; padding: 5px 10px; border-radius: 14px;
+    border: 1px solid var(--border-4); background: transparent; color: var(--tan-text);
+    cursor: pointer; font-family: inherit;
+  }
+  .lang-btn.active { background: rgba(var(--gold-glow-rgb),0.22); border-color: var(--gold); color: var(--gold); }
+  /* 個別神社ページへの導線とタグフィルターを1段にまとめる（本人指定・2026-09-10：
+     タグは右端に並べる。個別神社紹介は横並びのアイコン列ではなく、縦の収納型
+     ――普段は閉じていてクリックで縦リストが開くドロップダウン――にする。
+     「理想の形はあるが伝えにくいので、一般的なものを一旦採用」とのことなので、
+     最も一般的なドロップダウンメニューの型を採用した */
+  .mock-toolbar {
+    display: flex; align-items: center; justify-content: flex-start; gap: 12px;
+    padding: 10px 20px; border-bottom: 1px solid var(--border-4);
+    position: relative;
+  }
+  .shrine-dropdown { position: relative; flex-shrink: 0; }
+  .shrine-dropdown-toggle {
+    display: flex; align-items: center; gap: 7px;
+    padding: 7px 14px; border-radius: 20px; border: 1px solid var(--border-4);
+    background: rgba(0,0,0,0.22); color: var(--tan-text);
+    font-family: inherit; font-size: 13px; letter-spacing: 0.03em; cursor: pointer;
+    transition: all var(--dur-slow);
+  }
+  .shrine-dropdown-toggle:hover { border-color: var(--gold-muted); color: var(--gold-2); }
+  .shrine-dropdown.open .shrine-dropdown-toggle { border-color: var(--gold); color: var(--gold); background: rgba(var(--gold-glow-rgb),0.14); }
+  .shrine-dropdown-caret { font-size: 9px; opacity: 0.7; transition: transform var(--dur-slow); }
+  .shrine-dropdown.open .shrine-dropdown-caret { transform: rotate(180deg); }
+  .shrine-dropdown-panel {
+    /* z-indexはLeafletの内部ペイン（ズームコントロール1000・ポップアップペイン700等）より
+       確実に上に来る値にする。#map-area・#shrine-mapのどちらもposition:relativeのみで
+       z-indexを持たず独自の重なりコンテキストを作らないため、Leafletの内部要素の
+       z-indexがそのままこのドロップダウンパネルと直接競合し、低い値だと地図の下に
+       埋もれてしまう（本人指摘・2026-09-10で発覚） */
+    position: absolute; top: calc(100% + 8px); left: 0; z-index: 2000;
+    min-width: 230px; max-height: 70vh; overflow-y: auto; padding: 6px;
+    background: linear-gradient(180deg, var(--bg-popup-1) 0%, var(--bg-popup-2) 100%);
+    border: 1px solid var(--border-header); border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    display: none;
+  }
+  .shrine-dropdown.open .shrine-dropdown-panel { display: block; }
+  .shrine-dropdown-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 6px; text-decoration: none; }
+  .shrine-dropdown-item:hover { background: rgba(var(--gold-glow-rgb),0.10); }
+  .shrine-dropdown-badge {
+    width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', serif; font-size: 13px; font-weight: bold; color: #fff;
+  }
+  .shrine-dropdown-name { font-size: 13px; color: var(--tan-text); white-space: nowrap; }
+  /* 依頼CE-1（2026-10-25）：基礎の4本の後ろに区切りを入れ、目次ページ「基礎の先に」への1行（番号なし・金色の文字）。記事が増えてもメニューはこの1行のまま */
+  .shrine-dropdown-sep { height: 1px; margin: 6px 10px; background: var(--border-4); opacity: 0.7; }
+  .shrine-dropdown-more .shrine-dropdown-name { color: var(--gold); }
+
+  /* 依頼AM-4（2026-09-23）：「エリアが行、レベルがチップ」の表。エリアの数だけ
+     .area-rowが増える設計にしておく（今は東京の1行だけ）。パネル自体の
+     min-widthは230pxだと3チップが窮屈なので、この行だけ少し広く取る */
+  #area-dropdown-panel { min-width: 300px; }
+  .area-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; padding: 8px 6px; }
+  .area-row-name { font-size: 13px; color: var(--tan-text); font-weight: 600; flex-shrink: 0; }
+  .area-row-chips { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 auto; }
+  .area-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 10px; border-radius: 14px; border: 1px solid var(--border-4);
+    background: rgba(0,0,0,0.22); color: var(--tan-text); font-family: inherit;
+    font-size: 11px; letter-spacing: 0.02em; cursor: pointer; white-space: nowrap;
+    transition: border-color var(--dur-slow), color var(--dur-slow), background var(--dur-slow);
+  }
+  /* カーソルを合わせる／キーボードでフォーカス／クリックで固定、いずれも
+     同じ強調に見せる（本人指定＝チップと枠の対応が説明なしで分かること） */
+  .area-chip:hover, .area-chip:focus-visible, .area-chip.active {
+    border-color: var(--gold); color: var(--gold); background: rgba(var(--gold-glow-rgb),0.14);
+    outline: none;
+  }
+  .area-chip-line { width: 18px; height: 0; border-top: var(--gold) solid; flex-shrink: 0; }
+  /* Lv1＝実線・太め／Lv2＝破線／Lv3＝点線。色は3つとも--gold（濃さで内→外を
+     表す既存の考え方＝layerStylesの色分けはそのまま）。地図の囲いと同じ線種を
+     チップ側にも小さく見せることで、説明なしで対応が分かるようにする */
+  .area-chip-line-L1 { border-top-width: 3px; border-top-style: solid; }
+  .area-chip-line-L2 { border-top-width: 2px; border-top-style: dashed; }
+  .area-chip-line-L3 { border-top-width: 2px; border-top-style: dotted; }
+  .area-row-link {
+    flex: 1 1 100%; text-align: right; margin-top: 4px; padding-top: 8px;
+    border-top: 1px solid var(--border-4);
+    font-size: 11.5px; color: var(--gold-2); text-decoration: none;
+  }
+  .area-row-link:hover { color: var(--gold); }
+  @media (max-width: 480px) {
+    /* モバイル＝チップが横に入りきらないので、エリア名の下に折り返す */
+    .area-row { flex-direction: column; align-items: flex-start; }
+    .area-row-chips { width: 100%; }
+  }
+  /* 依頼CK（2026-11-03）：スマホの幅でエリアのパネルが画面の右へはみ出していた（375pxで英50px・日100px・独84px。
+     日本語・320pxでは、チップとリンクも切れ、パネルを開くとページが横に動いた）。
+     真因＝パネル（min-width:300px）が、押したボタン（.shrine-dropdown＝position:relative）の左端から左揃えで付くため、
+     ボタンが右にある言語（日本語175px・独語159px）ほど右へ出る。
+     直し＝この幅では、ボタンを基準にするのをやめて（position:static）ツールバー（position:relative・全幅）を基準にし、
+     左右8pxずつで画面いっぱいに出す。縦の位置は、top:autoで「ボタンのすぐ下」のまま（margin-topで8px）＝今と同じ。
+     PCの幅（501px以上）は今のまま。「基礎知識」のパネルは、ボタンが左端にあって内側に収まっているので触らない */
+  @media (max-width: 500px) {
+    #area-dropdown { position: static; }
+    #area-dropdown-panel { top: auto; margin-top: 8px; left: 8px; right: 8px; min-width: 0; }
+  }
+
+  /* タグフィルター（本人指定・2026-09-10：海外版は神宮・大社・一宮・二宮の4タグに厳選。
+     見た目・構成は本番index.htmlの.controls-tagsに合わせるが、参拝記録・令制国絞り込み・
+     達成状況モーダルはこの地図には持ち込まない） */
+  /* 本人指摘（2026-09-13）：「エリア」アイコンの配置が真ん中寄りに見えていた
+     真因＝.mock-toolbarのjustify-content:space-betweenが3つの直接の子（基礎知識・
+     エリア・タグ操作列）の間を均等な余白で押し広げていたため、2番目の「エリア」が
+     隣の「基礎知識」から離れて浮いて見えていた（開いた時のパネルが左に寄りすぎた
+     のも同じ原因＝ボタン自体が右へ押し出されていた分をパネル側の右寄せで
+     打ち消していたための副作用）。.mock-toolbar側をflex-start＋ここでmargin-left:autoに
+     変更し、2つのドロップダウンは隣接させたまま、タグ操作列だけを右端へ寄せる形にした */
+  .mock-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: auto; }
+  .filter-btn {
+    display: flex; align-items: center; gap: 5px;
+    padding: 5px 11px; border-radius: 20px; border: 1.5px solid;
+    cursor: pointer; font-family: inherit; font-size: 13px; letter-spacing: 0.05em;
+    transition: all var(--dur-slower); opacity: 0.7; background: transparent;
+  }
+  .filter-btn.active { opacity: 1; }
+  /* 依頼BU-1（2026-10-21）：タグを「すべて外す／すべて表示」の1つのボタン。タグ（丸い・色つき・印つき）とは別物に見えるよう、
+     印なし・角の小さい枠線だけ・文字は一段小さく。タグの列の左端 */
+  .tag-all-btn {
+    padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border-4); background: transparent;
+    color: var(--tan-text-2); font-family: inherit; font-size: 12px; letter-spacing: 0.03em; cursor: pointer; white-space: nowrap;
+  }
+  .tag-all-btn:hover { background: rgba(var(--gold-glow-rgb),0.1); color: var(--tan-text); }
+  .sidebar-empty { padding: 16px 12px; font-size: 12px; color: var(--tan-text-2); }
+  /* 依頼BN-4：丸いボタンの左に格式の印（18px）。表示中＝地の色で塗り＋金の細線＋文字#fbf3e0／
+     非表示＝塗りなし＋地の色の線＋文字は薄い色。meishaの葉脈は、表示中は地の色・非表示は背景色で抜く */
+  .filter-btn.jingu { border-color: var(--tag-jingu); color: var(--tag-jingu-light); background: transparent; }
+  .filter-btn.jingu.active { background: var(--tag-jingu); border-color: #ecd08c; color: #fbf3e0; }
+  .filter-btn.taisha { border-color: var(--tag-taisha); color: var(--tag-taisha-light); background: transparent; }
+  .filter-btn.taisha.active { background: var(--tag-taisha); border-color: #ecd08c; color: #fbf3e0; }
+  .filter-btn.ichi { border-color: var(--tag-ichi); color: var(--tag-ichi-light); background: transparent; }
+  .filter-btn.ichi.active { background: var(--tag-ichi); border-color: #ecd08c; color: #fbf3e0; }
+  .filter-btn.ni { border-color: var(--tag-ni); color: var(--tag-ni-light); background: transparent; }
+  .filter-btn.ni.active { background: var(--tag-ni); border-color: #ecd08c; color: #fbf3e0; }
+  .filter-btn.meisha { border-color: var(--tag-meisha); color: var(--tag-meisha-light); background: transparent; }
+  .filter-btn.meisha.active { background: var(--tag-meisha); border-color: #ecd08c; color: #fbf3e0; }
+  .filter-btn.meisha .vein { stroke: var(--bg-body); }
+  .filter-btn.meisha.active .vein { stroke: var(--tag-meisha); }
+  .filter-btn .tag-mark { display: block; width: 18px; height: 18px; flex-shrink: 0; }
+  .filter-btn .tag-mark svg { display: block; width: 100%; height: 100%; }
+  .filter-btn .lbl-short { display: none; } /* 依頼BD-4：スマホ（640px以下）だけ短い表記を出す。後ろのメディアクエリで上書き */
+  /* 格式の?ボタン（実装キュー依頼N-1・2026-09-13）：タグ列全体に1つだけ。
+     押すと個別記事へは飛ばず、5タグを比較できる窓（モーダル）を開く
+     （本人指定：格式は「比べないと意味が分からない」もの） */
+  .rank-help-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%; margin-left: 2px;
+    font-family: inherit; font-size: 12px; line-height: 1; color: var(--tan-text); opacity: 0.6;
+    border: 1px solid var(--border-4); background: rgba(255,255,255,0.03); cursor: pointer;
+    transition: opacity var(--dur-slow), background var(--dur-slow); flex-shrink: 0;
+  }
+  .rank-help-btn:hover { opacity: 1; background: rgba(var(--gold-glow-rgb),0.14); }
+
+  .rank-modal {
+    position: fixed; inset: 0; z-index: 3000; display: none;
+    align-items: center; justify-content: center; padding: 24px;
+    background: rgba(8,6,3,0.72);
+  }
+  .rank-modal.open { display: flex; }
+  .rank-modal-content {
+    width: 100%; max-width: 480px; max-height: 84vh; overflow-y: auto;
+    background: linear-gradient(180deg, var(--bg-popup-1) 0%, var(--bg-popup-2) 100%);
+    border: 1px solid var(--border-header); border-radius: 12px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6); padding: 22px 22px 18px; position: relative;
+  }
+  .rank-modal-title { font-size: 15px; color: var(--gold); letter-spacing: 0.03em; margin: 0 30px 16px 0; }
+  .rank-modal-close {
+    position: absolute; top: 14px; right: 14px; width: 26px; height: 26px; border-radius: 50%;
+    border: 1px solid var(--border-4); background: none; color: var(--tan-text); font-size: 15px; cursor: pointer;
+  }
+  .rank-modal-close:hover { background: rgba(255,255,255,0.08); }
+  .rank-modal-row { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid rgba(255,255,255,0.07); }
+  .rank-modal-row:first-child { border-top: none; }
+  .rank-modal-badge {
+    flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #ecd08c;
+    display: flex; align-items: center; justify-content: center; color: #f6ecd6;
+  }
+  .rank-modal-badge svg { display: block; width: 22px; height: 22px; }
+  .rank-modal-text { flex: 1; min-width: 0; }
+  .rank-modal-row-title { font-size: 13px; color: var(--tan-text); display: flex; align-items: baseline; gap: 8px; }
+  .rank-modal-count { font-size: 11px; color: var(--gold-muted); }
+  .rank-modal-row p { margin: 4px 0 0; font-size: 12px; line-height: 1.8; color: var(--tan-text-2); }
+  .rank-modal-more {
+    display: block; text-align: center; margin-top: 16px; padding-top: 14px;
+    border-top: 1px solid var(--border-4); font-size: 12px; color: var(--gold); text-decoration: none;
+  }
+  .rank-modal-more:hover { text-decoration: underline; }
+  /* 新規5（2026-09-26）：AN-1申し送りへの回答＝地図にもプライバシーの1行を
+     入れる（.page-footerを持たないため既存のadd_privacy_footer_line()の
+     対象外だった）。「?」窓（rank-help-btnが開くこの.rank-modal）の末尾に置く */
+  .rank-modal-privacy { margin-top: 10px; font-size: 10.5px; color: var(--tan-text-2); }   /* 依頼収益-8：opacity 0.75を外した（約3.8:1→約5.8:1） */
+  /* 依頼💰収益-8 A（2026-10-19）：スマホの地図にKo-fiの入口が無かった（一覧〈サイドバー〉ごと隠れるため）→格式の窓の末尾に1行（PC・スマホ共通）。
+     地図の下のフッター・ポップアップ・ドロップダウンには置かない。計測の名前は`kofi-rank`（使われたかを他と混ぜずに見る） */
+  .rank-modal-tip { margin-top: 12px; font-size: 11px; line-height: 1.7; text-align: center; color: var(--tan-text-2); }
+  .rank-modal-tip a { white-space: nowrap; color: var(--tan-text); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: rgba(221,208,160,0.5); }
+  .rank-modal-tip a:hover { color: var(--gold); }
+  .rank-modal-privacy a { color: var(--tan-text-2); text-decoration: underline; }
+  .ctrl-divider { width: 1px; height: 22px; background: var(--border-4); margin: 0 2px; flex-shrink: 0; }
+  .mock-stats { font-size: 12px; color: var(--tan-text-2); border-left: 1px solid var(--border-4); padding-left: 10px; white-space: nowrap; }
+
+  #map-area { flex: 1; display: flex; position: relative; overflow: hidden; min-height: 320px; }
+  #shrine-map { flex: 1; min-width: 0; width: 100%; }
+  #sidebar {
+    width: 220px; flex-shrink: 0;
+    background: linear-gradient(180deg, var(--bg-popup-1) 0%, var(--bg-popup-2) 100%);
+    border-left: 1px solid var(--border-header);
+    display: flex; flex-direction: column;
+  }
+  .sidebar-top {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 9px 12px; border-bottom: 1px solid var(--border-header);
+    background: rgba(44,24,16,0.6); flex-shrink: 0;
+  }
+  .sidebar-title { font-size: 12px; letter-spacing: 0.08em; color: var(--tan-text); }
+  .sidebar-count { font-size: 11px; color: var(--gold-muted); }
+  #sidebar-list {
+    flex: 1; overflow-y: auto;
+    scrollbar-width: thin; scrollbar-color: var(--border-header) transparent;
+  }
+  /* 💰収益-7（2026-09-26）：地図だけ使った人を取りこぼさないための投げ銭導線。
+     #sidebar-list（flex:1・overflow-y:auto）の下に固定表示する常設フッター
+     行にする（一覧を最後までスクロールしなくても見える。全画面の地図に
+     浮かべる／固定ボタン／ポップアップは禁止のため、既存のサイドバー内に
+     収める） */
+  .sidebar-tip {
+    flex-shrink: 0; padding: 8px 12px; font-size: 10.5px; line-height: 1.6;
+    color: var(--tan-text-2); border-top: 1px solid var(--border-header);
+  }
+  .sidebar-tip a { color: var(--tan-text-2); text-decoration: none; }
+  .sidebar-tip a:hover { color: var(--gold); }
+  /* 依頼CF（2026-10-28・本人「右端のリストはタブレットサイズで縦で見る場合邪魔になった。必要に応じて隠せる機能を」）：
+     右のリストを隠す・出すつまみ。リストが出る幅（641px以上）で使う＝タブレットの縦だけでなくPCでも。640px以下と、横画面の低い画面は
+     リスト自体が無いのでつまみも出さない（下の2つの@mediaで消す）。置き場所＝地図とリストの境目の真ん中の高さ
+     （右上の地図の種類・左上のズーム・下のCTAや出典表示と重ならない）。出ている時はリストの左端に「›」、隠れている時は地図の右端に「‹ リスト」 */
+  .sidebar-toggle {
+    position: absolute; top: 50%; right: 220px; transform: translateY(-50%); z-index: 1000;
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    width: 22px; height: 64px; padding: 0;
+    border: 1px solid var(--border-header); border-right: none; border-radius: 9px 0 0 9px;
+    background: linear-gradient(180deg, var(--bg-popup-1) 0%, var(--bg-popup-2) 100%);
+    color: var(--gold); font-family: inherit; font-size: 17px; line-height: 1; cursor: pointer;
+    box-shadow: -2px 0 8px rgba(0,0,0,0.35);
+  }
+  .sidebar-toggle:hover, .sidebar-toggle:focus-visible { background: rgba(var(--gold-glow-rgb),0.22); outline: none; }
+  .sidebar-toggle-text { font-size: 12px; letter-spacing: 0.04em; }
+  #map-area.sidebar-hidden #sidebar { display: none; }
+  #map-area.sidebar-hidden .sidebar-toggle { right: 0; width: auto; height: 38px; padding: 0 10px 0 9px; }
+  #map-area.sidebar-hidden .area-enclosure-cta-wrap { right: 0; }
+  #map-area.sidebar-hidden .bm-toast { left: 50%; }
+  .tip-glyph { width: 1.1em; height: 1.1em; vertical-align: -0.15em; margin-right: 0.15em; }
+  /* 💰収益-9：Basicsメニュー末尾のKo-fiの1行。鳥居のグリフは文字色（currentColor）なので、リンクの既定の青にならないよう金にする */
+  .menu-tip .shrine-dropdown-item { color: var(--gold); }
+  .menu-tip .tip-glyph { width: 1.1em; height: 1.1em; margin: 0 2px 0 0; flex-shrink: 0; }
+  .sidebar-section-title {
+    position: sticky; top: 0; z-index: 10;
+    padding: 6px 12px 6px 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.05em;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .sidebar-section-count { font-size: 10.5px; font-weight: 400; opacity: 0.65; }
+  .shrine-item {
+    display: flex; align-items: center; gap: 8px; padding: 6px 12px;
+    cursor: pointer; border-bottom: 1px solid rgba(58,30,8,0.4);
+    transition: background var(--dur-fast);
+  }
+  .shrine-item:hover { background: rgba(var(--gold-glow-rgb),0.08); }
+  .shrine-item-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .shrine-item-name {
+    font-size: 11.5px; color: var(--tan-text); flex: 1; min-width: 0;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .shrine-item-pref { font-size: 10px; color: var(--gold-muted); flex-shrink: 0; margin-left: auto; }
+  /* 依頼CA-1（2026-10-23）：紹介ページのある社＝リストでは社名の右に小さな金の絵馬の印＋社名を一段明るく（マーカーの金の縁と同じ印）。
+     名前は中身の幅に（印を名前のすぐ右に置くため）、県名は右端へ（margin-left:auto） */
+  .shrine-item-name { flex: 0 1 auto; }
+  .shrine-item-detail { width: 9px; height: 11px; flex-shrink: 0; margin-left: -3px; }
+  .shrine-item.has-detail .shrine-item-name { color: #f6ecd6; }
+  /* 依頼CA-3：選択中（ポップアップが開いている社）の行 */
+  .shrine-item.selected { background: rgba(var(--gold-glow-rgb),0.2); box-shadow: inset 3px 0 0 var(--gold); }
+  .shrine-item.selected .shrine-item-name { color: #fff6dc; }
+  /* 依頼CA-2：リストの並べ替え（県別・ABC順）。県名の小見出しは本人の指示で無し（各行の右の県名で足りる） */
+  .sidebar-sort {
+    display: flex; align-items: center; gap: 6px; flex-shrink: 0; padding: 6px 12px;
+    border-bottom: 1px solid var(--border-header); font-size: 10.5px; color: var(--tan-text-2);
+  }
+  .sidebar-sort-btn {
+    font: inherit; font-size: 10.5px; letter-spacing: 0.04em; padding: 2px 9px; border-radius: 10px; cursor: pointer;
+    border: 1px solid var(--border-4); background: transparent; color: var(--tan-text);
+  }
+  .sidebar-sort-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .sidebar-sort-btn.active { background: rgba(var(--gold-glow-rgb),0.2); border-color: var(--gold); color: var(--gold); }
+  /* 依頼CA-1：「?」窓の1行（金の縁＝紹介ページのある社） */
+  .rank-modal-rim {
+    display: flex; align-items: center; gap: 8px; margin: 6px 0 0; padding-top: 12px;
+    border-top: 1px solid rgba(255,255,255,0.07); font-size: 12px; line-height: 1.7; color: var(--tan-text-2);
+  }
+  .rank-modal-rim svg { width: 14px; height: 17px; flex-shrink: 0; }
+
+  /* 🔴依頼X-1（2026-09-13・最優先）：幹（index.html）は2026-09-09〜11に
+     「マーカーが消える」「発光が明るすぎる」の2件を受けて3段階の修正を重ね、
+     最終的にtransform:scaleを廃止してopacity単独に変更（コミットe7276a2）した。
+     理由＝Leafletがマーカーの位置決めに同じtransformを使っており、CSSの
+     scaleアニメーションと衝突する。海外版はこの修正が未反映で、同じバグを
+     踏める状態のまま残っていた。幹と同じ形（opacityのみ）に揃える。
+     「拡大しながら出現」の効果は失うが、フェードのみでも段階的出現は成立する
+     （幹で実証済み）。durationも幹と同じ--dur-slower/--dur-fastに揃えた */
+  @keyframes markerPopIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  .marker-pop-in { animation: markerPopIn var(--dur-slower) ease-out both; }
+  .marker-pop-out { animation: markerPopIn var(--dur-fast) ease-in reverse both; }
+
+  /* 依頼X-3（2026-09-13）：幹だけが持っていた「サイドバーの追従」演出を移植。
+     マーカーは速く反応する主役、サイドバーのリスト項目はやや遅れて横から
+     スライドして追従する脇役、という速度差で「今どちらが主役か」を示す
+     （枝2プランのparallax as hierarchy）。0.6s＝--dur-bar(0.4s)の1.5倍。
+     transformを使うが、Leafletのマーカーとは無関係な通常のDOM要素なので
+     X-1の問題（transformの衝突）は起きない */
+  @keyframes listItemIn {
+    from { opacity: 0; transform: translateX(14px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  .shrine-item.list-item-in { animation: listItemIn 0.6s ease-out both; }
+
+  /* 実行順F（依頼P-2＋R-4・2026-09-13）：エリア選択時の地図上の囲い表現。
+     上のマーカーアニメーションの教訓（transformでのアニメーションはLeafletの
+     位置決めと衝突する）を踏まえ、囲い自体（L.rectangle/L.circle）はLeafletが
+     SVGのd属性で描画するため対象外だが、周辺のUI（マーカーの減光・CTAピル）も
+     念のためopacityのみでアニメーションする */
+  .leaflet-marker-icon { transition: opacity var(--dur-slowest) ease; }
+  .marker-dimmed { opacity: 0.22 !important; }
+  .area-enclosure-cta-wrap {
+    /* 依頼AZ（2026-10-10）：地図の左上から「地図の下中央」へ移した。
+       真因＝エリアのパネル（#area-dropdown-panel・z-index:2000）がヘッダーから
+       地図の左上へ垂れ下がり、同じ左上にあるピルを覆っていた（同じ行き先への
+       リンクが2つ同じ場所に出ていた）。置き場の条件：
+       ・左上（ズーム・ドロップダウンの真下）から離す
+       ・右下のLeaflet出典表示（高さ約20px）と縦に重ならないよう、bottom:40pxで
+         その上に浮かせる（スマホの幅375pxでも出典表示の長い文字列と干渉しない）
+       ・サイドバー（右220px・狭幅では非表示）を含めた全幅の真ん中ではなく、
+         地図そのものの真ん中に置く（2026-09-20のゴチャつき指摘と同じ理由）
+       ・スマホで親指が届く下側
+       🔴ピルは「エリアのパネルが開いている間は隠す」（syncAreaCta()）。
+       開いている間はパネル下端のリンクが同じ役をするので、同時に2つ出さない */
+    position: absolute; bottom: 40px; left: 0; right: 220px; z-index: 900;
+    display: flex; justify-content: center; padding: 0 12px; pointer-events: none;
+  }
+  .area-enclosure-cta {
+    /* 本人指摘（2026-09-20）：浮かび上がる東京ページアイコンを前より大きく */
+    display: none; align-items: center; gap: 10px; pointer-events: auto;
+    padding: 13px 24px; border-radius: 28px; border: 1px solid var(--gold);
+    background: rgba(20,14,6,0.92); color: var(--gold); font-size: 17px;
+    letter-spacing: 0.03em; text-decoration: none; cursor: pointer;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.5); opacity: 0; transition: opacity var(--dur-slower) ease;
+  }
+  .area-enclosure-cta.visible { display: flex; opacity: 1; }
+  .area-enclosure-cta:hover { background: rgba(var(--gold-glow-rgb),0.22); }
+  .area-enclosure-cta-close { opacity: 0.6; font-size: 18px; line-height: 1; padding-left: 2px; }
+  .area-enclosure-cta-close:hover { opacity: 1; }
+  /* 依頼Z-2①（2026-09-14）：エリアのLv表示を、カーソル追従のtooltipから
+     枠の内側左上に常時表示する固定ラベルへ変更。理由＝マーカーホバーの社名表示
+     （下の#hover-cursor-tag）とカーソル追従の表示先が競合するため、Lv表示は
+     カーソルから退避させる（本人指定）。L.marker+divIconで作るため、
+     Leafletのdivicon既定スタイル（白背景・枠線）を上書きする必要がある */
+  /* pointer-events:none＝Leafletのinteractive:falseはクリック判定こそ外すが
+     ネイティブのmouseoverイベントまでは止めないため、CSS側でも明示的に無効化する。
+     これが無いと、ラベルにカーソルを乗せた時に.leaflet-marker-icon一致で
+     マーカー社名のホバー表示（下の#hover-cursor-tag）と誤って競合する */
+  .leaflet-div-icon.area-level-label-icon { background: transparent; border: none; pointer-events: none; }
+  .area-level-label {
+    display: inline-block; white-space: nowrap;
+    background: rgba(20,14,6,0.92); border: 1px solid var(--gold); color: var(--gold);
+    font-family: inherit; font-size: 11px; letter-spacing: 0.03em; padding: 3px 9px;
+    border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+  }
+
+  /* 依頼Z-2②（2026-09-14）：本番index.htmlの`initHoverCursorTag()`（枝2-B3）を
+     移植。マーカーにカーソルを乗せると社名を、サイドバー項目に乗せると
+     「地図へ」をカーソルのすぐ横に出す。CSSは本番と同一（色だけこのファイルの
+     トークンに合わせている） */
+  #hover-cursor-tag {
+    position: fixed;
+    z-index: 3000;
+    pointer-events: none;
+    padding: 4px 10px;
+    border-radius: 12px;
+    background: rgba(var(--bg-popup-1-rgb),0.92);
+    border: 1px solid var(--border-header);
+    color: var(--gold);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translate(14px, 18px) scale(0.9);
+    transition: opacity var(--dur-fast), transform var(--dur-fast);
+  }
+  #hover-cursor-tag.visible { opacity: 1; transform: translate(14px, 18px) scale(1); }
+
+  /* 狭幅では引き出し式サイドバー等は作り込まず、まず地図の表示領域を優先する
+     （本番のボトムシート化まではこの試作の現段階ではスコープ外） */
+  @media (max-width: 640px) {
+    #sidebar { display: none; }
+    .sidebar-toggle { display: none; }   /* 依頼CF：リストが無い幅ではつまみも出さない */
+    /* 依頼AZ：サイドバーが無いので地図の全幅の中央へ。ピルも一回り小さくして
+       375px幅でも画面の端に触れないようにする */
+    .area-enclosure-cta-wrap { right: 0; }
+    .area-enclosure-cta { padding: 11px 18px; font-size: 15px; gap: 8px; }
+    /* 依頼BD-4（2026-10-11）：スマホで格式のタグ（神宮・一宮など）が縦に1つずつ積み上がり、
+       画面の上側を圧迫していた。真因＝タグ列（.mock-controls）が「基礎知識」「エリア」の
+       右の狭い幅に押し込まれ、flex-wrap:wrapで1ボタンずつ折り返していた。
+       直し＝タグ列を2つのボタンの下の1行（幅いっぱい）に出し、1行に固定して横にスワイプ。
+       右端は薄く消して「続きがある」と分かるようにする。ボタンは一回り小さく、英語の
+       `Ichinomiya (1st)`は`1st`だけにする（色と記号で格式は分かる）。
+       ツールバー全体の高さは2行（基礎知識・エリアの行＋タグの行）まで */
+    .mock-toolbar { flex-wrap: wrap; gap: 8px 10px; padding: 8px 12px; }
+    .mock-controls {
+      order: 3; flex: 1 1 100%; margin-left: 0; flex-wrap: nowrap; gap: 6px;
+      overflow-x: auto; overflow-y: hidden; padding-right: 30px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+      -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 30px), transparent);
+      mask-image: linear-gradient(to right, #000 calc(100% - 30px), transparent);
+    }
+    .mock-controls::-webkit-scrollbar { display: none; }
+    .mock-controls > * { flex-shrink: 0; }
+    .filter-btn { font-size: 12px; padding: 4px 9px; gap: 4px; white-space: nowrap; }
+    .tag-all-btn { font-size: 11px; padding: 4px 8px; }
+    .filter-btn .lbl-full { display: none; }
+    .filter-btn .lbl-short { display: inline; }
+    .mock-stats { font-size: 11.5px; }
+  }
+  /* 2026-10-11（本人「スマホ横画面のMAPを確認」→確認の結果、縦が足りない）：横画面のスマホ
+     （844x390・667x375）では、ヘッダー69px＋ツールバー92〜116px（タグが2〜3行に折り返す）で
+     高さの4〜5割を使い、さらに#map-areaの最低高320pxが残り（約190〜229px）に収まらず、
+     ページが縦にスクロールして地図の下が見えなかった。マーカーのポップアップも高さ290pxで
+     画面（390px）からはみ出した。横画面だけ、①ヘッダーを詰める ②ツールバーを1行
+     （タグは横にスワイプ。縦画面のスマホと同じ形）にする ③地図の領域を残りの高さに
+     収める（最低高をなくす） ④右の一覧は隠して地図を広く使う（≤640pxと同じ）
+     ⑤ポップアップは最大高さを付けて中でスクロールさせる。
+     条件＝横向き＆高さ500px以下（縦画面・PC・タブレットは変わらない） */
+  @media (orientation: landscape) and (max-height: 500px) {
+    .mock-app { height: 100vh; }
+    @supports (height: 100dvh) { .mock-app { height: 100dvh; } }
+    .mock-header { padding: 6px 16px; }
+    .mock-header .torii-icon { font-size: 20px; }
+    .mock-header h1 { font-size: 16px; }
+    .lang-btn { padding: 3px 9px; }
+    .mock-toolbar { flex-wrap: nowrap; gap: 8px; padding: 6px 12px; }
+    .shrine-dropdown-toggle { padding: 5px 12px; }
+    /* 💰収益-9：Basicsのパネルは、Ko-fiの1行を足すと横向き（高さ375pxなど）で70vhを超えて中でスクロールになる。項目の上下の余白を詰めて、1画面に収める */
+    #basics-dropdown-panel .shrine-dropdown-item { padding: 5px 10px; }
+    #basics-dropdown-panel .shrine-dropdown-sep { margin: 3px 10px; }
+    .mock-controls {
+      flex: 1 1 auto; min-width: 0; margin-left: 0; flex-wrap: nowrap; gap: 6px;
+      overflow-x: auto; overflow-y: hidden; padding-right: 26px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+      -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 26px), transparent);
+      mask-image: linear-gradient(to right, #000 calc(100% - 26px), transparent);
+    }
+    .mock-controls::-webkit-scrollbar { display: none; }
+    .mock-controls > * { flex-shrink: 0; }
+    .filter-btn { font-size: 12px; padding: 4px 10px; gap: 4px; white-space: nowrap; }
+    .tag-all-btn { font-size: 11px; padding: 4px 8px; }
+    #map-area { min-height: 0; }
+    #sidebar { display: none; }
+    .sidebar-toggle { display: none; }   /* 依頼CF */
+    .area-enclosure-cta-wrap { right: 0; }
+    .shrine-popup .leaflet-popup-content {
+      max-height: calc(100vh - 160px); overflow-y: auto; overscroll-behavior: contain;
+    }
+  }
+  /* タイルのみ暗色反転（マーカー・ポップアップには影響しない。本番index.htmlと同一処理） */
+  .leaflet-tile-pane {
+    filter: invert(0.91) hue-rotate(180deg) contrast(0.80) brightness(0.88) saturate(0.60);
+  }
+  /* ===== 依頼BS（2026-10-15）：地図の表示を3つから選べる＝Simple／Access／Detailed =====
+     Simple＝県境・海岸線と、英語の県名・町名だけ（自前の線のデータ。タイル画像は使わない）。最初に出す地図
+     Access＝Simple＋鉄道・高速道路・空港・（詳細ページの最寄駅）。選んだ時だけデータを読む
+     Detailed＝従来の地理院タイル（日本語の地名入り）
+     ⚠️地図の上の文字とボタンの名前は、どの言語のページでも英語のまま（今後ドイツ語・フランス語を足しても地図は変えない方針＝本人） */
+  .leaflet-container { background: #17120d; }   /* タイルの読み込み中に、明るい灰色が見えないように（Detailed） */
+  .leaflet-container.bm-vector { background: #0d0a07; }
+  .bm-label-icon.leaflet-div-icon { background: transparent; border: none; pointer-events: none; width: 0; height: 0; visibility: hidden; }   /* 文字の置き場が決まるまで見せない（layoutLabelsがvisibleにする） */
+  .bm-label {
+    position: absolute; left: 0; top: 0; white-space: nowrap; transform: translate(-50%, -50%);
+    font-family: 'Helvetica Neue', Arial, sans-serif; line-height: 1; pointer-events: none;
+    text-shadow: 0 0 3px #0d0a07, 0 0 3px #0d0a07, 0 0 6px #0d0a07;
+    transition: opacity 0.25s ease;
+  }
+  .bm-label.bm-hidden { opacity: 0; }
+  .bm-pref { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(221,208,160,0.62); }
+  .bm-zoom-hi .bm-pref { font-size: 12.5px; color: rgba(221,208,160,0.5); }
+  .bm-town { font-size: 11px; letter-spacing: 0.04em; color: rgba(236,224,186,0.82); }
+  .bm-air { font-size: 12.5px; font-weight: 600; letter-spacing: 0.04em; color: rgba(243,234,210,0.97); }   /* 依頼BS2：青系は使わない・大きく */
+  .bm-sta { font-size: 10px; letter-spacing: 0.02em; color: rgba(236,224,186,0.8); }
+  .bm-air-mark { position: absolute; left: 0; top: 0; width: 28px; height: 28px; transform: translate(-50%, -50%); pointer-events: none; border-radius: 50%; background: #efe4c8; border: 1.5px solid #2a2012; box-shadow: 0 1px 5px rgba(0,0,0,0.65); display: flex; align-items: center; justify-content: center; }
+  .bm-air-mark svg { width: 17px; height: 17px; display: block; }
+  .bm-switch { position: relative; font-family: 'Helvetica Neue', Arial, sans-serif; }
+  .leaflet-control.bm-switch { margin: 10px 10px 0 0; }
+  .bm-switch-btn {
+    display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px 0 8px; cursor: pointer;
+    background: rgba(20,14,6,0.92); color: var(--gold); border: 1px solid var(--gold-muted); border-radius: 6px;
+    font: inherit; font-size: 12px; letter-spacing: 0.04em; box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+  }
+  .bm-switch-btn:hover, .bm-switch-btn[aria-expanded="true"] { border-color: var(--gold); background: rgba(40,26,10,0.96); }
+  .bm-switch-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+  .bm-switch-panel {
+    position: absolute; right: 0; top: 42px; width: 214px; padding: 6px; z-index: 5;
+    background: rgba(20,14,6,0.97); border: 1px solid var(--gold-muted); border-radius: 8px; box-shadow: 0 8px 26px rgba(0,0,0,0.6);
+  }
+  .bm-switch-panel[hidden] { display: none; }
+  .bm-opt {
+    display: block; width: 100%; text-align: left; cursor: pointer; padding: 7px 9px; border-radius: 6px; border: 1px solid transparent;
+    background: transparent; color: var(--tan-text); font: inherit; font-size: 12.5px;
+  }
+  .bm-opt:hover { background: rgba(var(--gold-glow-rgb),0.1); }
+  .bm-opt[aria-checked="true"] { border-color: var(--gold-muted); background: rgba(var(--gold-glow-rgb),0.14); color: var(--gold); }
+  .bm-opt-desc { display: block; margin-top: 2px; font-size: 10.5px; color: var(--tan-text-2); letter-spacing: 0.02em; }
+  .bm-legend { margin: 6px 4px 2px; padding-top: 7px; border-top: 1px solid rgba(144,112,64,0.45); font-size: 10.5px; color: var(--tan-text-2); }
+  .bm-legend[hidden] { display: none; }
+  .bm-legend-row { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
+  .bm-legend-sw { width: 26px; height: 0; border-top: 2px solid currentColor; flex-shrink: 0; }
+  .bm-legend-row svg { width: 26px; height: 12px; flex-shrink: 0; }
+  .bm-toast {
+    position: absolute; top: 12px; left: calc((100% - 220px) / 2); transform: translateX(-50%); z-index: 950; max-width: calc(100% - 24px);
+    padding: 8px 14px; border-radius: 18px; border: 1px solid var(--gold-muted); background: rgba(20,14,6,0.94); color: var(--tan-text);
+    font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 12px; letter-spacing: 0.02em; box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+    opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+  }
+  .bm-toast.visible { opacity: 1; }
+  @media (max-width: 640px) { .bm-toast { left: 50%; } .bm-switch-btn span.bm-cur { display: none; } .bm-switch-btn { padding: 0 8px; } }
+  .shrine-popup .leaflet-popup-content-wrapper {
+    background: linear-gradient(135deg, var(--bg-popup-1) 0%, var(--bg-popup-2) 100%);
+    border: 1px solid var(--border-header); border-radius: 8px; color: var(--text-body);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.8), 0 0 15px rgba(200,80,20,0.12);
+  }
+  .shrine-popup .leaflet-popup-tip { background: var(--border-header); }
+  .shrine-popup .leaflet-popup-close-button { color: var(--gold-muted) !important; }
+  /* 本人指摘（2026-09-21）：EN表示時、ポップアップ内の最小サイズの文字が
+     小さすぎる。バッジ・旧国名・祭神・由緒・外部リンク等の「最小tier」の
+     文字サイズを1〜2段階（+2px）拡大し、窓幅も少し広げて詰まりを防ぐ */
+  .popup-content { min-width: 220px; }
+  .popup-badges { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
+  .popup-badge { display:inline-block; padding:2px 9px; border-radius:10px; font-size:13px; letter-spacing:0.06em; border:1px solid; }
+  .popup-badge.jingu    { background:rgba(var(--tag-jingu-rgb),0.22);    border-color:var(--tag-jingu);    color:var(--tag-jingu-light); }
+  .popup-badge.taisha   { background:rgba(var(--tag-taisha-rgb),0.22);   border-color:var(--tag-taisha);   color:var(--tag-taisha-light); }
+  .popup-badge.ichi     { background:rgba(var(--tag-ichi-rgb),0.22);     border-color:var(--tag-ichi);     color:var(--tag-ichi-light); }
+  .popup-badge.ni       { background:rgba(var(--tag-ni-rgb),0.22);       border-color:var(--tag-ni);       color:var(--tag-ni-light); }
+  .popup-badge.meisha   { background:rgba(var(--tag-meisha-rgb),0.22);   border-color:var(--tag-meisha);   color:var(--tag-meisha-light); }
+  .popup-badge.meisha2  { background:rgba(var(--tag-meisha2-rgb),0.22);  border-color:var(--tag-meisha2);  color:var(--tag-meisha2-light); }
+  .popup-badge.meisha3  { background:rgba(var(--tag-meisha3-rgb),0.22);  border-color:var(--tag-meisha3);  color:var(--tag-meisha3-light); }
+  .popup-badge.hachiman { background:rgba(var(--tag-hachiman-rgb),0.22); border-color:var(--tag-hachiman); color:var(--tag-hachiman-light); }
+  .popup-badge.inari    { background:rgba(var(--tag-inari-rgb),0.22);    border-color:var(--tag-inari);    color:var(--tag-inari-light); }
+  .popup-name { font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif; font-size:16px; font-weight:bold; color:var(--gold); margin-bottom:3px; text-shadow:0 0 8px rgba(var(--gold-glow-rgb),0.3); }
+  .popup-pref { font-size:13px; color:var(--gold-muted); margin-bottom:7px; }
+  .popup-province { font-size:13px; color:var(--tan-text-2); padding:3px 8px; background:rgba(255,255,255,0.05); border-radius:4px; margin-bottom:5px; }
+  .popup-reason { font-size:13px; color:var(--color-popup-reason); padding:3px 8px; background:rgba(0,255,128,0.04); border-radius:4px; margin-bottom:5px; }
+  .popup-deity { font-size:13px; color:var(--color-popup-deity); line-height:1.6; margin-bottom:8px; }
+  /* サイト内への導線（実装キュー依頼N-2・2026-09-13）：外部3本（地図・公式・Wiki）
+     より上に置く。外部リンクを置く画面には必ずサイト内への導線を上に置く、
+     という今後の規則の最初の適用箇所 */
+  .popup-link-detail {
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 6px 8px; border-radius: 6px; font-size: 13px; text-decoration: none;
+    letter-spacing: 0.03em; margin-bottom: 6px;
+    background: rgba(var(--gold-glow-rgb),0.16); border: 1px solid rgba(var(--gold-glow-rgb),0.4); color: var(--gold);
+  }
+  .popup-link-detail:hover { background: rgba(var(--gold-glow-rgb),0.3); }
+  .popup-links { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  /* 依頼BT-3（2026-10-18）：公式サイトの名前を「Search official site／公式サイトを検索」に変えた（行き先は従来どおりGoogle検索）。
+     長いので、地図とWikiを上の段、これを下の段いっぱいに置く */
+  .popup-link.gmaps { order: 1; }
+  .popup-link.wiki { order: 2; }
+  .popup-link.official { order: 3; flex: 1 1 100%; }
+  .popup-link { display: flex; align-items: center; justify-content: center; gap: 4px; flex: 1; min-width: 0; padding: 5px 6px; border-radius: 6px; font-size: 12.5px; text-decoration: none; letter-spacing: 0.03em; white-space: nowrap; }
+  .popup-link-icon { font-size: 13px; }
+  .popup-link.gmaps { background: rgba(66,133,244,0.14); border: 1px solid rgba(66,133,244,0.35); color: var(--color-link); }
+  .popup-link.gmaps:hover { background: rgba(66,133,244,0.28); color: var(--color-link-hover); }
+  .popup-link.official { background: rgba(var(--tag-jingu-rgb),0.14); border: 1px solid rgba(var(--tag-jingu-rgb),0.35); color: var(--gold-2); }
+  .popup-link.official:hover { background: rgba(var(--tag-jingu-rgb),0.28); color: var(--gold); }
+  .popup-link.wiki { background: rgba(150,150,165,0.14); border: 1px solid rgba(150,150,165,0.35); color: var(--color-wiki); }
+  .popup-link.wiki:hover { background: rgba(150,150,165,0.28); color: var(--color-wiki-hover); }
+  .mock-logo { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+</style>
+<link href="https://nocta-works.github.io/chiyonomori/de/map.html" rel="canonical"/><link href="https://nocta-works.github.io/chiyonomori/map.html" hreflang="en" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/ja/map.html" hreflang="ja" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/de/map.html" hreflang="de" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/map.html" hreflang="x-default" rel="alternate"/><meta content="en_US" property="og:locale:alternate"/><style>html[lang="de"] { -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 7 3 3; overflow-wrap: break-word; }</style></head>
+<body>
+<!-- 依頼Z-2②：本番index.htmlと同じホバーカーソル演出の受け皿（PC限定でJS側が有効化） -->
+<div id="hover-cursor-tag"></div>
+<div class="mock-app" id="mock-app">
+<div class="mock-header">
+<div class="mock-logo" id="mock-logo" title="Von vorn neu laden">
+<div class="torii-icon">⛩</div>
+<h1 id="mock-title">千代の杜</h1>
+</div>
+<div class="lang-toggle"><a class="lang-btn" data-goatcounter-click="lang-en" href="https://nocta-works.github.io/chiyonomori/map.html">EN</a><a class="lang-btn" data-goatcounter-click="lang-ja" href="https://nocta-works.github.io/chiyonomori/ja/map.html">日本語</a><a class="lang-btn active" data-goatcounter-click="lang-de" href="https://nocta-works.github.io/chiyonomori/de/map.html">DE</a></div>
+</div>
+<div class="mock-toolbar">
+<!-- 実行順B（依頼P-1・2026-09-13）：1つに詰め込みすぎていたドロップダウンを
+         「神社の基礎知識」と「エリア」の2つに分割 -->
+<div class="shrine-dropdown" id="basics-dropdown">
+<button class="shrine-dropdown-toggle" id="basics-dropdown-toggle" type="button">
+<span id="basics-dropdown-label"></span><span class="shrine-dropdown-caret">▾</span>
+</button>
+<!-- 2026-10-23・本人の指示（地図ページ発のリンクを戻す＝案B。「Bでとりあえずやってみて、気に入らなかったらAにする」）：下の2つのメニューの中身は、開いた時にJS
+         （renderBasicsDropdown／renderAreaDropdown）が作り直すが、最初のHTMLにも同じリンクを書いておく（検索側がJSの描画を待たずに
+         地図ページ発の普通の<a href>を見つけられるように。依頼BLの目的を、地図の下のリンク行をやめた後も保つ）。メニューは閉じている間は
+         表示されないので、見た目・スクロール・操作は変わらない。⚠️記事・エリアの一覧（ARTICLE_PAGES／AREA_PAGES／VISIBLE_AREA_FILES）を
+         変える時は、ここも同じにする。気に入らなければ、中身を空に戻す（<div class="shrine-dropdown-panel" id="…"></div>）だけで元の形 -->
+<div class="shrine-dropdown-panel" id="basics-dropdown-panel">
+<div id="basics-dropdown-list">
+<a class="shrine-dropdown-item" href="articles/japan-and-shrines.html"><span class="shrine-dropdown-badge" style="background:rgba(var(--gold-glow-rgb),0.3);border:1.5px solid var(--gold);">1</span><span class="shrine-dropdown-name">Japan und die Schreine</span></a>
+<a class="shrine-dropdown-item" href="articles/how-to-visit.html"><span class="shrine-dropdown-badge" style="background:rgba(var(--gold-glow-rgb),0.3);border:1.5px solid var(--gold);">2</span><span class="shrine-dropdown-name">Schreinbesuch</span></a>
+<a class="shrine-dropdown-item" href="articles/torii-and-grounds.html"><span class="shrine-dropdown-badge" style="background:rgba(var(--gold-glow-rgb),0.3);border:1.5px solid var(--gold);">3</span><span class="shrine-dropdown-name">Torii und Schreingelände</span></a>
+<a class="shrine-dropdown-item" href="../articles/kami-and-classification.html"><span class="shrine-dropdown-badge" style="background:rgba(var(--gold-glow-rgb),0.3);border:1.5px solid var(--gold);">4</span><span class="shrine-dropdown-name">Kami und Schreinränge</span></a>
+<div class="shrine-dropdown-sep"></div>
+<a class="shrine-dropdown-item shrine-dropdown-more" href="articles/beyond-the-basics.html"><span class="shrine-dropdown-name">Über die Grundlagen hinaus →</span></a>
+</div>
+<!-- 💰収益-9（2026-11-05）：パネルの一番下にKo-fiの1行（英日のみ。独語版には出さない＝sync_preview.pyが.menu-tipを外す）。
+             記事の一覧はJS（renderBasicsDropdown）が#basics-dropdown-listの中だけを作り直す＝この行は作り直されない（計測のイベントが外れないように） -->
+
+</div>
+</div>
+<div class="shrine-dropdown" id="area-dropdown">
+<button class="shrine-dropdown-toggle" id="area-dropdown-toggle" type="button">
+<span id="area-dropdown-label"></span><span class="shrine-dropdown-caret">▾</span>
+</button>
+<div class="shrine-dropdown-panel" id="area-dropdown-panel">
+<div class="area-row" data-area-file="areas/tokyo.html"><span class="area-row-name">Tokio</span><div class="area-row-chips"></div><a class="area-row-link" href="areas/tokyo.html">Tokio — unsere Auswahl →</a></div>
+<div class="area-row" data-area-file="areas/beyond-tokyo.html"><span class="area-row-name">Außerhalb von Tokio</span><div class="area-row-chips"></div><a class="area-row-link" href="areas/beyond-tokyo.html">Schreine außerhalb Tokios →</a></div>
+</div>
+</div>
+<div class="mock-controls" id="mock-controls"></div>
+</div>
+<div class="rank-modal" id="rank-modal">
+<div class="rank-modal-content">
+<button class="rank-modal-close" id="rank-modal-close" type="button">✕</button>
+<h2 class="rank-modal-title" id="rank-modal-title"></h2>
+<div id="rank-modal-rows"></div>
+<p class="rank-modal-rim" id="rank-modal-rim"></p>
+<a class="rank-modal-more" href="#" id="rank-modal-more"></a>
+
+<div class="rank-modal-privacy">
+<span>Keine Cookies. Nur anonyme Besuchszählung.</span>
+<a href="privacy.html">Datenschutz</a>
+</div>
+</div>
+</div>
+<div id="map-area">
+<div id="shrine-map"></div>
+<div class="area-enclosure-cta-wrap">
+<a class="area-enclosure-cta" href="#" id="area-enclosure-cta">
+<span id="area-enclosure-cta-text"></span>
+<span class="area-enclosure-cta-close" id="area-enclosure-cta-close">✕</span>
+</a>
+</div>
+<div id="sidebar">
+<div class="sidebar-top">
+<span class="sidebar-title" id="sidebar-title"></span>
+<span class="sidebar-count" id="sidebar-count"></span>
+</div>
+<!-- 依頼CA-2：同じタグの節の中の並び（県別＝北→南／ABC順）。選んだ方は、そのページを見ている間だけ保つ -->
+<div class="sidebar-sort" id="sidebar-sort">
+<span id="sidebar-sort-label"></span>
+<button class="sidebar-sort-btn active" data-sort="pref" id="sidebar-sort-pref" type="button"></button>
+<button class="sidebar-sort-btn" data-sort="az" id="sidebar-sort-az" type="button"></button>
+</div>
+<div id="sidebar-list"></div>
+
+</div>
+<!-- 依頼CF（2026-10-28）：右のリストを隠す・出すつまみ（中身は renderSidebarToggle() が作る） -->
+<button aria-controls="sidebar" aria-expanded="true" class="sidebar-toggle" id="sidebar-toggle" type="button"></button>
+</div>
+</div>
+<!-- 2026-10-23・本人の指示：依頼BL（2026-10-11）で地図の下に置いていた「主なページへの普通のリンクの行」（<footer class="site-links">）は外した。
+     地図の下に内容があるとページが縦にスクロールでき、下へ動いた後に地図へ戻るのが構造上難しくなる（地図の上のホイールはページでなく地図のズームになる）ため。
+     主なページへの<a href>は、OPの最後の区画（index.html・.intro-links）とsitemap.xmlに残っている -->
+<script src="../assets/leaflet/leaflet.js"></script>
+<script>
+// ⑤本体：神宮・大社タグの神社のみ（48社）を表示する簡易地図
+// マーカー・アイコン・ポップアップは本番index.htmlの実装をそのまま移植（フィルタ・サイドバー・参拝記録は含まない）
+// 言語切替（本人指摘・2026-09-08）：「漢字1文字のタグ・神社名バッジは海外版では
+// 意味をなさない」との指摘を受け、タグ・神社名・UI文言（チップ・見出し）を
+// 英語に切り替えて見比べられる試作を追加。個別社データ（由緒・祭神など、
+// shrines-jingu-taisha.jsonの中身）は翻訳コストが別次元のため対象外（日本語のまま）。
+(function(){
+  // 本人指摘（2026-09-19）：ENで切り替えても別ページに移動すると日本語に戻る不具合。
+  // shrine-pages等と同じキー（siteLang）でlocalStorageに保存・復元する
+  var currentLang = 'ja';
+  currentLang = 'en';   // 独語版＝内部は英語のまま動かし、文字だけ独語に差し替えている（sync_preview.pyのde_translate_js）
+  var HEADER_TITLE = { ja: '千代の杜', en: 'Chiyo no Mori' };
+  var CHROME_TEXT = {
+    ja: {
+      province: '旧国：', deity: '祭神：', map: '地図', official: '公式サイトを検索', wiki: 'Wiki', detail: '詳しく見る',
+      blessing: 'ご利益：', founded: '創建：', station: '最寄駅：',
+      listTitle: '神社リスト',
+      shownFmt: function(n){ return '表示中 ' + n + ' 社'; },
+      countFmt: function(n){ return n + '社'; },
+    },
+    en: {
+      province: 'Provinz: ', deity: 'Gottheit: ', map: 'Karte', official: 'Offizielle Website suchen', wiki: 'Wiki', detail: 'Mehr erfahren',
+      blessing: 'Gebetsanliegen: ', founded: 'Gegründet: ', station: 'Nächster Bahnhof: ',
+      listTitle: 'Schreinliste',
+      shownFmt: function(n){ return 'Angezeigt: ' + n + ' ' + (n === 1 ? 'Schrein' : 'Schreine'); },
+      countFmt: function(n){ return n + ' ' + (n === 1 ? 'Schrein' : 'Schreine'); },
+    },
+  };
+  // 詳細ページ（巡礼記録層）を持つ社の一覧（実装キュー依頼N-2・2026-09-13）：
+  // 地図のポップアップ・サイドバーに、外部リンクより上に内部リンクを
+  // 必ず1本以上置く（本人指摘：外部リンクだけで内部への導線が無かった）。
+  // 依頼Dで名前が地図データに載っていない社（山宮浅間神社・北口本宮冨士浅間神社・
+  // 水無神社・桜山八幡宮・猿田彦神社）も先に登録しておく＝載った時点で自動的に効く
+  var DETAIL_PAGES = {
+    '伊勢神宮（内宮）': '../shrines/ise-jingu.html',
+    '伊勢神宮（外宮）': '../shrines/ise-jingu.html',
+    '明治神宮': '../shrines/meiji-jingu.html',
+    '富士山本宮浅間大社': '../shrines/fujisan-hongu-sengen-taisha.html',
+    '山宮浅間神社': '../shrines/yamamiya-sengen-jinja.html',
+    '北口本宮冨士浅間神社': '../shrines/kitaguchi-hongu-fuji-sengen-jinja.html',
+    '水無神社': '../shrines/minashi-jinja.html',
+    '桜山八幡宮': '../shrines/sakurayama-hachimangu.html',
+    '猿田彦神社': '../shrines/sarutahiko-jinja.html',
+    // 実行順D（依頼T・2026-09-13）：東京エリア18社を追加
+    '神田神社（神田明神）': '../shrines/kanda-myojin.html',
+    '日枝神社': '../shrines/hie-jinja.html',
+    '虎ノ門金刀比羅宮': '../shrines/toranomon-kotohira.html',
+    '花園神社': '../shrines/hanazono-jinja.html',
+    '大国魂神社': '../shrines/okunitama-jinja.html',
+    '葛飾八幡宮': '../shrines/katsushika-hachimangu.html',
+    '伊勢山皇大神宮': '../shrines/iseyama-kotaijingu.html',
+    '武蔵一宮氷川神社': '../shrines/musashi-hikawa-jinja.html',
+    '千葉神社': '../shrines/chiba-jinja.html',
+    '鶴岡八幡宮': '../shrines/tsurugaoka-hachimangu.html',
+    '銭洗弁財天宇賀福神社': '../shrines/zeniarai-benten.html',
+    '荏柄天神社': '../shrines/egara-tenjinja.html',
+    '三峯神社': '../shrines/mitsumine-jinja.html',
+    '武蔵御嶽神社': '../shrines/mitake-jinja.html',
+    '大山阿夫利神社': '../shrines/oyama-afuri-jinja.html',
+    '鹿島神宮': '../shrines/kashima-jingu.html',
+    '香取神宮': '../shrines/katori-jingu.html',
+    '寒川神社': '../shrines/samukawa-jinja.html',
+    // 依頼Y-2/Y-4（2026-09-13）：幹のデータ変更（東京3社追加）を反映
+    '愛宕神社': '../shrines/atago-jinja.html',
+    '代々木八幡宮': '../shrines/yoyogi-hachimangu.html',
+    '布多天神社': '../shrines/fuda-tenjinja.html',
+    // 依頼AQ（2026-09-26）：名社として東京エリアLv3に追加
+    '箱根神社': '../shrines/hakone-jinja.html',
+    // 依頼AY（2026-10-10）：相模の5社
+    '川勾神社': '../shrines/kawawa-jinja.html',
+    '比々多神社': '../shrines/hibita-jinja.html',
+    '前鳥神社': '../shrines/sakitori-jinja.html',
+    '白笹稲荷神社': '../shrines/shirasasa-inari.html',
+    '出雲大社相模分祠': '../shrines/izumo-sagami.html',
+    // 依頼BR（2026-10-15）：「東京の外」に5社。諏訪大社は1ページで4社をまとめる（地図のマーカーは本宮の1つ）
+    '熱田神宮': '../shrines/atsuta-jingu.html',
+    '真清田神社': '../shrines/masumida-jinja.html',
+    '南宮大社': '../shrines/nangu-taisha.html',
+    '伊奈波神社': '../shrines/inaba-jinja.html',
+    '諏訪大社本宮': '../shrines/suwa-taisha.html',
+  };
+  // 依頼CA-1（2026-10-23）：詳細ページの引き方。以前は社名だけで引いていた＝同名の社（住吉神社・吉備津神社・小野神社）があると
+  // 誤って別の県の社にも出し得た。今は、上のDETAIL_PAGESに`'県|社名'`のキーがあればそれを優先し、
+  // 名前だけのキーは「地図データに同名の社が無い時」だけ効かせる（同名の社は`'福岡|住吉神社'`のように足した時だけ詳細ページを持つ）
+  var NAME_COUNT = {};   // 地図データを読んだ時に数える（同名の社を見分けるため）
+  function detailFileFor(s) {
+    var byKey = DETAIL_PAGES[s.pref + '|' + s.name];
+    if (byKey) return byKey;
+    var byName = DETAIL_PAGES[s.name];
+    if (byName && NAME_COUNT[s.name] > 1) return null;
+    return byName || null;
+  }
+  function shrineHasDetail(s) { return !!detailFileFor(s); }
+  var PRIORITY = { jingu:10, taisha:9, ichi:8, ni:7, meisha:6, meisha2:5, hachiman:4, inari:3, meisha3:2 };
+  // 実行順A（依頼R-1＋S-1・2026-09-13）：名社26社の選定が済み、地図データにも
+  // 追加したため、ここから正式にフィルター対象へ。「準備中」のダミー表示は撤去。
+  var TAG_ORDER = ['jingu', 'taisha', 'ichi', 'ni', 'meisha'];
+  // 本人指摘（2026-09-19）：初期表示のアイコンが多すぎる。神宮・一宮・名社の
+  // 3タグだけを初期表示にし、大社・二宮はタグフィルターボタンで足す形にする
+  var DEFAULT_TAGS = ['jingu', 'ichi', 'meisha'];
+  var TAG_CONFIG = {
+    // 依頼BN（2026-10-11）：color＝地の色（マーカーの塗り・「?」窓のバッジ）／border＝薄い色（一覧の見出しの線・文字）。
+    // 神宮・大社・一宮・二宮・名社の5つは、文字（char）の代わりに下のRANK_SYMBOLSの印を使う
+    jingu:   { label:{ja:'神宮',en:'Jingu'},        char:{ja:'神',en:'J'},  color:'#a8791f', border:'#e6c886', bg:'rgba(168,121,31,0.18)' },
+    taisha:  { label:{ja:'大社',en:'Taisha'},       char:{ja:'大',en:'T'},  color:'#6a4580', border:'#c4a6d4', bg:'rgba(106,69,128,0.18)' },
+    ichi:    { label:{ja:'一宮',en:'Ichinomiya (1.)'}, char:{ja:'一',en:'1'}, color:'#b23a24', border:'#e8a090', bg:'rgba(178,58,36,0.18)' },
+    ni:      { label:{ja:'二宮',en:'Ninomiya (2.)'},   char:{ja:'二',en:'2'}, color:'#2c5585', border:'#9db6d6', bg:'rgba(44,85,133,0.18)' },
+    meisha:  { label:{ja:'名社',en:'Unsere Auswahl'}, char:{ja:'名',en:'N'}, color:'#2c6249', border:'#9cc4ae', bg:'rgba(44,98,73,0.18)' },
+    meisha2: { label:{ja:'名社２',en:'Unsere Auswahl β'}, char:{ja:'社',en:'β'}, color:'#0369a1', border:'#7dd3fc' },
+    meisha3: { label:{ja:'名社３',en:'Unsere Auswahl γ'}, char:{ja:'奉',en:'γ'}, color:'#92400e', border:'#fcd34d' },
+    hachiman:{ label:{ja:'八幡',en:'Hachiman'},     char:{ja:'八',en:'H'},  color:'#be185d', border:'#f9a8d4' },
+    inari:   { label:{ja:'稲荷',en:'Inari'},        char:{ja:'稲',en:'In'}, color:'#0d9488', border:'#5eead4' },
+  };
+  // URLでの状態保持（実装キュー実行順5・依頼H＋依頼Mの前提。2026-09-13）：
+  // 記事ページ（依頼M）から地図に戻った時に選択中のタグが消えないよう、
+  // ?tags=jingu,ichi のようにURLへ反映する。依頼Cの?shrine=と同じ考え方。
+  // ドロップダウン（記事一覧）やタグボタンの?リンクからも参照するため、
+  // activeFiltersの初期化はタグ設定の直後・ドロップダウン構築より前に置く。
+  var TAG_URL_PARAM = 'tags';
+  function readTagsFromUrl() {
+    var raw = new URLSearchParams(location.search).get(TAG_URL_PARAM);
+    if (!raw) return null;
+    var wanted = raw.split(',').filter(function(t){ return TAG_ORDER.indexOf(t) !== -1; });
+    return wanted.length ? new Set(wanted) : null;
+  }
+  var urlTags = readTagsFromUrl();
+  var activeFilters = urlTags || new Set(DEFAULT_TAGS);
+  // 依頼BU（2026-10-21）：最初の演出（startStagedReveal）の制御口。人がタグ・「すべて外す」を押した時に、
+  // 残りのタグが後から勝手にオンにならないよう止める。演出が無い時はnull
+  var revealControl = null;
+  // 🆕2026-09-30（本人指摘）：詳細ページ・エリアページから「← 地図に戻る」で
+  // 戻った時は、離れる直前の地図の状態（ズーム位置・表示タグ）にそのまま
+  // 戻ってほしい（オープニング演出の「毎回リセット」とは別物）。ページを
+  // 離れる瞬間にこのキーでsessionStorageへ保存し、次に開いた時
+  // （オープニング演出でも?shrine=/?tags=直リンクでもない場合）に復元する
+  var MAP_VIEW_STORAGE_KEY = 'shrineMapView';
+  function syncTagsUrl() {
+    var url = new URL(location.href);
+    var isDefault = activeFilters.size === DEFAULT_TAGS.length && DEFAULT_TAGS.every(function(t){ return activeFilters.has(t); });
+    if (isDefault) {
+      url.searchParams.delete(TAG_URL_PARAM);
+    } else {
+      var ordered = TAG_ORDER.filter(function(t){ return activeFilters.has(t); });
+      if (ordered.length) url.searchParams.set(TAG_URL_PARAM, ordered.join(','));
+      else url.searchParams.delete(TAG_URL_PARAM);   // 依頼BU：全部オフ
+    }
+    history.replaceState(null, '', url.pathname + url.search + url.hash);
+  }
+  // 記事ページ・個別紹介ページへ移動するリンクに、今選んでいるタグ状態を
+  // 引き継ぐ（デフォルト＝全タグ選択時はパラメータを付けずURLを短く保つ）
+  function withTagsQuery(path) {
+    var isDefault = activeFilters.size === DEFAULT_TAGS.length && DEFAULT_TAGS.every(function(t){ return activeFilters.has(t); });
+    if (isDefault) return path;
+    var ordered = TAG_ORDER.filter(function(t){ return activeFilters.has(t); });
+    return path + '?' + TAG_URL_PARAM + '=' + encodeURIComponent(ordered.join(','));
+  }
+  function topTag(tags) {
+    return tags.reduce(function(b,t){ return PRIORITY[t] > PRIORITY[b] ? t : b; }, tags[0]);
+  }
+  // 本人指摘（2026-09-19）：初期表示を神宮・一宮・名社の3タグに絞った際、
+  // 大社・一宮など複数タグを持つ社（例：三嶋大社＝ichi+taisha）が、非表示のはずの
+  // 大社色（紫）アイコンのまま表示される不具合が発覚。マーカーの色は「その社が
+  // 持つ全タグ中の最優先」ではなく「現在アクティブなタグの中での最優先」で
+  // 決めるべきなので専用ヘルパーを用意する
+  function activeTopTag(tags) {
+    var shown = tags.filter(function(t){ return activeFilters.has(t); });
+    return topTag(shown.length ? shown : tags);
+  }
+  // 依頼Z-0/Z-2③：マーカーのホバー社名・エリアラベルなど、表示言語に応じた
+  // 社名が要る箇所で共通利用する。nameEnは186社すべてに入っている（欠落0）。
+  function shrineName(shrine) {
+    return currentLang === 'en' ? shrine.nameEn : shrine.name;
+  }
+  var iconCache = {};
+  // 依頼AM-3（2026-09-23）：本人「東京エリアにズームアップしたとき、明治神宮が
+  // 名社アイコンで被ってる。神宮、一宮、大社だけ少しだけ大きいアイコンで
+  // 目立たせれないか」。当初は3タグとも同じ大きさ（34×42→40×50）にしていたが、
+  // 微修正（2026-09-23・本人指摘）＝「神宮は更に2段階、一宮・大社は1段階、
+  // 大きくしてほしい。神宮＞一宮・大社＞二宮・名社とサイズが明らかに違うと
+  // 分かるように」を受けて3段階に分ける。1段階＝最初の拡大幅（+6px幅／+8px高さ）
+  // と同じ刻みをそのまま踏襲。
+  // 🔴transform:scale()は使わない（09-11の幹バグ＝LeafletのtransformとCSSの
+  // transformが衝突してマーカー位置がズレる件が依頼X-1で解消済み。再発させない）
+  // ので、SVGのviewBoxはそのままでwidth/height属性だけ変えて大きさを出す。
+  // サイズはタグで一意に決まるため、既存のキー（currentLang+'_'+tag）で
+  // サイズも自動的に区別される（tagが同じなら常に同じサイズになる）
+  var ICON_BASE_W = 34, ICON_BASE_H = 42;
+  var ICON_STEP_W = 6, ICON_STEP_H = 8;
+  // 34×42基準からの累計段階数。jingu＝3段階（最初の1段階＋今回の2段階）、
+  // taisha/ichi＝2段階（最初の1段階＋今回の1段階）
+  var ICON_SIZE_STEPS = { jingu: 3, taisha: 2, ichi: 2 };
+  // 依頼BN-2（2026-10-11）：格式の印＝文字を使わないSVG（viewBox 0 0 34 42の座標）。言語で変わらない。
+  // fgは線・面の色、veinは名社の葉脈の色（地の色で抜く）。kは線の太さの倍率（マーカー1／ボタン等は少し太く）。
+  // 神宮＝千木＋屋根・大社＝注連縄＋紙垂3本・一宮＝一本線・二宮＝二本線（上を短く）・名社＝榊の葉
+  // （三宮・四宮の三本線・四本線は、東京エリアページの印だけ＝地図では使わない）
+  var RANK_SYMBOLS = {
+    jingu: function(fg, vein, k) {
+      return '<path d="M9.5 23.5L17 16L24.5 23.5" fill="none" stroke="' + fg + '" stroke-width="' + (2.2 * k) + '" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path d="M14.5 15.5L19.5 10.5M19.5 15.5L14.5 10.5" fill="none" stroke="' + fg + '" stroke-width="' + (1.6 * k) + '" stroke-linecap="round"/>' +
+        '<path d="M10.5 26H23.5" fill="none" stroke="' + fg + '" stroke-width="' + (1.6 * k) + '" stroke-linecap="round"/>';
+    },
+    taisha: function(fg, vein, k) {
+      return '<rect x="7.5" y="13" width="19" height="4.2" rx="2.1" fill="' + fg + '"/>' +
+        '<path d="M11 17.5L12.6 20L11 22.5L12.6 25M17 17.5L18.6 20L17 22.5L18.6 25M23 17.5L24.6 20L23 22.5L24.6 25" fill="none" stroke="' + fg + '" stroke-width="' + (1.3 * k) + '" stroke-linejoin="round"/>';
+    },
+    ichi: function(fg) {
+      return '<rect x="8.5" y="17.6" width="17" height="3.2" rx="1.6" fill="' + fg + '"/>';
+    },
+    ni: function(fg) {
+      return '<rect x="10" y="14.2" width="14" height="3" rx="1.5" fill="' + fg + '"/>' +
+        '<rect x="8.5" y="21" width="17" height="3" rx="1.5" fill="' + fg + '"/>';
+    },
+    meisha: function(fg, vein, k) {
+      return '<path d="M11 25C11 17.5 16 12.5 23.5 12C23.5 19.5 18.5 24.5 11 25Z" fill="' + fg + '"/>' +
+        '<path class="vein" d="M12.5 23.5L21 14.5" fill="none"' + (vein ? ' stroke="' + vein + '"' : '') + ' stroke-width="' + (1 * k) + '"/>';
+    }
+  };
+  var RANK_FG = '#f6ecd6';    // 印の色（生成り）
+  // 2026-10-23（本人「金の縁の太線はいい感じなので、紹介ページの無い神社の縁の色を今より暗い色で目立たなくしたい」）：
+  // 紹介ページの無い社のマーカーの縁＝以前の明るい金（#ecd08c）から、くすんだ暗い金（#8f7d52）へ。紹介ページのある社の縁（DETAIL_EDGE）と差がつく。
+  // ボタン・「?」窓のバッジの縁は、下のCSSの#ecd08c直書きのまま（マーカーではないため）
+  var RANK_EDGE = '#8f7d52';
+  // ボタン・「?」窓用の印だけのSVG（マーカーの印の座標をそのまま、周りを切り詰めたviewBoxで拡大）。
+  // fg='currentColor'にすると、ボタンの文字色（表示中＝#fbf3e0／非表示＝薄い色）に従う
+  function rankMarkSvg(tag, fg, vein, k) {
+    var sym = RANK_SYMBOLS[tag];
+    if (!sym) return '';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="5.5 6.5 23 23" aria-hidden="true" focusable="false">' + sym(fg, vein, k) + '</svg>';
+  }
+  // 依頼CA-1（2026-10-23）：紹介ページ（詳細ページ）のある社のマーカー＝縁を太く・明るい金に＋ひと回り大きく（1.12倍）。
+  // 色（格式の色）と印（千木・注連縄など）は変えない。「少し」なので、紹介ページの無い社が見えにくくなるほどにはしない
+  var DETAIL_EDGE = '#ffe6a0', DETAIL_EDGE_W = 2.2, DETAIL_SCALE = 1.12;
+  function getIcon(tag, hasDetail) {
+    var isRank = !!RANK_SYMBOLS[tag];
+    // 5つの格式は印が言語で変わらない＝キャッシュのキーに言語を含めない。それ以外のタグ（名社2・3・八幡・稲荷）は従来の文字入りのピン
+    var key = (isRank ? tag : currentLang + '_' + tag) + (hasDetail ? '_d' : '');
+    if (iconCache[key]) return iconCache[key];
+    var steps = ICON_SIZE_STEPS[tag] || 0;
+    var w = ICON_BASE_W + steps * ICON_STEP_W;
+    var h = ICON_BASE_H + steps * ICON_STEP_H;
+    if (hasDetail) { w = Math.round(w * DETAIL_SCALE); h = Math.round(h * DETAIL_SCALE); }
+    // アンカーは元の[17,40]（34×42）・[20,48]（40×50）と同じ規則
+    // ＝x=幅の半分／y=高さ-2 で機械的に算出する
+    var anchor = [Math.round(w / 2), h - 2];
+    var popupAnchor = [0, -h];
+    var c = TAG_CONFIG[tag];
+    var svg;
+    if (isRank) {
+      // 依頼BN-1：形＝絵馬（尖りの先（17, 39.5）が地点）。塗り＝地の色／縁＝金の細線／中の印＝生成り
+      svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 34 42">' +
+        '<path d="M17 2L31 10V30H20.5L17 39.5L13.5 30H3V10Z" fill="' + c.color + '" stroke="' + (hasDetail ? DETAIL_EDGE : RANK_EDGE) + '" stroke-width="' + (hasDetail ? DETAIL_EDGE_W : 1) + '" stroke-linejoin="round"/>' +
+        RANK_SYMBOLS[tag](RANK_FG, c.color, 1) +
+        '</svg>';
+    } else {
+      var ch = c.char[currentLang];
+      svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 34 42">' +
+        '<path d="M17 2C9 2 2 9 2 17c0 10 15 23 15 23S32 27 32 17C32 9 25 2 17 2z" fill="' + c.color + '" fill-opacity="0.9" stroke="' + (hasDetail ? DETAIL_EDGE : c.border) + '" stroke-width="' + (hasDetail ? 2.4 : 1.5) + '"/>' +
+        '<circle cx="17" cy="17" r="9" fill="rgba(255,255,255,0.13)"/>' +
+        '<text x="17" y="22" text-anchor="middle" font-family="\'Hiragino Mincho ProN\',\'Yu Mincho\',serif" font-size="' + (ch.length > 1 ? 10 : 12) + '" font-weight="bold" fill="white">' + ch + '</text>' +
+        '</svg>';
+    }
+    iconCache[key] = L.divIcon({ html: svg, className: '', iconSize: [w, h], iconAnchor: anchor, popupAnchor: popupAnchor });
+    return iconCache[key];
+  }
+  // 依頼AM-3：重なり順。大きくするだけでは、後から描かれた名社が上に乗って
+  // しまい被りが解消しないため、PRIORITY（jingu>taisha>ichi>ni>meisha>…）から
+  // zIndexOffsetを与える。段階表示（神宮→大社→一宮→二宮→名社の順で出現）とも
+  // 整合する＝後から出る名社がzIndexOffsetの低さで神宮の下に来る
+  function markerZIndex(tag) { return (PRIORITY[tag] || 0) * 100; }
+  function buildPopupContent(s) {
+    var t = CHROME_TEXT[currentLang];
+    var badges = s.tags.slice().sort(function(a,b){ return PRIORITY[b]-PRIORITY[a]; })
+      .map(function(tag){ return '<span class="popup-badge ' + tag + '">' + TAG_CONFIG[tag].label[currentLang] + '</span>'; }).join('');
+    // 本人指摘（2026-09-20）→「やってほしい」で対応：186社ぶんの旧国名・祭神・由緒の
+    // 英訳を用意し（provinceEn/deityEn/reasonEn）、EN表示ではそちらを使う
+    var displayReason = currentLang === 'en' ? s.reasonEn : s.reason;
+    var reasonHtml = displayReason ? '<div class="popup-reason">' + displayReason + '</div>' : '';
+    var gmapsUrl = 'https://www.google.com/maps/search/' + encodeURIComponent(s.name);
+    var officialUrl = 'https://www.google.com/search?q=' + encodeURIComponent(s.name + ' 公式');
+    var wikiUrl = 'https://ja.wikipedia.org/w/index.php?search=' + encodeURIComponent(s.name) + '&title=特別:検索&go=Go';
+    // 詳細ページ（巡礼記録層）がある社だけ、外部3本より上に内部リンクを出す
+    // （実装キュー依頼N-2）。持たない社には出さない＝リンク切れを作らない
+    var detailFile = detailFileFor(s);
+    var detailHtml = detailFile
+      ? '<a href="' + detailFile + '" class="popup-link-detail"><span class="popup-link-icon">⛩</span>' + t.detail + '</a>'
+      : '';
+    // サイドバー一覧（buildShrineItem）と同じくnameEn/prefEnに差し替える
+    var displayName = currentLang === 'en' ? s.nameEn : s.name;
+    var displayPref = currentLang === 'en' ? s.prefEn : s.pref;
+    var displayProvince = currentLang === 'en' ? s.provinceEn : s.province;
+    var displayDeity = currentLang === 'en' ? s.deityEn : s.deity;
+    // 依頼AH-6（2026-09-20）：地図タイルが日本語表記のままなので、その代わりに
+    // ポップアップを手厚くする。東京19社ぶんは依頼W-6のQuick Facts
+    // （ご利益・創建・最寄駅）が既にあるので、それを流用する（新規データ収集なし）。
+    // 19社以外は元々この3項目を持たないため、undefinedのままなら何も出ない
+    var displayBlessing = currentLang === 'en' ? s.blessingEn : s.blessing;
+    var displayFounded = currentLang === 'en' ? s.foundedEn : s.founded;
+    var displayStation = currentLang === 'en' ? s.stationEn : s.station;
+    var blessingHtml = displayBlessing ? '<div class="popup-deity">' + t.blessing + displayBlessing + '</div>' : '';
+    var foundedHtml = displayFounded ? '<div class="popup-deity">' + t.founded + displayFounded + '</div>' : '';
+    var stationHtml = displayStation ? '<div class="popup-deity">' + t.station + displayStation + '</div>' : '';
+    return '<div class="popup-content">' +
+      '<div class="popup-badges">' + badges + '</div>' +
+      '<div class="popup-name">' + displayName + '</div>' +
+      '<div class="popup-pref">' + displayPref + '</div>' +
+      '<div class="popup-province">' + t.province + displayProvince + '</div>' +
+      reasonHtml +
+      '<div class="popup-deity">' + t.deity + displayDeity + '</div>' +
+      blessingHtml + foundedHtml + stationHtml +
+      detailHtml +
+      '<div class="popup-links">' +
+        '<a href="' + gmapsUrl + '" target="_blank" rel="noopener" class="popup-link gmaps"><span class="popup-link-icon">📍</span>' + t.map + '</a>' +
+        '<a href="' + officialUrl + '" target="_blank" rel="noopener" class="popup-link official"><span class="popup-link-icon">🌐</span>' + t.official + '</a>' +
+        '<a href="' + wikiUrl + '" target="_blank" rel="noopener" class="popup-link wiki"><span class="popup-link-icon">📖</span>' + t.wiki + '</a>' +
+      '</div></div>';
+  }
+
+  // 根本の紹介・記事一覧への導線（実装キュー実行順6・依頼M・2026-09-13）：
+  // 個別社ページ2本のドロップダウンから、日本と神社の基礎を扱う記事の
+  // ドロップダウンへ差し替え。個別社ページ（伊勢神宮・明治神宮ほか）はここから
+  // 外れるが削除はしない＝巡礼記録層として地域ページ・「次の一社」から辿れる。
+  // 普段は閉じていてクリックで開く縦の収納型ドロップダウンの構造自体は変えない）
+  // 🔴依頼N-3（2026-09-13・本人指摘）：9項目は多すぎるため4項目へ合併。
+  // 1+7／2+5／3+4／6+8+9 の組み合わせで記事ファイル自体を4枚に統合済み
+  // （design-lab/articles/、旧9枚は削除済み）。
+  // 実行順B（依頼P-1・2026-09-13・本人指摘）：「左の『見る・知る』アイコンに
+  // 詰め込みすぎ」との指摘を受け、1つのドロップダウンに同居していた記事4本と
+  // エリア14件を、独立した2つのドロップダウンへ分割する。
+  // 一番左＝神社の基礎知識（記事）、その隣＝エリア（依頼O-1で追加した入口）。
+  var BASICS_LABEL = { ja: '神社の基礎知識', en: 'Grundlagen' };
+  var AREA_LABEL = { ja: 'エリア', en: 'Regionen' };
+  // 依頼V（2026-09-13・本人指定「作業の幅が膨らみすぎているのは抑えたい。
+  // まずは東京京都大阪のみをこだわる」）：対象を東京・京都・大阪の3エリアに
+  // 絞る。伊勢神宮・富士山本宮浅間大社・出雲大社・広島・名古屋・富士吉田・福岡の
+  // 7エリアはドロップダウンと地図の囲いから外す（＝V-1）が、area-pagesファイル
+  // 自体・詳細ページ・地図データ（183社）は削除しない。戻す時にそのまま使う。
+  var AREA_PAGES = [
+    { name:{ja:'東京',en:'Tokio'}, areaLabel:{ja:'東京エリア',en:'Region Tokio'}, ctaPhrase:{ja:'東京の神社　厳選紹介',en:'Tokio — unsere Auswahl'}, file:'areas/tokyo.html' },
+    { name:{ja:'大阪',en:'Osaka'}, areaLabel:{ja:'大阪エリア',en:'Region Osaka'}, ctaPhrase:{ja:'大阪の神社　厳選紹介',en:'Osaka — unsere Auswahl'}, file:'area-pages/大阪.html' },
+    { name:{ja:'京都',en:'Kyoto'}, areaLabel:{ja:'京都エリア',en:'Region Kyoto'}, ctaPhrase:{ja:'京都の神社　厳選紹介',en:'Kyoto — unsere Auswahl'}, file:'area-pages/京都.html' },
+    // 依頼BQ（2026-10-13）：「東京の外」の枠。京都・大阪などのエリアを作るまでの繋ぎ。Lvのチップも地図上の囲いも無い
+    // （AREA_SHRINESにも入れない＝行と、ページへのリンクだけが出る）
+    { name:{ja:'東京の外',en:'Außerhalb von Tokio'}, areaLabel:{ja:'東京の外',en:'Außerhalb von Tokio'}, ctaPhrase:{ja:'東京の外の神社　紹介',en:'Schreine außerhalb Tokios'}, file:'areas/beyond-tokyo.html' },
+  ];
+  // 依頼AH-5（2026-09-20）：今はエリアが東京しかないので、ドロップダウンではなく
+  // 単独タグとして出す。AREA_PAGES自体は消さない（他エリアが戻った時にそのまま
+  // 使うため）——ここに増やすだけで自動的にドロップダウン表示へ戻る作りにする
+  var VISIBLE_AREA_FILES = ['areas/tokyo.html', 'areas/beyond-tokyo.html'];
+  // 実行順F（依頼P-2＋R-4・2026-09-13）：エリアを地図上で囲うための、エリア→
+  // 所属社リスト。⚠️依頼R-5の教訓＝名前だけでは同名他県の社と衝突する
+  // （日枝神社が富山を返した実例）ため、必ず「県|名前」で持ち、marker側の
+  // shrine.pref+shrine.nameと突き合わせる。実行順I（依頼S-2）で東京以外も
+  // 2〜3層のlayers構成に統一（京都・大阪・名古屋・福岡・広島・伊勢神宮・
+  // 出雲大社）。富士2エリアは層を持たない単純な所属社リストのまま。
+  var AREA_SHRINES = {
+    'areas/tokyo.html': { layers: [
+      // 依頼Y-2（2026-09-13）：幹の追加3社を反映。愛宕神社・代々木八幡宮はL1、
+      // 布多天神社（調布）は府中と新宿の間なのでL2へ
+      { key:'L1', shrines:['東京|明治神宮','東京|神田神社（神田明神）','東京|日枝神社','東京|虎ノ門金刀比羅宮','東京|花園神社','東京|愛宕神社','東京|代々木八幡宮'] },
+      { key:'L2', shrines:['東京|大国魂神社','千葉|葛飾八幡宮','神奈川|伊勢山皇大神宮','埼玉|武蔵一宮氷川神社','千葉|千葉神社','東京|布多天神社'] },
+      // 微修正（2026-09-27・本人指摘）：三嶋大社を追加。既にshrines-overseas.json
+      // に入っている社（tags:ichi,taisha）なので新規データ追加は不要、この配列に
+      // 足すだけでよい。詳細ページは持たない（他の格式社と同様、地図上のマーカーのみ）
+      // 依頼AY（2026-10-10）：相模の5社を追加（11→16社。東京エリア全体は24→29社）。
+      // 区画＝「相模の宮」（寒川＝一宮・川勾＝二宮・比々多＝三宮・前鳥＝四宮）と、
+      // 「丹沢」（大山阿夫利神社と同じ秦野・伊勢原側＝白笹稲荷・出雲大社相模分祠）。
+      // 範囲はcomputeAreaShape()が実座標から都度算出するので、足すだけでよい
+      { key:'L3', shrines:['神奈川|鶴岡八幡宮','神奈川|銭洗弁財天宇賀福神社','神奈川|荏柄天神社','埼玉|三峯神社','東京|武蔵御嶽神社','神奈川|大山阿夫利神社','神奈川|白笹稲荷神社','神奈川|出雲大社相模分祠','茨城|鹿島神宮','千葉|香取神宮','神奈川|寒川神社','神奈川|川勾神社','神奈川|比々多神社','神奈川|前鳥神社','神奈川|箱根神社','静岡|三嶋大社'] }
+    ]},
+    'area-pages/京都.html': { layers: [
+      { key:'L1', shrines:['京都|伏見稲荷大社','京都|八坂神社','京都|下鴨神社','京都|上賀茂神社','京都|北野天満宮','京都|松尾大社','京都|平安神宮'] },
+      { key:'L2', shrines:['滋賀|日吉大社','滋賀|建部大社','滋賀|多賀大社','滋賀|近江神宮'] }
+    ]},
+    'area-pages/大阪.html': { layers: [
+      { key:'L1', shrines:['大阪|住吉大社','大阪|大阪天満宮','大阪|今宮戎神社'] },
+      { key:'L2', shrines:['奈良|大神神社','奈良|春日大社','奈良|石上神宮','兵庫|伊弉諾神宮','兵庫|伊和神社'] }
+    ]}
+    // 依頼V-1（2026-09-13）：名古屋・福岡・伊勢神宮・富士山本宮浅間大社・
+    // 出雲大社・広島・富士吉田の7エリアぶんはここから削除（ドロップダウン・
+    // 地図の囲みから外す）。データそのものは消していないので、戻す時は
+    // 実装キュー.mdの「完了済み」欄（実行順I）に定義をそのまま残してある。
+  };
+  var ARTICLE_PAGES = [
+    { num: 1, name:{ja:'日本と神社',     en:'Japan und die Schreine'},   file:'articles/japan-and-shrines.html' },
+    { num: 2, name:{ja:'参拝の作法',     en:'Schreinbesuch'},      file:'articles/how-to-visit.html' },
+    { num: 3, name:{ja:'鳥居と境内',     en:'Torii und Schreingelände'},   file:'articles/torii-and-grounds.html' },
+    { num: 4, name:{ja:'神々と分類',     en:'Kami und Schreinränge'},      file:'../articles/kami-and-classification.html' },
+  ];
+  // 依頼CE-1（2026-10-25）：基礎の4本の後ろに区切りを入れて、目次ページ「基礎の先に」への1行だけ。記事ごとには足さない（メニューを軽く保つ）
+  var BEYOND_PAGE = { name:{ja:'基礎の先に →', en:'Über die Grundlagen hinaus →'}, file:'articles/beyond-the-basics.html' };
+  function renderBasicsDropdown(){
+    var label = document.getElementById('basics-dropdown-label');
+    if (label) label.textContent = '⛩ ' + BASICS_LABEL[currentLang];
+    var panel = document.getElementById('basics-dropdown-list') || document.getElementById('basics-dropdown-panel');   // 💰収益-9：Ko-fiの1行（.menu-tip）は作り直さない
+    if (!panel) return;
+    panel.innerHTML = ARTICLE_PAGES.map(function(s){
+      return '<a class="shrine-dropdown-item" href="' + withTagsQuery(s.file) + '">' +
+        '<span class="shrine-dropdown-badge" style="background:rgba(var(--gold-glow-rgb),0.3);border:1.5px solid var(--gold);">' + s.num + '</span>' +
+        '<span class="shrine-dropdown-name">' + s.name[currentLang] + '</span>' +
+        '</a>';
+    }).join('') +
+      '<div class="shrine-dropdown-sep"></div>' +
+      '<a class="shrine-dropdown-item shrine-dropdown-more" href="' + withTagsQuery(BEYOND_PAGE.file) + '">' +
+      '<span class="shrine-dropdown-name">' + BEYOND_PAGE.name[currentLang] + '</span></a>';
+  }
+  // 依頼AM-4（2026-09-23）：本人「東京エリアタグを押した時、Lv1〜Lv3が展開され、
+  // カーソルを合わせると地図の範囲とズームでイコールになるのが分かる表現に」。
+  // 「エリアが行、レベルがチップ」の表にする＝エリアを足すたびに行が1本増える
+  // だけの設計にしておく（AREA_SHRINESのlayersを読むだけなので、京都を戻す日は
+  // データを足すだけで表示が増える）
+  var LEVEL_CHIP_TEXT = {
+    L1: { ja: 'Lv1 歩いて回れる', en: 'Lv1 · Zu Fuß' },
+    L2: { ja: 'Lv2 電車で一時間', en: 'Lv2 · 1 Std. mit dem Zug' },
+    L3: { ja: 'Lv3 半日かけて',   en: 'Lv3 · Halbtagesausflug' }
+  };
+  function renderAreaDropdown(){
+    var visible = AREA_PAGES.filter(function(a){ return VISIBLE_AREA_FILES.indexOf(a.file) !== -1; });
+    var label = document.getElementById('area-dropdown-label');
+    var panel = document.getElementById('area-dropdown-panel');
+    // 依頼AH-5の名残＝表示中のエリアが1つだけなら見出しにそのエリア名を出す。
+    // 2つ以上になったら「エリア」に切り替える（AREA_PAGESの定義数ではなく、
+    // 実際に見えているvisibleの数で判定＝既存のAH-5判定をそのまま踏襲）
+    if (label) label.textContent = '📍 ' + (visible.length === 1 ? visible[0].areaLabel[currentLang] : AREA_LABEL[currentLang]);
+    if (!panel) return;
+    panel.innerHTML = visible.map(function(a){
+      var def = AREA_SHRINES[a.file];
+      var layers = (def && def.layers) ? def.layers : null;
+      // ⚠️このパネルはrenderAreaDropdown()が言語切替のたびに丸ごと作り直す
+      // （applyLang()内の[data-en]一斉置換より後に呼ばれるため、data-enに
+      // 頼ると新しく作った中身には反映されない＝実機で発覚）。他の項目と同じく
+      // currentLangで直接その場の言語を選んで文字列を組み立てる
+      var chipsHtml = layers ? layers.map(function(l){
+        var text = LEVEL_CHIP_TEXT[l.key];
+        return '<button type="button" class="area-chip" data-area-file="' + a.file + '" data-level="' + l.key + '">' +
+          '<span class="area-chip-line area-chip-line-' + l.key + '"></span>' +
+          '<span>' + text[currentLang] + '</span>' +
+          '</button>';
+      }).join('') : '';
+      // 依頼AZ（2026-10-10）：文言は地図下中央のピルと同じ（ctaPhrase）に揃える
+      // ＝同じ行き先は同じ言葉。エリアが増えても機械的に作れる
+      var linkText = a.ctaPhrase[currentLang] + ' →';
+      return '<div class="area-row" data-area-file="' + a.file + '">' +
+        '<span class="area-row-name">' + a.name[currentLang] + '</span>' +
+        '<div class="area-row-chips">' + chipsHtml + '</div>' +
+        '<a class="area-row-link" href="' + withTagsQuery(a.file) + '">' + linkText + '</a>' +
+        '</div>';
+    }).join('');
+  }
+  // チップのhover-intent（約200ms）＋クリックでの固定（pin）。
+  // 🔴transformは使わない（線の強調はweight/opacity/dashArrayの変更のみ。AM-3と同じ理由）
+  function setChipLayerStyle(file, level, hovered){
+    var entry = areaLayerByLevel[file] && areaLayerByLevel[file][level];
+    if (!entry) return;
+    entry.layer.setStyle(hovered ? layerHoverStyles[level] : layerStyles[level]);
+  }
+  function restoreAreaChipStyles(file){
+    var def = AREA_SHRINES[file];
+    if (!def || !def.layers) return;
+    def.layers.forEach(function(l){
+      var isPinned = pinnedAreaChip && pinnedAreaChip.file === file && pinnedAreaChip.level === l.key;
+      setChipLayerStyle(file, l.key, isPinned);
+    });
+  }
+  // 微修正（2026-09-23・本人指摘）：「Tokyo Lv2にカーソルを合わせた時の
+  // ズームをもう少し近づけてほしい。Lv3と差がない」。Lv2の社の分布がLv3と
+  // さほど変わらない広さのため、flyToBoundsが自然に選ぶズーム値だと両者の
+  // 見た目がほぼ同じになっていた。
+  // ⚠️最初は「自然なズーム値をmap.getBoundsZoom()で求めてから+1して明示的に
+  // flyTo」で対処したが、+1（整数1段階）は寄せすぎで、Lv2の構成社である
+  // 武蔵一宮氷川神社がビューポートの外に切れて見えなくなる本人指摘（致命的）を
+  // 受けて撤回。**ズーム値を直接動かすのではなく、flyToBoundsのpaddingを
+  // 小さくする方式に変更**——paddingは「boundsの外側にどれだけ余白を残すか」
+  // なので、bounds自体（＝Lv2の全構成社を含む範囲）は変えずに余白だけ削れる。
+  // これなら理屈上、構成社が枠の外に切れることが起こり得ない
+  var LEVEL_PADDING = { L2: [10, 10] };
+  function flyToAreaLayer(file, level){
+    var entry = areaLayerByLevel[file] && areaLayerByLevel[file][level];
+    if (!entry || !map) return;
+    if (entry.shape.type === 'rect') {
+      var padding = LEVEL_PADDING[level] || [40, 40];
+      map.flyToBounds(entry.shape.bounds, flyCap({ padding: padding, duration:0.6 }));
+    } else {
+      map.flyTo(entry.shape.center, Math.max(map.getZoom(), 9), { duration:0.6 });
+    }
+  }
+  function wireAreaChips(){
+    document.querySelectorAll('.area-chip').forEach(function(chip){
+      var file = chip.getAttribute('data-area-file');
+      var level = chip.getAttribute('data-level');
+      function onEnter(){
+        if (chipHoverTimer) clearTimeout(chipHoverTimer);
+        setChipLayerStyle(file, level, true);
+        // 通過で地図が暴れないよう、合わせてから約200ms待ってから飛ぶ
+        chipHoverTimer = setTimeout(function(){ flyToAreaLayer(file, level); chipHoverTimer = null; }, 200);
+      }
+      function onLeave(){
+        if (chipHoverTimer) { clearTimeout(chipHoverTimer); chipHoverTimer = null; }
+        // pin済みの層があればその強調へ戻す。無ければ全層を既定の見た目へ
+        restoreAreaChipStyles(file);
+      }
+      chip.addEventListener('mouseenter', onEnter);
+      chip.addEventListener('mouseleave', onLeave);
+      chip.addEventListener('focus', onEnter);
+      chip.addEventListener('blur', onLeave);
+      chip.addEventListener('click', function(e){
+        e.preventDefault();
+        e.stopPropagation();
+        if (chipHoverTimer) { clearTimeout(chipHoverTimer); chipHoverTimer = null; }
+        pinnedAreaChip = { file: file, level: level };
+        document.querySelectorAll('.area-chip.active').forEach(function(c){ c.classList.remove('active'); });
+        chip.classList.add('active');
+        restoreAreaChipStyles(file);
+        flyToAreaLayer(file, level); // クリック／タップは即座に飛ぶ（hover-intentの待ちなし）
+      });
+    });
+  }
+  function renderShrineDropdown(){ renderBasicsDropdown(); renderAreaDropdown(); wireAreaChips(); }
+  renderShrineDropdown();
+  // 2つのドロップダウンをそれぞれ独立して開閉できるようにする（片方を開くと
+  // もう片方は閉じる。外側クリックでどちらも閉じる）
+  var dropdowns = [document.getElementById('basics-dropdown'), document.getElementById('area-dropdown')];
+  function closeAllDropdowns(except){
+    dropdowns.forEach(function(d){ if (d && d !== except) d.classList.remove('open'); });
+    syncAreaCta(); // 依頼AZ：エリアのパネルが閉じたら、選択中のエリアのピルを出す
+  }
+  document.getElementById('basics-dropdown-toggle').addEventListener('click', function(e){
+    e.stopPropagation();
+    var d = document.getElementById('basics-dropdown');
+    var willOpen = !d.classList.contains('open');
+    closeAllDropdowns();
+    d.classList.toggle('open', willOpen);
+  });
+  // 依頼AM-4（2026-09-23）：「タグをクリックで東京.htmlへ」（依頼AH-5）はこれで
+  // 上書き。クリックは「展開」に変わり、遷移はパネル下端の「東京のページへ→」
+  // リンクへ移る（普通の<a href>なので特別なJSは要らない）。開いた時点で
+  // 表示中のエリアの囲い（Lv1〜3の円）を描いておき、チップのhoverで
+  // その中の1層をさらに強調する。閉じた時は囲いも消す
+  document.getElementById('area-dropdown-toggle').addEventListener('click', function(e){
+    e.stopPropagation();
+    var d = document.getElementById('area-dropdown');
+    var willOpen = !d.classList.contains('open');
+    closeAllDropdowns();
+    d.classList.toggle('open', willOpen);
+    if (willOpen) {
+      // ⚠️複数エリアが同時に見える日が来たら、focusArea()内の
+      // clearAreaEnclosure()が前のエリアの囲いを消してしまうため、
+      // 同時描画できるよう分離する必要がある。今はVISIBLE_AREA_FILESが
+      // 1件だけなのでこの単純な形で足りる
+      var visible = AREA_PAGES.filter(function(a){ return VISIBLE_AREA_FILES.indexOf(a.file) !== -1; });
+      if (visible[0]) focusArea(visible[0].file);
+    } else if (!pinnedAreaChip) {
+      // チップで層を固定していない時だけ囲いも消す。固定している時は、
+      // 閉じたあとも囲いを残して地図を見られるようにする（依頼AZ・2026-10-10。
+      // その状態で東京ページへ行く手段が地図下中央のピルになる）
+      clearAreaEnclosure();
+    }
+    // 依頼AZ：パネルが開いている間はピルを隠し、閉じたら（エリアが選ばれたままなら）出す
+    syncAreaCta();
+  });
+  document.addEventListener('click', function(e){
+    dropdowns.forEach(function(d){
+      if (d && d.classList.contains('open') && !d.contains(e.target)) d.classList.remove('open');
+    });
+    syncAreaCta();
+  });
+
+  // タグフィルター（本人指定・2026-09-10：神宮・大社・一宮・二宮の4タグのみ。
+  // 本番と違い候補タグがこの4つで全部なので「その他のタグ」展開パネルは作らない）
+  function passesFilter(shrine) {
+    return shrine.tags.some(function(t){ return activeFilters.has(t); });
+  }
+  // サイドバーでの振り分け先：有効フィルタの中で最優先のタグ
+  function displayTag(shrine) {
+    var tags = shrine.tags.filter(function(t){ return activeFilters.has(t); });
+    if (!tags.length) return null;
+    return tags.reduce(function(b,t){ return PRIORITY[t] > PRIORITY[b] ? t : b; }, tags[0]);
+  }
+  // 依頼BD-4：ラベルに括弧がある時（英語の`Ichinomiya (1st)`・`Ninomiya (2nd)`）は、
+  // 括弧の中だけの短い表記を.lbl-shortに持つ。CSS（640px以下）が短い方だけを出す
+  function filterLabelHtml(label) {
+    var m = /\(([^)]+)\)/.exec(label);
+    if (!m) return label;
+    return '<span class="lbl-full">' + label + '</span><span class="lbl-short">' + m[1] + '</span>';
+  }
+  function renderFilterButtons() {
+    var container = document.getElementById('mock-controls');
+    if (!container) return;
+    var buttonsHtml = TAG_ORDER.map(function(tag){
+      var c = TAG_CONFIG[tag];
+      var active = activeFilters.has(tag) ? ' active' : '';
+      return '<button type="button" class="filter-btn ' + tag + active + '" data-tag="' + tag + '">' +
+        '<span class="tag-mark">' + rankMarkSvg(tag, 'currentColor', null, 1.35) + '</span>' +
+        filterLabelHtml(c.label[currentLang]) + '</button>';
+    }).join('');
+    // 格式の?リンク（実装キュー依頼N-1・2026-09-13修正）：タグ1つにつき1つずつ
+    // 出していたのを撤回し、タグ列全体に1つだけにした。格式は5つを比べて
+    // 初めて意味が分かるものなので、個別記事へ飛ばさず窓（モーダル）で
+    // 5つ並べて見せる（本人指定）
+    var rankHelpTitle = currentLang === 'ja' ? '格式について' : 'Über die Schreinränge';
+    var rankHelpHtml = '<button type="button" class="rank-help-btn" id="rank-help-btn" title="' + rankHelpTitle + '">?</button>';
+    // 依頼BU-1（2026-10-21）：タグの列の左端に「すべて外す／すべて表示」の1つのボタン。タグとは別物と分かる形（印なし・角の小さい枠線だけ）
+    var anyOn = activeFilters.size > 0;
+    var allBtnText = anyOn ? (currentLang === 'ja' ? 'すべて外す' : 'Alle ausblenden') : (currentLang === 'ja' ? 'すべて表示' : 'Alle anzeigen');
+    var allBtnHtml = '<button type="button" class="tag-all-btn" id="tag-all-btn" data-mode="' + (anyOn ? 'clear' : 'show') + '">' + allBtnText + '</button>';
+    container.innerHTML = allBtnHtml + buttonsHtml + rankHelpHtml + '<div class="ctrl-divider"></div><div class="mock-stats" id="mock-stats"></div>';
+  }
+  renderFilterButtons();
+  document.getElementById('mock-controls').addEventListener('click', function(e){
+    if (e.target.closest('#rank-help-btn')) { openRankModal(); return; }
+    // 依頼BU-1：「すべて外す／すべて表示」。最初の演出の途中なら、そこで止める（残りのタグが後から勝手にオンにならないように）
+    var allBtn = e.target.closest('#tag-all-btn');
+    if (allBtn) {
+      if (revealControl) revealControl.cancel();
+      if (activeFilters.size > 0) activeFilters.clear();
+      else TAG_ORDER.forEach(function(t){ activeFilters.add(t); });   // 二宮も含めた5つ（演出の後と同じ状態）
+      syncTagsUrl();
+      renderFilterButtons();
+      renderShrineDropdown();
+      redrawMarkers();
+      return;
+    }
+    var btn = e.target.closest('.filter-btn');
+    if (!btn) return;
+    if (revealControl) revealControl.cancel();   // 依頼BU-1：タグを1つ押した時も演出を止める（今の状態から、押したタグだけを切り替える）
+    var tag = btn.getAttribute('data-tag');
+    activeFilters.has(tag) ? activeFilters.delete(tag) : activeFilters.add(tag);
+    syncTagsUrl();
+    // ボタンのactive表示だけでなく、記事ドロップダウンのリンク
+    // （withTagsQueryで現在のタグ状態を埋め込んでいる）も作り直す必要が
+    // あるため、classList.toggleの部分更新ではなく両方を再描画する
+    // （2026-09-13・依頼M実装で変更）
+    renderFilterButtons();
+    renderShrineDropdown();
+    redrawMarkers();
+  });
+
+  // 格式の窓（モーダル）（実装キュー依頼N-1・2026-09-13）：5タグを縦に並べて
+  // 比較できる形。件数は現行データ（神宮24・大社24・一宮91・二宮30）と一致（2026-10-11 依頼BKで35→30）
+  // 確認済み。名社の14件は依頼D（164社への絞り込み）実施後の数で、まだ
+  // 現行データには反映されていない（本キュー依頼Dの節を参照）
+  var RANK_INFO = [
+    { tag: 'jingu', label: { ja: '神宮', en: 'Jingu' }, count: 24, desc: { ja: '皇室にゆかりのある神、または天皇を祀る社。勅許で与えられる社号。ただ「神宮」とだけ呼ぶのは伊勢神宮ひとつ。古さではなく皇室との関係で決まる。', en: 'Schreine, die Kami mit Bezug zur Kaiserfamilie oder einen Kaiser verehren. Mit kaiserlicher Genehmigung verliehen – nur der Ise Jingu heißt schlicht „Jingu“.' } },
+    { tag: 'taisha', label: { ja: '大社', en: 'Taisha' }, count: 24, desc: { ja: '2つの意味がある。戦前の社格（官幣大社・国幣大社）と、名前としての「〇〇大社」。戦前は出雲大社ただ一社を指した。', en: 'Zwei Bedeutungen: ein staatlicher Schreinrang aus der Vorkriegszeit und der Name „Taisha“ selbst. Vor dem Krieg meinte „Taisha“ nur den Izumo Taisha.' } },
+    { tag: 'ichi', label: { ja: '一宮', en: 'Ichinomiya' }, count: 92, desc: { ja: '律令時代の国（全国約70国）ごとの筆頭社。朝廷が決めた一覧ではなく、国司が最初に参る社が定着したもの。だから国によって異説がある。', en: 'Der traditionell als ranghöchster geltende Schrein einer historischen Provinz (landesweit etwa 70). Keine amtliche Festlegung – es war der Schrein, den ein neuer Gouverneur zuerst aufsuchte, und das setzte sich als Brauch durch.' } },
+    { tag: 'ni', label: { ja: '二宮', en: 'Ninomiya' }, count: 30, desc: { ja: '同じ序列の2番目。一宮に次ぐ社。', en: 'Der Schrein, der in einer historischen Provinz traditionell an zweiter Stelle nach dem Ichinomiya steht.' } },
+    // 【2026-10-11】川勾神社（二宮）に名社タグを足し、初期表示（神宮・一宮・名社）の地図にも出るようにした＝33→34社
+    // 名社33社（実行順A・依頼R-1+S-1で26社確定→実行順I・依頼S-2で5社追加→
+    // 依頼Y-1で鶴岡八幡宮が一宮へ移り-1→依頼Y-2で愛宕神社・代々木八幡宮・
+    // 布多天神社を追加+3＝2026-09-13）。件数はここに固定値で持つ＝地図データ上は
+    // 一部の格式社（例：富士山本宮浅間大社）や、meisha2/meisha3から統合した社
+    // （例：水無神社）も副次的にmeishaタグを帯びているため、tagsを数えるだけでは
+    // 33からずれる（tags.includes('meisha')の生カウントは57）
+    { tag: 'meisha', label: { ja: '名社', en: 'Unsere Auswahl' }, count: 34, desc: { ja: '上の4つと違い、制度ではなくこのサイトが選んだ社。格式に入らないが、その土地を語るとき外せない社。', en: 'Anders als die vier oben ist dies eine redaktionelle Auswahl und kein amtlicher Schreinrang – Schreine, die für die Geschichte eines Ortes unverzichtbar sind, obwohl sie keinen förmlichen Schreinrang haben.' } },
+  ];
+  function openRankModal() {
+    var modal = document.getElementById('rank-modal');
+    if (!modal) return;
+    var t = currentLang === 'ja'
+      ? { title: '格式——5つの色の意味', more: 'もっと読む（神々と、この地図の分類）' }
+      : { title: 'Schreinränge — Was die 5 Farben bedeuten', more: 'Mehr über Kami und Schreinränge' };
+    document.getElementById('rank-modal-title').textContent = t.title;
+    document.getElementById('rank-modal-rows').innerHTML = RANK_INFO.map(function(r){
+      var c = TAG_CONFIG[r.tag];
+      return '<div class="rank-modal-row">' +
+        '<span class="rank-modal-badge" style="background:' + c.color + ';">' + rankMarkSvg(r.tag, RANK_FG, c.color, 1.2) + '</span>' +
+        '<div class="rank-modal-text"><div class="rank-modal-row-title">' + r.label[currentLang] + '<span class="rank-modal-count">' + r.count + '</span></div>' +
+        '<p>' + r.desc[currentLang] + '</p></div></div>';
+    }).join('');
+    // 依頼CA-1：金の縁（紹介ページのある社）の説明を1行
+    var rim = document.getElementById('rank-modal-rim');
+    if (rim) rim.innerHTML = DETAIL_MARK_SVG.replace('class="shrine-item-detail"', '') + '<span>' + (currentLang === 'ja' ? '金の縁＝紹介ページのある社' : 'Goldener Rand: Dieser Schrein hat eine eigene Seite.') + '</span>';
+    var moreLink = document.getElementById('rank-modal-more');
+    moreLink.textContent = t.more;
+    moreLink.href = withTagsQuery('../articles/kami-and-classification.html');
+    modal.classList.add('open');
+  }
+  function closeRankModal() {
+    var modal = document.getElementById('rank-modal');
+    if (modal) modal.classList.remove('open');
+  }
+  document.getElementById('rank-modal-close').addEventListener('click', closeRankModal);
+  document.getElementById('rank-modal').addEventListener('click', function(e){
+    if (e.target.id === 'rank-modal') closeRankModal();
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') closeRankModal();
+  });
+
+  function updateStats() {
+    var el = document.getElementById('mock-stats');
+    if (!el) return;
+    var n = markerList.filter(function(item){ return passesFilter(item.shrine); }).length;
+    el.textContent = CHROME_TEXT[currentLang].shownFmt(n);
+  }
+
+  // 依頼CA-1：リストの「紹介ページあり」の印＝マーカーの絵馬の形を金の線で描いた小さな印（マーカーの金の縁と同じもの）
+  var DETAIL_MARK_SVG = '<svg class="shrine-item-detail" viewBox="0 0 34 42" aria-hidden="true" focusable="false"><path d="M17 2L31 10V30H20.5L17 39.5L13.5 30H3V10Z" fill="none" stroke="#ecd08c" stroke-width="4.5" stroke-linejoin="round"/></svg>';
+  var DETAIL_LABEL = { ja: '紹介ページあり', en: 'Hat eine eigene Seite' };
+  function shrineKey(s) { return s.pref + '|' + s.name; }
+  function buildShrineItem(shrine, dotColor) {
+    var item = document.createElement('div');
+    item.className = 'shrine-item';
+    item.dataset.key = shrineKey(shrine);   // 依頼CA-3：マーカーから行を探すため
+    var hasDetail = shrineHasDetail(shrine);
+    if (hasDetail) item.classList.add('has-detail');
+    // 依頼X-3（2026-09-13）：マーカー（速い・主役）に対してサイドバーの
+    // リスト項目はやや遅れて追従させる（parallax as hierarchy、幹から移植）
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduced) {
+      item.classList.add('list-item-in');
+      item.style.animationDelay = (Math.random() * 375).toFixed(0) + 'ms';
+    }
+    // サイドバー一覧の英語対応（本人指定・2026-09-10）：社名・都道府県名を
+    // shrines-overseas.jsonのnameEn/prefEnに差し替える。祭神・由緒などの
+    // 個別社データは従来どおり翻訳対象外（ポップアップは日本語のまま）
+    var name = currentLang === 'en' ? shrine.nameEn : shrine.name;
+    var pref = currentLang === 'en' ? shrine.prefEn : shrine.pref;
+    item.innerHTML =
+      '<div class="shrine-item-dot" style="background:' + dotColor + ';box-shadow:0 0 5px ' + dotColor + '80;"></div>' +
+      '<div class="shrine-item-name">' + name + '</div>' +
+      (hasDetail ? DETAIL_MARK_SVG.replace('aria-hidden="true"', 'role="img" aria-label="' + DETAIL_LABEL[currentLang] + '"') : '') +
+      '<div class="shrine-item-pref">' + pref + '</div>';
+    item.addEventListener('click', function(){
+      // 依頼CA-3：押した行を選択中の色に。ポップアップが開いた時の「地図→リスト」の追従は、この行からの操作なら動かさない（押した行は見えているため）
+      var pickKey = shrineKey(shrine);
+      listPickKey = pickKey;
+      setTimeout(function(){ if (listPickKey === pickKey) listPickKey = null; }, 1500);   // ポップアップが開かなかった時に残らないように
+      selectedKey = pickKey;
+      applySelection();
+      focusShrine(shrine);
+    });
+    return item;
+  }
+
+  // 依頼CA-2（2026-10-23）：同じタグの節の中の並び。県別（都道府県コードの順＝北→南・同じ県の中は英語名のABC順）／ABC順（英語名）。
+  // 節の並び（神宮・大社・一宮・二宮・名社）は変えない。日本語版も同じ順（英語名はほぼ読みのローマ字なので、読みの順に近い）
+  var PREF_ORDER = ['北海道','青森','岩手','宮城','秋田','山形','福島','茨城','栃木','群馬','埼玉','千葉','東京','神奈川','新潟','富山','石川','福井','山梨','長野','岐阜','静岡','愛知','三重','滋賀','京都','大阪','兵庫','奈良','和歌山','鳥取','島根','岡山','広島','山口','徳島','香川','愛媛','高知','福岡','佐賀','長崎','熊本','大分','宮崎','鹿児島','沖縄'];
+  var listSort = 'pref';   // 'pref'（県別）か'az'（ABC順）。そのページを見ている間だけ保つ
+  var LIST_SORT_TEXT = {
+    ja: { label: '並び：', pref: '県別', az: 'ABC順' },
+    en: { label: 'Sortierung:', pref: 'Präfektur', az: 'A–Z' }
+  };
+  function prefIndex(pref) { var i = PREF_ORDER.indexOf(pref); return i === -1 ? 99 : i; }
+  function sortForList(items) {
+    return items.slice().sort(function(a, b){
+      var sa = a.shrine, sb = b.shrine;
+      if (listSort === 'pref') {
+        var d = prefIndex(sa.pref) - prefIndex(sb.pref);
+        if (d) return d;
+      }
+      return (sa.nameEn || sa.name).localeCompare(sb.nameEn || sb.name, 'en', { sensitivity: 'base' }) || sa.name.localeCompare(sb.name, 'ja');
+    });
+  }
+  // 依頼CA-3（2026-10-23）：リストと地図が互いに追う。選択中の社（ポップアップが開いている社）の行に色を付ける。
+  // 地図→リスト＝マーカーを押してポップアップが開いたら、右のリストをその行までなめらかにスクロール（リストの中ほど）。
+  // その社のタグがオフで行が無い時・スマホ（リストが隠れている）は何もしない
+  var selectedKey = null, listPickKey = null;
+  function applySelection() {
+    var list = document.getElementById('sidebar-list');
+    if (!list) return null;
+    var found = null;
+    Array.prototype.forEach.call(list.querySelectorAll('.shrine-item'), function(el){
+      var on = !!selectedKey && el.dataset.key === selectedKey;
+      el.classList.toggle('selected', on);
+      if (on) found = el;
+    });
+    return found;
+  }
+  function scrollListToRow(row) {
+    var list = document.getElementById('sidebar-list');
+    if (!list || !row || list.offsetParent === null) return;
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var lr = list.getBoundingClientRect(), rr = row.getBoundingClientRect();
+    var top = list.scrollTop + (rr.top - lr.top) - (list.clientHeight - rr.height) / 2;
+    list.scrollTo({ top: Math.max(0, top), behavior: reduced ? 'auto' : 'smooth' });
+  }
+  function renderSidebarList(keepScroll) {
+    var list = document.getElementById('sidebar-list');
+    if (!list) return;
+    var prevScroll = list.scrollTop;
+    list.innerHTML = '';
+    var total = 0;
+    TAG_ORDER.forEach(function(tag){
+      if (!activeFilters.has(tag)) return;
+      var items = markerList.filter(function(item){ return displayTag(item.shrine) === tag; });
+      if (!items.length) return;
+      var cfg = TAG_CONFIG[tag];
+      var sec = document.createElement('div');
+      sec.className = 'sidebar-section';
+      sec.setAttribute('data-tag', tag);   // 依頼BU-2：最初の演出で、増えたタグの節へスクロールするため
+      var title = document.createElement('div');
+      title.className = 'sidebar-section-title';
+      // 依頼CA：節の見出し（上に貼り付く）の下に、スクロールした行が透けて見えていた（背景が半透明）→サイドバーの地の色を下に敷く
+      title.style.cssText = 'background:linear-gradient(' + cfg.bg + ',' + cfg.bg + '), var(--bg-popup-1); border-left:3px solid ' + cfg.border + '; color:' + cfg.border + ';';
+      title.innerHTML = '<span>' + cfg.label[currentLang] + '</span><span class="sidebar-section-count">' + CHROME_TEXT[currentLang].countFmt(items.length) + '</span>';
+      sec.appendChild(title);
+      // 依頼CA-2：県別（北→南）の並び。県名の小見出しは出さない（本人2026-10-23＝各行の右に県名があるので、上にも出すと過剰）
+      sortForList(items).forEach(function(item){
+        sec.appendChild(buildShrineItem(item.shrine, cfg.color));
+      });
+      list.appendChild(sec);
+      total += items.length;
+    });
+    // 依頼BU-1：全部オフの時は空にせず、1行の案内（最初の演出が始まる前の空の状態では出さない）
+    if (total === 0 && !(revealControl && revealControl.active())) {
+      var empty = document.createElement('div');
+      empty.className = 'sidebar-empty';
+      empty.textContent = currentLang === 'ja' ? 'タグが選ばれていません' : 'Keine Kategorie ausgewählt.';
+      list.appendChild(empty);
+    }
+    var countEl = document.getElementById('sidebar-count');
+    if (countEl) countEl.textContent = CHROME_TEXT[currentLang].countFmt(total);
+    var titleEl = document.getElementById('sidebar-title');
+    if (titleEl) titleEl.textContent = CHROME_TEXT[currentLang].listTitle;
+    // 依頼CA-2：並べ替えのボタンの文字・選択中の印
+    var st = LIST_SORT_TEXT[currentLang];
+    var lab = document.getElementById('sidebar-sort-label'); if (lab) lab.textContent = st.label;
+    var bp = document.getElementById('sidebar-sort-pref'); if (bp) { bp.textContent = st.pref; bp.classList.toggle('active', listSort === 'pref'); bp.setAttribute('aria-pressed', listSort === 'pref'); }
+    var ba = document.getElementById('sidebar-sort-az'); if (ba) { ba.textContent = st.az; ba.classList.toggle('active', listSort === 'az'); ba.setAttribute('aria-pressed', listSort === 'az'); }
+    if (keepScroll) list.scrollTop = prevScroll;   // 並べ替え・言語切替など、中身の入れ替えでない時は位置を保つ
+    applySelection();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.sidebar-sort-btn'), function(btn){
+    btn.addEventListener('click', function(){
+      var mode = btn.getAttribute('data-sort');
+      if (mode === listSort) return;
+      listSort = mode;
+      renderSidebarList(true);
+    });
+  });
+
+  function focusShrine(shrine) {
+    var entry = markerList.filter(function(item){ return item.shrine === shrine; })[0];
+    if (!entry) return;
+    if (!map.hasLayer(entry.marker)) entry.marker.addTo(map);
+    if (entry.marker._icon) entry.marker._icon.dataset.name = shrineName(shrine);
+    map.flyTo([shrine.lat, shrine.lng], Math.max(map.getZoom(), 9), { duration: 0.7 });
+    setTimeout(function(){ entry.marker.openPopup(); }, 650);
+  }
+
+  // 実行順F（依頼P-2＋R-4・2026-09-13）：エリアの囲い。
+  // 「県|名前」identifierをmarkerListの実座標に引き当てる。⚠️依頼R-5の教訓＝
+  // 名前だけで引くと同名他県の社と衝突する（日枝神社が富山を返した実例）ため、
+  // 必ずpref+nameの両方で一致させる。データにまだ無い社（依頼D未実施分など）は
+  // nullを返し、呼び出し側で読み飛ばす。
+  function findShrineLatLng(prefName) {
+    var sep = prefName.indexOf('|');
+    if (sep === -1) return null;
+    var pref = prefName.slice(0, sep), name = prefName.slice(sep + 1);
+    var entry = markerList.filter(function(item){
+      return item.shrine.pref === pref && item.shrine.name === name;
+    })[0];
+    return entry ? [entry.shrine.lat, entry.shrine.lng] : null;
+  }
+  // 実装の形（依頼P-2）＝bounds＋余白の矩形。1点しかない場合は固定半径8kmの円に
+  // フォールバックする。
+  // ⚠️余白は当初「範囲の15%か最低0.05°」だったが、本人指摘（2026-09-15）＝
+  // 「Lvごとの範囲が拡大している。Lv1は山手線を意識したいのでもう少し縮小。
+  // Lv2は西は府中、北は大宮、東は千葉神社、南は伊勢山皇大神宮までにもう少し縮小。
+  // Lv3は北西は三峯神社、南は鎌倉、東は鹿島まで」を受けて「範囲の8%か最低0.02°」に
+  // 縮小→さらに「Lv2・3はまだ余白が多い」を受けて「範囲の3%か最低0.01°」に再縮小。
+  // L1のような狭いクラスタ（東京都心）は床（0.01°）側が支配的で変化がほぼ無く、
+  // L2・L3のような広いクラスタは割合（3%）側が支配的なため、この2段目の縮小で
+  // 狙いどおりL2・L3だけがさらに縮む。床を下げても名指しされた最外周の社
+  // （大国魂神社・武蔵一宮氷川神社・千葉神社・伊勢山皇大神宮／三峯神社・鎌倉3社・
+  // 鹿島神宮）は必ずmin/maxそのものを構成するため箱の外には出ない。
+  function computeAreaShape(idents) {
+    var pts = idents.map(findShrineLatLng).filter(function(p){ return p; });
+    if (pts.length === 0) return null;
+    if (pts.length === 1) return { type:'circle', center: pts[0], radius: 8000 };
+    var lats = pts.map(function(p){ return p[0]; }), lngs = pts.map(function(p){ return p[1]; });
+    var minLat = Math.min.apply(null, lats), maxLat = Math.max.apply(null, lats);
+    var minLng = Math.min.apply(null, lngs), maxLng = Math.max.apply(null, lngs);
+    var padLat = Math.max(0.01, (maxLat - minLat) * 0.03);
+    var padLng = Math.max(0.01, (maxLng - minLng) * 0.03);
+    return { type:'rect', bounds: [[minLat - padLat, minLng - padLng], [maxLat + padLat, maxLng + padLng]] };
+  }
+  var areaEnclosureLayers = [];
+  var areaDimmedIcons = [];
+  var areaLevelLabels = []; // { marker, areaFile, levelKey } — 言語切替時にテキストを再計算するため保持
+  var currentFocusedAreaPage = null; // focusArea()中のCTAピル言語切替時にテキストを再計算するため保持
+  // 依頼AZ（2026-10-10）：ピルの出し入れはここ1か所に集める。
+  // 出す条件＝「エリアが選ばれている（currentFocusedAreaPageがある）」かつ
+  // 「エリアのパネルが閉じている」。パネルが開いている間は、パネル下端の
+  // リンクが同じ行き先へ導くので隠す（同時に2つ出さない）。パネルは複数の
+  // 経路（トグル・外側クリック・基礎知識側の開閉）で閉じるため、開閉の
+  // 各所からこの関数を呼んで状態を合わせる
+  function syncAreaCta() {
+    var cta = document.getElementById('area-enclosure-cta');
+    if (!cta) return;
+    var panel = document.getElementById('area-dropdown');
+    var panelOpen = !!(panel && panel.classList.contains('open'));
+    cta.classList.toggle('visible', !!currentFocusedAreaPage && !panelOpen);
+  }
+  function clearAreaEnclosure() {
+    if (!map) return;
+    areaEnclosureLayers.forEach(function(l){ map.removeLayer(l); });
+    areaEnclosureLayers = [];
+    areaLevelLabels = [];
+    areaDimmedIcons.forEach(function(icon){ icon.classList.remove('marker-dimmed'); });
+    areaDimmedIcons = [];
+    var cta = document.getElementById('area-enclosure-cta');
+    if (cta) cta.classList.remove('visible');
+    currentFocusedAreaPage = null;
+    areaLayerByLevel = {};
+    // 依頼AM-4：チップのpin状態・保留中のhover-intentタイマーも一緒にリセットする
+    pinnedAreaChip = null;
+    if (chipHoverTimer) { clearTimeout(chipHoverTimer); chipHoverTimer = null; }
+    document.querySelectorAll('.area-chip.active').forEach(function(c){ c.classList.remove('active'); });
+  }
+  function drawAreaShape(shape, style) {
+    var layer;
+    if (shape.type === 'circle') {
+      var circleOpts = { radius: shape.radius };
+      for (var k in style) circleOpts[k] = style[k];
+      layer = L.circle(shape.center, circleOpts);
+    } else {
+      layer = L.rectangle(shape.bounds, style);
+    }
+    layer.addTo(map);
+    areaEnclosureLayers.push(layer);
+    return layer;
+  }
+  // 依頼Z-2①（2026-09-14）：エリアのLv表示を、カーソル追従のtooltipから
+  // 枠の内側左上に常時表示する固定ラベルへ変更（本人指定＝マーカーホバーの
+  // 社名表示とカーソル上の表示先が競合するため）。矩形・円のどちらも
+  // Leafletのgetbounds()でbounds化できるので、形によらず同じ処理で置ける。
+  // offsetPx＝東京の3層のように複数ラベルが同じ内側隅に近い位置へ集まる場合の
+  // 縦方向の重なり回避（L1=0px・L2=+20px・L3=+40pxずつ下へ）。
+  function areaLevelLabelText(areaFile, levelKey) {
+    var areaPage = AREA_PAGES.filter(function(a){ return a.file === areaFile; })[0];
+    var areaName = areaPage ? areaPage.name[currentLang] : '';
+    if (!levelKey) return areaName;
+    var levelNum = { L1:1, L2:2, L3:3 };
+    return areaName + ' Lv' + levelNum[levelKey];
+  }
+  function addAreaLevelLabel(layer, areaFile, levelKey, offsetPx) {
+    if (!map) return;
+    var nw = layer.getBounds().getNorthWest();
+    var icon = L.divIcon({
+      className: 'area-level-label-icon',
+      html: '<div class="area-level-label">' + areaLevelLabelText(areaFile, levelKey) + '</div>',
+      iconSize: null,
+      // [8,8]＝枠の「内側」へ8pxオフセット（本人指定）。offsetPxはさらに
+      // 縦方向へ重ねて逃がす分
+      iconAnchor: [-8, -(8 + offsetPx)]
+    });
+    var label = L.marker(nw, { icon: icon, interactive: false, keyboard: false, zIndexOffset: 1000 }).addTo(map);
+    areaEnclosureLayers.push(label);
+    areaLevelLabels.push({ marker: label, areaFile: areaFile, levelKey: levelKey });
+  }
+  // 本人指摘（2026-09-13）＝「囲いの中が少し違いが分かるような表現、色が
+  // 濃くなるなど」。不透明度の差だけでは分かりにくいため、色調そのものも
+  // 内側ほど鮮やかな金・外側ほど落ち着いた金に変えた（サイトの配色トークン
+  // --gold/--gold-2/--gold-mutedをそのまま流用し、配色の統一感は保つ）。
+  // 依頼AM-4（2026-09-23）：チップのhover/pinからも同じスタイルを使うため
+  // focusArea()の外（モジュールスコープ）へ引き上げた
+  var layerStyles = {
+    L1: { color:'#f5d08a', weight:3,   opacity:1,    fillColor:'#f5d08a', fillOpacity:0.16 },
+    L2: { color:'#e0b060', weight:2,   opacity:0.75, fillColor:'#e0b060', fillOpacity:0.09 },
+    L3: { color:'#907040', weight:1.5, opacity:0.45, fillColor:'#907040', fillOpacity:0.05 }
+  };
+  // 本人指摘（2026-09-15）：ホバーで表示するカーソル追従テキストは不要、
+  // 「エリアの色が変わる」方が良いとのこと。囲いにmouseover/mouseoutで
+  // setStyle()し、塗り・線を一段濃くする（触れているLvがどれかが一目で
+  // 分かる）。内側ほど最後に描く＝ホバー判定も内側が優先されるのは
+  // クリック判定と同じ理屈。
+  var layerHoverStyles = {
+    L1: { weight:4,   opacity:1,    fillOpacity:0.30 },
+    L2: { weight:3,   opacity:1,    fillOpacity:0.20 },
+    L3: { weight:2.5, opacity:0.85, fillOpacity:0.14 }
+  };
+  // 依頼AM-4：チップからLeafletの囲いレイヤーを引けるよう、file→level→layerで
+  // 保持する。clearAreaEnclosure()でリセットする
+  var areaLayerByLevel = {};
+  var pinnedAreaChip = null; // { file, level } — クリック/タップで固定された層
+  var chipHoverTimer = null; // hover-intent（約200ms）で保留中のflyToBounds
+  function focusArea(file) {
+    if (!map) return;
+    var def = AREA_SHRINES[file];
+    if (!def) return;
+    clearAreaEnclosure();
+    var areaPage = AREA_PAGES.filter(function(a){ return a.file === file; })[0];
+    var goUrl = withTagsQuery(file);
+    // 東京＝3層を同心で描く（本人指定・依頼R-4「同心の3つの囲いを描く。
+    // 読者が『今日どこまで行く気か』を円で選べる」）。外側から先に描き、
+    // 内側のL1を最後に描くことでクリック判定も内側が優先される
+    if (def.layers) {
+      // ⚠️def.layersはAREA_SHRINESの定義順＝L1→L2→L3（内側→外側）。
+      // 描画とクリック判定は逆順（外側から）でないと、外側L3が最後に描かれて
+      // 内側L1の上に乗ってしまい、L1の領域をクリックしてもL3が反応してしまう。
+      // そのため描画直前にreverse()してL3→L2→L1の順にする
+      // 依頼Z-2①（2026-09-14）＝カーソル追従のLv表示は廃止し、枠の内側左上に
+      // 常時表示の固定ラベルを置く（マーカーホバーの社名表示とカーソル上の
+      // 表示先が競合するため。本人指定）。
+      var levelNum = { L1:1, L2:2, L3:3 };
+      var allIdents = [];
+      areaLayerByLevel[file] = {};
+      var drawOrder = def.layers.slice().reverse();
+      drawOrder.forEach(function(layerDef){
+        var shape = computeAreaShape(layerDef.shrines);
+        allIdents = allIdents.concat(layerDef.shrines);
+        if (!shape) return;
+        var layer = drawAreaShape(shape, layerStyles[layerDef.key]);
+        areaLayerByLevel[file][layerDef.key] = { layer: layer, shape: shape };
+        addAreaLevelLabel(layer, file, layerDef.key, (levelNum[layerDef.key] - 1) * 20);
+        layer.on('mouseover', function(){ layer.setStyle(layerHoverStyles[layerDef.key]); });
+        layer.on('mouseout', function(){ layer.setStyle(layerStyles[layerDef.key]); });
+        layer.on('click', function(e){
+          L.DomEvent.stopPropagation(e);
+          if (shape.type === 'rect') {
+            map.flyToBounds(shape.bounds, flyCap({ padding:[40,40], duration:0.6 }));
+          } else {
+            map.flyTo(shape.center, Math.max(map.getZoom(), 9), { duration:0.6 });
+          }
+        });
+      });
+      dimOutOfArea(allIdents);
+      // ⚠️外側の層（最も広いはず）が1点しかない場合、その層はrectでなくcircleに
+      // フォールバックするため、層ごとのshapeだけを見て全体のズーム先を決めると
+      // 「外側がrectの時しかズームしない」というバグになる（広島のL2＝吉備津神社
+      // 1社のみで実際に発生・2026-09-13）。全社をまとめて計算した1つのshapeを
+      // 別に使うことで、層の内訳に関係なく必ずズームする
+      var overallShape = computeAreaShape(allIdents);
+      if (overallShape) {
+        if (overallShape.type === 'rect') {
+          map.flyToBounds(overallShape.bounds, flyCap({ padding:[40,40], duration:0.8 }));
+        } else {
+          map.flyTo(overallShape.center, Math.max(map.getZoom(), 9), { duration:0.8 });
+        }
+      }
+    } else {
+      var shape = computeAreaShape(def.shrines);
+      if (!shape) return;
+      var style = { color:'#f5d08a', weight:2.5, opacity:0.85, fillColor:'#f5d08a', fillOpacity:0.08 };
+      var hoverStyle = { weight:3.5, opacity:1, fillOpacity:0.20 };
+      var layer = drawAreaShape(shape, style);
+      addAreaLevelLabel(layer, file, null, 0);
+      layer.on('mouseover', function(){ layer.setStyle(hoverStyle); });
+      layer.on('mouseout', function(){ layer.setStyle(style); });
+      layer.on('click', function(e){ L.DomEvent.stopPropagation(e); location.href = goUrl; });
+      dimOutOfArea(def.shrines);
+      if (shape.type === 'rect') {
+        map.flyToBounds(shape.bounds, flyCap({ padding:[40,40], duration:0.8 }));
+      } else {
+        map.flyTo(shape.center, Math.max(map.getZoom(), 9), { duration:0.8 });
+      }
+    }
+    var cta = document.getElementById('area-enclosure-cta');
+    var ctaText = document.getElementById('area-enclosure-cta-text');
+    if (cta && ctaText && areaPage) {
+      // 本人指摘（2026-09-20）：ピルの中身が「Tokyo」だけだと何が起きるのか
+      // 分からないので、一言添えた確定フレーズ（ctaPhrase）を使う
+      // 依頼AZ：絵文字の⛩は外し、矢印で行き先があることを示す
+      // （パネル下端のリンクと同じ文言）。表示の可否はsyncAreaCta()が決める
+      ctaText.textContent = areaPage.ctaPhrase[currentLang] + ' →';
+      cta.href = goUrl;
+      currentFocusedAreaPage = areaPage;
+      syncAreaCta();
+    }
+  }
+  // 依頼AA-1（2026-09-19）：起動時、日本全体表示（上のfitBounds）から数秒後に
+  // 関東（東京エリア）へ自動でクローズする。本人指定「理想はデフォルトは日本全体を
+  // 表示させた後、数秒後に関東にクローズしていくアクション」への対応。
+  // ⚠️依頼X-1（マーカーアニメーションのtransform全廃）が前提——flyTo中に
+  // transformベースのアニメーションが走ると09-11に幹で起きたマーカー位置ズレ・
+  // 発光異常と同型の不具合になる。X-1は完了済みなのでこの順序で実装できる。
+  // ⚠️focusArea()をそのまま呼ばない＝あれは囲い線を描き・他エリアの社を
+  // 減光し・CTAピルを出す「エリア選択」の演出まで含む。本人指定「全国の神社
+  // アイコンは載せたまま」に反するため、ここではカメラを動かすだけにする。
+  // 東京エリア（L1〜L3・29社）の範囲へカメラを動かすだけの純関数（囲い線・
+  // 減光・CTAピルは描かない＝focusArea()と違い「全国の神社アイコンは載せた
+  // まま」を崩さない）。依頼AA-1のreduced-motion即時表示と、依頼AH-7の
+  // 段階演出の両方から呼ぶ共通処理として切り出した
+  function flyToKanto(duration) {
+    var def = AREA_SHRINES['areas/tokyo.html'];
+    if (!def || !def.layers) return;
+    var idents = [];
+    def.layers.forEach(function(l){ idents = idents.concat(l.shrines); });
+    var shape = computeAreaShape(idents);
+    if (!shape) return;
+    if (shape.type === 'rect') {
+      map.flyToBounds(shape.bounds, flyCap({ padding:[40,40], duration: duration }));
+    } else {
+      map.flyTo(shape.center, Math.max(map.getZoom(), 9), { duration: duration });
+    }
+  }
+  // 依頼AH-7（2026-09-20・本人確認＝演出後は5タグ全部表示のまま）：
+  // 起動時、日本全体表示のまま神宮→大社→一宮→（ズーム開始）二宮→名社の順に
+  // 0.5秒おきでタグをactiveFiltersへ積み上げ、そのつどredrawMarkers()で
+  // マーカーを増やしていく。1社が複数タグを持っていても、優先順位の高い方から
+  // 追加していく（PRIORITY順＝jingu>taisha>ichi>ni>meisha）ため、
+  // passesFilter()の「いずれかのタグが有効なら表示」だけで自然に「最優先の
+  // 段階で1回だけ出る」という条件を満たす（特別な重複排除は不要）。
+  // ユーザーが地図をドラッグしたら即座に演出を中断し、残りを一括で出す
+  // （依頼AA-1のズーム中断と同じ考え方＝自発的なflyTo自身はdragstartを
+  // 発火しないため、self/user操作の混同が起きない）
+  function startStagedReveal() {
+    var STAGES = TAG_ORDER; // ['jingu','taisha','ichi','ni','meisha']——優先順位の降順と一致
+    var STEP_MS = 800; // 本人指定（2026-09-20）：0.5秒→0.8秒に間隔を拡大
+    var stageIndex = 0;
+    var interrupted = false;
+    var timer = null;
+    // 依頼BU-2（2026-10-21）：タグが増えるたび、右のリスト（PCだけ）を、増えたタグの節の見出しまでなめらかにスクロールして追う。
+    // 人がリストをスクロールした（ホイール・タッチ・スクロールバーのドラッグ・キー）・地図をドラッグした・タグを押した時は、それ以降は追わない。
+    // 演出の後の位置は、最後に足された名社の節のまま
+    var list = document.getElementById('sidebar-list');
+    var following = true;
+    function stopFollowing() { following = false; }
+    if (list) ['wheel', 'touchstart', 'mousedown', 'keydown'].forEach(function(ev){ list.addEventListener(ev, stopFollowing, { passive: true, once: true }); });
+    function addStageTags(tags, follow) {
+      var prevTop = list ? list.scrollTop : 0;
+      tags.forEach(function(t){ activeFilters.add(t); });
+      renderFilterButtons();
+      renderShrineDropdown();
+      redrawMarkers();
+      if (follow && following && list && list.offsetParent !== null) {   // offsetParent=null＝右のリストが隠れている（スマホ）→追わない
+        list.scrollTop = prevTop;   // リストを作り直すと位置が戻るので、いったん元の位置に直してから、新しい節へ動く
+        var sec = list.querySelector('.sidebar-section[data-tag="' + tags[0] + '"]');
+        if (sec) {
+          var top = sec.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop;
+          list.scrollTo({ top: top, behavior: 'smooth' });
+        }
+      }
+    }
+    function finishAll() {
+      if (timer) clearTimeout(timer);
+      following = false;
+      addStageTags(STAGES.slice(stageIndex), false);
+      stageIndex = STAGES.length;
+    }
+    // 人が「すべて外す」・タグを押した時＝そこで止める。finishAllと違い、残りのタグは足さない（押した後の状態を、人の操作で決める）
+    revealControl = {
+      cancel: function(){ interrupted = true; following = false; if (timer) clearTimeout(timer); revealControl = null; },
+      stopFollow: function(){ following = false; },   // 依頼CA-3：マーカーを押してポップアップが開いた時＝リストのスクロールの追従だけ止める（演出は続く）
+      active: function(){ return !interrupted && stageIndex < STAGES.length; }
+    };
+    map.once('dragstart', function(){
+      if (interrupted || stageIndex >= STAGES.length) return;
+      interrupted = true;
+      map.stop();
+      finishAll();
+      revealControl = null;
+    });
+    function nextStage() {
+      if (interrupted || stageIndex >= STAGES.length) return;
+      var tag = STAGES[stageIndex];
+      addStageTags([tag], true);
+      if (tag === 'ni') flyToKanto(2.5); // 二宮の表示と同時にズーム開始
+      stageIndex++;
+      if (stageIndex < STAGES.length) timer = setTimeout(nextStage, STEP_MS);
+      else revealControl = null;   // 最後のタグまで来たら、演出は終わり
+    }
+    timer = setTimeout(nextStage, STEP_MS);
+  }
+  // 本人指定（2026-09-20）：マップとオープニングを別ページに分離したため、
+  // このページは常に地図が最初から画面内にある（オープニングをスクロールで
+  // 辿ってから辿り着く構成ではなくなった）。IntersectionObserverで表示待ちを
+  // する必要が無くなったので、即座に演出を開始する
+  function triggerReveal(reducedMotionForReveal) {
+    if (reducedMotionForReveal) flyToKanto(0); else startStagedReveal();
+  }
+  function dimOutOfArea(idents) {
+    var inArea = {};
+    idents.forEach(function(id){ inArea[id] = true; });
+    markerList.forEach(function(item){
+      var id = item.shrine.pref + '|' + item.shrine.name;
+      var icon = item.marker._icon;
+      if (!icon) return;
+      if (inArea[id]) {
+        icon.classList.remove('marker-dimmed');
+      } else {
+        icon.classList.add('marker-dimmed');
+        areaDimmedIcons.push(icon);
+      }
+    });
+  }
+
+  // マーカーの出現/消滅アニメーション再生。本番index.htmlの2026-09-09の修正
+  // （animationendに頼らずsetTimeoutで確実にクラスを外す）をそのまま踏襲する
+  function playMarkerAnim(icon, addClass, removeClass, totalMs) {
+    icon.classList.remove(removeClass);
+    icon.classList.add(addClass);
+    setTimeout(function(){ icon.classList.remove(addClass); }, totalMs);
+  }
+
+  function redrawMarkers() {
+    markerList.forEach(function(item){
+      var show = passesFilter(item.shrine);
+      var onMap = map.hasLayer(item.marker);
+      // 複数タグを持つ社（例：三嶋大社＝ichi+taisha）は、フィルターの足し引きで
+      // 「今アクティブなタグの中の最優先」が変わることがある。表示・非表示に
+      // 関わらず、色が変わる時だけsetIconし直す（毎回全社ぶん引き直すと
+      // ホバー名・アニメーション中のクラスが不要に消えるため、変化時のみに絞る）
+      if (show) {
+        var tag = activeTopTag(item.shrine.tags);
+        if (tag !== item._iconTag) {
+          var prevName = item.marker._icon ? item.marker._icon.dataset.name : null;
+          item.marker.setIcon(getIcon(tag, shrineHasDetail(item.shrine)));
+          item.marker.setZIndexOffset(markerZIndex(tag));
+          item._iconTag = tag;
+          if (item.marker._icon) item.marker._icon.dataset.name = prevName || shrineName(item.shrine);
+        }
+      }
+      if (show && item._removeTimer) {
+        clearTimeout(item._removeTimer);
+        item._removeTimer = null;
+        var stayIcon = item.marker._icon;
+        if (stayIcon) stayIcon.classList.remove('marker-pop-out');
+        return;
+      }
+      if (show && !onMap) {
+        item.marker.addTo(map);
+        var inIcon = item.marker._icon;
+        if (inIcon) {
+          inIcon.dataset.name = shrineName(item.shrine);
+          playMarkerAnim(inIcon, 'marker-pop-in', 'marker-pop-out', 250);
+        }
+      } else if (!show && onMap && !item._removeTimer) {
+        var outIcon = item.marker._icon;
+        if (outIcon) playMarkerAnim(outIcon, 'marker-pop-out', 'marker-pop-in', 150);
+        item._removeTimer = setTimeout(function(){
+          item._removeTimer = null;
+          if (map.hasLayer(item.marker) && !passesFilter(item.shrine)) map.removeLayer(item.marker);
+        }, 130);
+      }
+    });
+    updateStats();
+    renderSidebarList();
+  }
+
+  var markerList = [];
+  var map; // fetch内で代入。redrawMarkers/focusShrineから参照するため外側スコープで宣言
+  // 依頼CF（2026-10-28）：右のリストを隠す・出す。最初は今と同じ＝出ている。押した状態はlocalStorageで覚える（使えない時は毎回「出ている」から）。
+  // 隠れている間は、マーカーを押してもリストは勝手に出さない（scrollListToRow()が、見えていないリストは何もしない）。
+  // 押した後は地図の大きさを合わせ直す（Leafletのinvalidatesize。タイルの欠けを防ぐ）
+  var SIDEBAR_TOGGLE_TEXT = {
+    ja: { hide: 'リストを隠す', show: 'リストを表示', tab: 'リスト' },
+    en: { hide: 'Liste ausblenden', show: 'Liste anzeigen', tab: 'Liste' }
+  };
+  var SIDEBAR_HIDDEN_KEY = 'sidebarHidden';
+  var sidebarHidden = false;
+  try { sidebarHidden = localStorage.getItem(SIDEBAR_HIDDEN_KEY) === '1'; } catch(err){}
+  function renderSidebarToggle() {
+    var btn = document.getElementById('sidebar-toggle'), area = document.getElementById('map-area');
+    if (!btn || !area) return;
+    var t = SIDEBAR_TOGGLE_TEXT[currentLang];
+    area.classList.toggle('sidebar-hidden', sidebarHidden);
+    var label = sidebarHidden ? t.show : t.hide;
+    btn.setAttribute('aria-expanded', sidebarHidden ? 'false' : 'true');
+    btn.setAttribute('aria-label', label);
+    btn.setAttribute('title', label);
+    btn.innerHTML = sidebarHidden
+      ? '<span class="sidebar-toggle-glyph" aria-hidden="true">‹</span><span class="sidebar-toggle-text">' + t.tab + '</span>'
+      : '<span class="sidebar-toggle-glyph" aria-hidden="true">›</span>';
+  }
+  function setSidebarHidden(hidden) {
+    sidebarHidden = hidden;
+    try { localStorage.setItem(SIDEBAR_HIDDEN_KEY, hidden ? '1' : '0'); } catch(err){}
+    renderSidebarToggle();
+    if (map) map.invalidateSize({ animate: false });
+  }
+  (function(){
+    var btn = document.getElementById('sidebar-toggle');
+    if (btn) btn.addEventListener('click', function(){ setSidebarHidden(!sidebarHidden); });
+    renderSidebarToggle();
+  })();
+  function saveMapViewState() {
+    if (!map) return;
+    try {
+      var c = map.getCenter();
+      sessionStorage.setItem(MAP_VIEW_STORAGE_KEY, JSON.stringify({
+        tags: Array.from(activeFilters),
+        lat: c.lat, lng: c.lng, zoom: map.getZoom()
+      }));
+    } catch (err) {}
+  }
+  window.addEventListener('pagehide', saveMapViewState);
+  function applyLang(lang) {
+    currentLang = lang;
+    document.querySelectorAll('.lang-btn').forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-lang') === lang);
+    });
+    // 依頼AE-5（2026-09-19）：オープニング区画（タグライン・動画キャプション・
+    // 固定/トリプティックキャプション・④の宣言）は、この関数の他の処理と違い
+    // JS辞書ではなくdata-en属性で持たせた（原稿がAC-1経由の翻訳委託ではなく
+    // 確定文言の直書きのため）。他の詳細ページと同じ汎用スイッチをここにも足す
+    document.querySelectorAll('[data-en]').forEach(function(el){
+      if (el.dataset.jaCache === undefined) el.dataset.jaCache = el.textContent;
+      el.textContent = lang === 'en' ? el.getAttribute('data-en') : el.dataset.jaCache;
+    });
+    document.getElementById('mock-title').textContent = HEADER_TITLE[lang];
+    renderShrineDropdown();
+    renderFilterButtons();
+    updateStats();
+    renderSidebarList(true);   // 依頼CA：言語を切り替えてもリストの位置は保つ
+    renderSidebarToggle();     // 依頼CF：つまみの文字
+    markerList.forEach(function(item){
+      var langTag = activeTopTag(item.shrine.tags);
+      item.marker.setIcon(getIcon(langTag, shrineHasDetail(item.shrine)));
+      item.marker.setZIndexOffset(markerZIndex(langTag));
+      // 依頼Z-2③：setIconはアイコンのDOM要素を作り直すため、直前に付けた
+      // dataset.name（ホバー時の社名表示用）も消える。言語切替のたびに
+      // 全マーカーぶん再設定する
+      if (item.marker._icon) item.marker._icon.dataset.name = shrineName(item.shrine);
+      if (item.marker.getPopup()) item.marker.getPopup().setContent(buildPopupContent(item.shrine));
+    });
+    // 本人指摘（2026-09-14）：エリア選択中に言語を切り替えても「東京Lv1」等の
+    // 固定ラベルが日本語のまま残っていた。ラベルは形を作り直さずテキストだけ
+    // その場で更新する（囲いの再描画・再ズームは不要なため）
+    areaLevelLabels.forEach(function(item){
+      var el = item.marker.getElement();
+      if (!el) return;
+      var inner = el.querySelector('.area-level-label');
+      if (inner) inner.textContent = areaLevelLabelText(item.areaFile, item.levelKey);
+    });
+    // 2026-09-20発見：CTAピル表示中に言語を切り替えても文言が固定されたまま
+    // だったバグの修正。フォーカス中のエリアを覚えておき、その場でテキストだけ差し替える
+    if (currentFocusedAreaPage) {
+      var ctaTextEl = document.getElementById('area-enclosure-cta-text');
+      if (ctaTextEl) ctaTextEl.textContent = currentFocusedAreaPage.ctaPhrase[currentLang] + ' →';
+    }
+  }
+  // 本人指定（2026-09-20）：マップとオープニングを別ページに分離したため、
+  // 「千代の杜」はオープニングのページ（opening-intro.html）へ実際に遷移する
+  // リンクにする（単なるリロードではない）
+  var mockLogo = document.getElementById('mock-logo');
+  if (mockLogo) {
+    mockLogo.addEventListener('click', function(){
+      location.href = 'index.html';
+    });
+  }
+  var langToggle = document.getElementById('lang-toggle');
+  if (langToggle) {
+    langToggle.addEventListener('click', function(e){
+      var btn = e.target.closest('.lang-btn');
+      if (btn) {
+        applyLang(btn.getAttribute('data-lang'));
+        try { localStorage.setItem('siteLang', btn.getAttribute('data-lang')); } catch(err){}
+      }
+    });
+  }
+  // localStorageの保存値がenなら、静的HTMLの日本語文言（タグライン・動画キャプション等の
+  // data-en属性・mock-title・lang-btnの見た目）をこの時点で英語へ揃える。マーカー等の
+  // currentLang依存部分は上でcurrentLangを先に'en'にしているため、この後の非同期処理
+  // （fetch('../assets/shrines-overseas-de.json')）で自然に英語のまま作られる
+  if (currentLang === 'en') applyLang('en');
+  var enclosureCtaClose = document.getElementById('area-enclosure-cta-close');
+  if (enclosureCtaClose) {
+    enclosureCtaClose.addEventListener('click', function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      clearAreaEnclosure();
+    });
+  }
+
+  // 依頼Z-2②（2026-09-14）：本番index.htmlの`initHoverCursorTag()`（枝2-B3）を
+  // ほぼそのまま移植。hover:hover かつ pointer:fine（実マウスを持つ環境）でのみ
+  // 有効化——タッチ端末はhoverが不安定に発火するため対象外（本番と同じ授業料）。
+  (function initHoverCursorTag() {
+    if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    var tag = document.getElementById('hover-cursor-tag');
+    if (!tag) return;
+    var current = null;
+
+    function show(label) {
+      if (current === label) return;
+      current = label;
+      tag.textContent = label;
+      tag.classList.add('visible');
+    }
+    function hide() {
+      if (current === null) return;
+      current = null;
+      tag.classList.remove('visible');
+    }
+
+    document.addEventListener('mousemove', function(e){
+      tag.style.left = e.clientX + 'px';
+      tag.style.top = e.clientY + 'px';
+    });
+    document.addEventListener('mouseover', function(e){
+      var markerEl = e.target.closest('.leaflet-marker-icon');
+      if (markerEl) { show(markerEl.dataset.name || (currentLang === 'en' ? 'Ansehen' : '見る')); return; }
+      if (e.target.closest('.shrine-item')) { show(currentLang === 'en' ? 'Zur Karte' : '地図へ'); return; }
+      hide();
+    });
+  })();
+
+  // ===== 依頼BS（2026-10-15）：地図の表示切り替え（Simple／Access／Detailed） =====
+  // Simple＝県境・海岸線＋英語の県名・町名（自前の線のデータ）。Access＝Simple＋鉄道・高速道路・空港・最寄駅。
+  // Detailed＝従来の地理院タイル。最初はSimple（選んだ地図は覚えない）。
+  // ⚠️地図の上の文字とボタンの名前は、どの言語のページでも英語のまま（本人の方針）。
+  // 出典＝国土交通省 国土数値情報（行政区域・鉄道・高速道路）を加工。行政区域はSmartNews公開の簡素化版（N03-2021）。
+  // 依頼BS2（2026-10-16）：エリア（東京のLv1など）へ飛ぶ時、SimpleとAccessの寄れる上限を超えないようにする
+  // （超えるとDetailedへ自動で切り替わってしまう。Lv1もSimpleのまま見せたい＝本人）。initBasemaps()の後に差し替わる
+  var flyCap = function(o){ return o; };
+  function initBasemaps(map, detailedTiles) {
+    var BASE_MAX_ZOOM = 14; // Simple／Accessで寄れる上限（BS2でBSの11から14へ。東京のLv1＝ズーム13もSimpleで見せるため）。これを超えて寄ると、Detailedへ自動で切り替える
+    var TOWN_MIN_ZOOM = 8;  // 町名を出し始める寄り具合
+    var container = map.getContainer();
+    var mode = null, token = 0;
+    map.createPane('bmFill').style.zIndex = 210;
+    map.createPane('bmLines').style.zIndex = 215;
+    var labelPane = map.createPane('bmLabels'); labelPane.style.zIndex = 450; labelPane.style.pointerEvents = 'none';
+    var rFill = L.canvas({ pane: 'bmFill' }), rLine = L.canvas({ pane: 'bmLines' });
+    var ATTR = currentLang === 'en'
+      ? 'Source: <a href="https://nlftp.mlit.go.jp/ksj/" target="_blank" rel="noopener" title="Boundaries: simplified N03-2021 data published by SmartNews Media Research Institute">MLIT National Land Numerical Information</a> (processed)'
+      : '出典：国土交通省国土数値情報ダウンロードサイト（<a href="https://nlftp.mlit.go.jp/ksj/" target="_blank" rel="noopener" title="行政区域はSmartNews メディア研究所公開の簡素化版（N03-2021）を使用">nlftp.mlit.go.jp/ksj</a>）をもとに作成';
+    var simpleGroup = L.layerGroup([], { attribution: ATTR });
+    var accessGroup = L.layerGroup([]);
+    var labels = [];           // {type, ll, minZoom, maxZoom, prio, marker, inner, group}
+    var accessKinds = {};      // 線の種類 → {layers, group}（zoomで太さを変える）
+    var simpleData = null;
+    var simpleLoading = null, accessLoading = null, trunkLoading = null, mainLoading = null, privLoading = null;
+    // 依頼BS3（2026-10-16）：Accessは「寄るほど増える」段階表示。データも段階で読む（最初は新幹線・空港・駅の名前だけ＝約12KB）
+    //   ズーム〜5＝新幹線だけ（空港も出さない）／6＝＋高速自動車国道・主な空港7／7＝＋JR・空港すべて／8＝＋その他の自動車専用道・山手線と中央線の色／9＝＋首都高などの都市高速・民鉄と地下鉄／10〜＝駅
+    var KIND_MIN_ZOOM = { shin: 0, trunk: 6, jr: 7, hw: 8, ym: 8, ch: 8, urban: 9, priv: 9 };
+    var KIND_ORDER = ['priv', 'jr', 'hw', 'trunk', 'urban', 'shin', 'ym', 'ch'];   // 下から重ねる順
+
+    function ll(c) { return [c[1], c[0]]; }
+    function fetchJson(url) { return fetch(url).then(function(r){ return r.json(); }); }
+    function addLabel(type, name, p, minZoom, prio, group, extraHtml) {
+      var cls = 'bm-label bm-' + type;
+      var html = (extraHtml || '') + '<span class="' + cls + '" translate="no" lang="en">' + name + '</span>';
+      var marker = L.marker([p[1], p[0]], { pane: 'bmLabels', interactive: false, keyboard: false,
+        icon: L.divIcon({ className: 'bm-label-icon', html: html, iconSize: [0, 0], iconAnchor: [0, 0] }) });
+      group.addLayer(marker);
+      labels.push({ type: type, ll: L.latLng(p[1], p[0]), minZoom: minZoom, prio: prio, marker: marker, group: group, el: null });
+    }
+    var airGroup = L.layerGroup([]), staGroup = L.layerGroup([]), prefGroup = L.layerGroup([]), townGroup = L.layerGroup([]);
+
+    function loadSimple() {
+      if (simpleLoading) return simpleLoading;
+      simpleLoading = fetchJson('../assets/basemap-simple.json').then(function(d){
+        simpleData = d;
+        var land = L.geoJSON({ type: 'Feature', geometry: d.land }, { renderer: rFill, interactive: false,
+          style: { fillColor: '#241b11', fillOpacity: 1, color: '#8a7048', weight: 0.9, opacity: 0.8 } });
+        var borders = L.polyline(d.borders.map(function(l){ return l.map(ll); }), { renderer: rLine, interactive: false,
+          color: '#cdb27a', weight: 1, opacity: 0.55, dashArray: '2 5', lineCap: 'round', smoothFactor: 1 });   // 依頼BS2：路線と区別がつくよう、細い点線に
+        simpleGroup.addLayer(land); simpleGroup.addLayer(borders);
+        d.prefs.forEach(function(p){ addLabel('pref', p.n, p.p, 0, 3, prefGroup); });
+        d.towns.forEach(function(t){ addLabel('town', t.n, t.p, TOWN_MIN_ZOOM, 1, townGroup); });
+      });
+      return simpleLoading;
+    }
+    // 依頼BS2：Googleマップを手本にした線。高速道路＝橙（縁取りつき）／鉄道＝灰色の線に暗い点線（線路の枕木）。
+    // 新幹線＝太く白に近い灰色／JR＝中くらいの灰色／民鉄・地下鉄＝細い濃い灰色。青系の色は川と見分けがつかないので使わない
+    function lineSpecs(kind, z) {
+      var up = Math.max(0, z - 5);
+      var dash = function(w){ return (w * 2.2).toFixed(1) + ' ' + (w * 2.2).toFixed(1); };
+      var rail = function(base, w, op){ return [{ color: base, weight: w, opacity: 1 }, { color: '#1b140b', weight: w * 0.5, opacity: w < 2 ? 0 : op, dashArray: dash(w) }]; };   // 細すぎる時は点線を重ねない（線が消えて見えなくなる）
+      if (kind === 'hw' || kind === 'trunk' || kind === 'urban') { var w = (1.7 + up * 0.42) * (kind === 'urban' ? 0.85 : 1);
+        return [{ color: '#4a2a05', weight: w + 2.4, opacity: 0.95 }, { color: '#f5a623', weight: w, opacity: 1 }]; }
+      if (kind === 'shin') return rail('#f1f1ec', z <= 5 ? 1.7 : 2.6 + up * 0.38, 0.95);   // いちばん引いた段階では細く
+      if (kind === 'ym') return rail('#6fd13f', 2.8 + up * 0.36, 0.95);    // 山手線＝緑（本人の要望：Googleマップから外れてよい・目立ってよい）
+      if (kind === 'ch') return rail('#f0463c', 2.8 + up * 0.36, 0.95);    // 中央線＝朱赤（橙の高速道路と取り違えない赤）
+      if (kind === 'jr') return rail('#b4b4ae', 1.9 + up * 0.3, 0.9);
+      return rail('#8f8f89', 1.4 + Math.max(0, z - 8) * 0.28, 0.85);       // 民鉄・地下鉄など
+    }
+    function mkLines(kind, arr, group) {
+      var latlngs = arr.map(function(l){ return l.map(ll); });
+      var specs = lineSpecs(kind, map.getZoom());
+      var layers = specs.map(function(sp){ return L.polyline(latlngs, Object.assign({ renderer: rLine, interactive: false, smoothFactor: 1, lineCap: 'butt', lineJoin: 'round' }, sp)); });
+      layers.forEach(function(pl){ group.addLayer(pl); });
+      accessKinds[kind] = { layers: layers, group: group, on: true }; return accessKinds[kind];
+    }
+    function restyle(kind, z) { var k = accessKinds[kind]; if (!k) return; lineSpecs(kind, z).forEach(function(sp, i){ k.layers[i].setStyle(sp); }); }
+    var PLANE_PATH = 'M12 2L14 9L22 13V15L14 13L13 19L16 21V22L12 21L8 22V21L11 19L10 13L2 15V13L10 9Z';
+    var PLANE = '<span class="bm-air-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="' + PLANE_PATH + '" fill="#2a2012"/></svg></span>';
+    // 1段目（Accessを選んだ時）＝新幹線・空港・駅の名前だけ
+    function loadAccess() {
+      if (accessLoading) return accessLoading;
+      accessLoading = fetchJson('../assets/basemap-access.json').then(function(d){
+        mkLines('shin', d.shinkansen, accessGroup);
+        d.airports.forEach(function(a){ addLabel('air', a.n, a.p, a.h ? 6 : 7, 2, airGroup, PLANE); });
+        d.stations.forEach(function(s){
+          addLabel('sta', s.n, s.p, s.z, 2, staGroup, '<span class="bm-sta-dot" style="position:absolute;left:0;top:0;width:5px;height:5px;margin:-2px 0 0 -2px;border-radius:50%;background:#ecdcae;box-shadow:0 0 2px #0d0a07"></span>');
+        });
+      });
+      return accessLoading;
+    }
+    // 2段目（ズーム6〜）＝高速自動車国道／3段目（ズーム7〜）＝JR・その他の自動車専用道・都市高速・山手線と中央線／4段目（ズーム8〜）＝民鉄・地下鉄
+    function loadTrunk() {
+      if (trunkLoading) return trunkLoading;
+      trunkLoading = fetchJson('../assets/basemap-access-trunk.json').then(function(d){ mkLines('trunk', d.trunk, accessGroup); });
+      return trunkLoading;
+    }
+    function loadMain() {
+      if (mainLoading) return mainLoading;
+      mainLoading = fetchJson('../assets/basemap-access-main.json').then(function(d){
+        mkLines('jr', d.jr, accessGroup); mkLines('hw', d.hw, accessGroup); mkLines('urban', d.urban, accessGroup);
+        mkLines('ym', d.yamanote, accessGroup); mkLines('ch', d.chuo, accessGroup);
+      });
+      return mainLoading;
+    }
+    function loadPriv() {
+      if (privLoading) return privLoading;
+      privLoading = fetchJson('../assets/basemap-access-minor.json').then(function(d){ mkLines('priv', d['private'], accessGroup); });
+      return privLoading;
+    }
+    // 線の種類ごとに、出す寄り具合に達していれば出す／重ね順を整える
+    function applyStages(z) {
+      KIND_ORDER.forEach(function(kind){ toggleKind(kind, z >= KIND_MIN_ZOOM[kind]); });
+      KIND_ORDER.forEach(function(kind){ var k = accessKinds[kind]; if (k && k.on) k.layers.forEach(function(pl){ if (accessGroup.hasLayer(pl) && pl._renderer && pl._map) pl.bringToFront(); }); });
+    }
+
+    // ---- 文字の置き場：重ならないものだけ出す（県名＞空港・駅＞町名の順）。町名・空港・駅は、神社のマーカーとも重ねない
+    var layoutTimer = null;
+    function layoutLabels() {
+      layoutTimer = null;
+      if (mode === 'detailed') return;
+      var z = map.getZoom(), size = map.getSize();
+      container.classList.toggle('bm-zoom-hi', z >= 9);
+      var mboxes = [];
+      markerList.forEach(function(m){
+        if (!map.hasLayer(m.marker)) return;
+        var p = map.latLngToContainerPoint(m.marker.getLatLng());
+        mboxes.push([p.x - 19, p.y - 48, p.x + 19, p.y + 6]);
+      });
+      function hit(a, b) { return a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]; }
+      var placed = [];
+      var vis = labels.filter(function(L_){ return L_.group && map.hasLayer(L_.group) && z >= L_.minZoom; });
+      vis.sort(function(a, b){ return b.prio - a.prio; });
+      labels.forEach(function(L_){
+        // 切り替えでレイヤを外して付け直すと、マーカーのDOMが作り直される→毎回取り直す（古い要素を握らない）
+        L_.el = L_.marker._icon ? L_.marker._icon.querySelector('.bm-label') : null;
+      });
+      var shown = new Set();
+      labels.forEach(function(L_){ var ic = L_.marker._icon; if (ic) { ic.style.display = (L_.group && map.hasLayer(L_.group) && z >= L_.minZoom) ? '' : 'none'; ic.style.visibility = 'visible'; } });
+      vis.forEach(function(L_){
+        var el = L_.el; if (!el) return;
+        var p = map.latLngToContainerPoint(L_.ll);
+        if (p.x < -40 || p.y < -20 || p.x > size.x + 40 || p.y > size.y + 20) return;
+        var w = el.offsetWidth + 6, h = el.offsetHeight + 4;
+        var offs = L_.type === 'pref' ? [[0, 0]]
+          : (L_.type === 'town' ? [[0, 0], [0, 17], [0, -22], [w / 2 + 14, 0], [-(w / 2 + 14), 0]]
+          : (L_.type === 'air' ? [[w / 2 + 20, 0], [-(w / 2 + 20), 0], [0, 25], [0, -25]]
+          : [[w / 2 + 9, 0], [-(w / 2 + 9), 0], [0, 16], [0, -16]]));   // 空港・駅＝印の右→左→下→上に文字
+        for (var i = 0; i < offs.length; i++) {
+          var cx = p.x + offs[i][0], cy = p.y + offs[i][1];
+          var box = [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2];
+          var bad = placed.some(function(b){ return hit(box, b); });
+          if (!bad && L_.type !== 'pref') bad = mboxes.some(function(b){ return hit(box, b); });
+          if (!bad) {
+            placed.push(box); shown.add(L_);
+            el.style.transform = 'translate(calc(-50% + ' + offs[i][0] + 'px), calc(-50% + ' + offs[i][1] + 'px))';
+            break;
+          }
+        }
+      });
+      labels.forEach(function(L_){ if (L_.el) L_.el.classList.toggle('bm-hidden', !shown.has(L_)); });
+    }
+    function scheduleLayout() { if (!layoutTimer) layoutTimer = setTimeout(layoutLabels, 60); }
+
+    // ---- 寄るほど線を太く／種類ごとに、寄った時から出す（段階表示）
+    function onZoom() {
+      var z = map.getZoom();
+      if (mode !== 'detailed' && z > BASE_MAX_ZOOM + 0.001) { setMode('detailed', { auto: true }); return; }
+      if (mode === 'access') {
+        var again = function(){ if (mode === 'access') onZoom(); };
+        if (z >= 6 && !trunkLoading) loadTrunk().then(again);
+        if (z >= 7 && !mainLoading) loadMain().then(again);
+        if (z >= 8 && !privLoading) loadPriv().then(again);
+        Object.keys(accessKinds).forEach(function(k){ restyle(k, z); });
+        applyStages(z);
+      }
+    }
+    function toggleKind(kind, on) { var k = accessKinds[kind]; if (!k) return; k.on = on; k.layers.forEach(function(pl){ var has = k.group.hasLayer(pl); if (on && !has) k.group.addLayer(pl); else if (!on && has) k.group.removeLayer(pl); }); }
+
+    // ---- 切り替えの部品（地図の右上。Googleマップの「レイヤ」と同じ小さな四角）
+    var toast = document.createElement('div'); toast.className = 'bm-toast'; toast.setAttribute('role', 'status'); toast.setAttribute('aria-live', 'polite');
+    map.getContainer().parentNode.appendChild(toast);
+    var toastTimer = null;
+    function say(text) {
+      toast.textContent = text; toast.classList.add('visible'); clearTimeout(toastTimer);
+      toastTimer = setTimeout(function(){ toast.classList.remove('visible'); }, 4200);
+    }
+    var MODES = [
+      { id: 'simple', name: 'Simple', desc: 'Prefectures and towns' },
+      { id: 'access', name: 'Access', desc: 'Plus rail, expressways, airports' },
+      { id: 'detailed', name: 'Detailed', desc: 'Detailed map (Japanese labels)' }
+    ];
+    var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L21 8L12 13L3 8Z"/><path d="M3 12.2L12 17.2L21 12.2" stroke-linecap="round"/><path d="M3 16.4L12 21.4L21 16.4" stroke-linecap="round" opacity="0.55"/></svg>';
+    function railSw(base, w, dash) { return '<svg viewBox="0 0 26 12" aria-hidden="true"><line x1="0" y1="6" x2="26" y2="6" stroke="' + base + '" stroke-width="' + w + '"/><line x1="0" y1="6" x2="26" y2="6" stroke="#1b140b" stroke-width="' + (w * 0.5) + '" stroke-dasharray="' + dash + '"/></svg>'; }
+    var LEGEND = [
+      [railSw('#f1f1ec', 4, '8 8'), 'Shinkansen'],
+      [railSw('#b4b4ae', 3, '6 6'), 'JR lines'],
+      [railSw('#6fd13f', 4, '8 8'), 'Yamanote Line'],
+      [railSw('#f0463c', 4, '8 8'), 'Chuo Line'],
+      [railSw('#8f8f89', 2, '4 4'), 'Private &amp; subway lines (zoom in)'],
+      ['<svg viewBox="0 0 26 12" aria-hidden="true"><line x1="0" y1="6" x2="26" y2="6" stroke="#4a2a05" stroke-width="6.4"/><line x1="0" y1="6" x2="26" y2="6" stroke="#f5a623" stroke-width="4"/></svg>', 'Expressways'],
+      ['<svg viewBox="0 0 26 12" aria-hidden="true"><line x1="0" y1="6" x2="26" y2="6" stroke="#cdb27a" stroke-width="1.2" stroke-dasharray="2 4" stroke-linecap="round" opacity="0.8"/></svg>', 'Prefecture borders'],
+      ['<span style="display:inline-block;width:26px;text-align:center"><span class="bm-air-mark" style="position:static;display:inline-flex;width:16px;height:16px;transform:none;vertical-align:middle"><svg viewBox="0 0 24 24" style="width:10px;height:10px"><path d="M12 2L14 9L22 13V15L14 13L13 19L16 21V22L12 21L8 22V21L11 19L10 13L2 15V13L10 9Z" fill="#2a2012"/></svg></span></span>', 'Airports'],
+      ['<span style="display:inline-block;width:26px;text-align:center"><span style="display:inline-block;width:5px;height:5px;border-radius:50%;background:#ecdcae"></span></span>', 'Stations named on shrine pages (zoom in)']
+    ];
+    var panel, btn, curLabel;
+    var Ctl = L.Control.extend({
+      options: { position: 'topright' },
+      onAdd: function() {
+        var wrap = L.DomUtil.create('div', 'leaflet-control bm-switch');
+        L.DomEvent.disableClickPropagation(wrap); L.DomEvent.disableScrollPropagation(wrap);
+        wrap.innerHTML =
+          '<button type="button" class="bm-switch-btn" aria-haspopup="true" aria-expanded="false" aria-label="Map type" translate="no" lang="en">' + ICON + '<span class="bm-cur"></span></button>' +
+          '<div class="bm-switch-panel" role="menu" aria-label="Map type" translate="no" lang="en" hidden>' +
+          MODES.map(function(m){ return '<button type="button" class="bm-opt" role="menuitemradio" aria-checked="false" data-mode="' + m.id + '">' + m.name + '<span class="bm-opt-desc">' + m.desc + '</span></button>'; }).join('') +
+          '<div class="bm-legend" hidden>' + LEGEND.map(function(r){ return '<div class="bm-legend-row">' + r[0] + '<span>' + r[1] + '</span></div>'; }).join('') + '</div></div>';
+        btn = wrap.querySelector('.bm-switch-btn'); panel = wrap.querySelector('.bm-switch-panel'); curLabel = wrap.querySelector('.bm-cur');
+        btn.addEventListener('click', function(){ var open = panel.hasAttribute('hidden'); if (open) panel.removeAttribute('hidden'); else panel.setAttribute('hidden', ''); btn.setAttribute('aria-expanded', String(open)); });
+        panel.addEventListener('click', function(e){
+          var b = e.target.closest('.bm-opt'); if (!b) return;
+          setMode(b.getAttribute('data-mode'), {}); panel.setAttribute('hidden', ''); btn.setAttribute('aria-expanded', 'false');
+        });
+        document.addEventListener('click', function(e){ if (!wrap.contains(e.target) && !panel.hasAttribute('hidden')) { panel.setAttribute('hidden', ''); btn.setAttribute('aria-expanded', 'false'); } });
+        document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !panel.hasAttribute('hidden')) { panel.setAttribute('hidden', ''); btn.setAttribute('aria-expanded', 'false'); btn.focus(); } });
+        return wrap;
+      }
+    });
+    new Ctl().addTo(map);
+    function syncUI() {
+      if (!panel) return;
+      curLabel.textContent = MODES.filter(function(m){ return m.id === mode; })[0].name;
+      panel.querySelectorAll('.bm-opt').forEach(function(b){ b.setAttribute('aria-checked', String(b.getAttribute('data-mode') === mode)); });
+      var lg = panel.querySelector('.bm-legend'); if (mode === 'access') lg.removeAttribute('hidden'); else lg.setAttribute('hidden', '');
+    }
+
+    function clearAll() {
+      [simpleGroup, accessGroup, prefGroup, townGroup, airGroup, staGroup].forEach(function(g){ if (map.hasLayer(g)) map.removeLayer(g); });
+      if (map.hasLayer(detailedTiles)) map.removeLayer(detailedTiles);
+    }
+    function setMode(next, opts) {
+      opts = opts || {};
+      if (next === mode) return;
+      var my = ++token; mode = next; syncUI();
+      clearAll();
+      if (next === 'detailed') {
+        container.classList.remove('bm-vector'); map.addLayer(detailedTiles); detailedTiles.bringToBack();
+        if (opts.auto) say('Switched to the Detailed map to zoom in closer.');
+        return;
+      }
+      container.classList.add('bm-vector');
+      // Detailedで上限より寄っていた時にSimple／Accessを選んだら、上限まで引いてから切り替える（すぐDetailedへ戻されないように）
+      if (!opts.auto && map.getZoom() > BASE_MAX_ZOOM) map.setZoom(BASE_MAX_ZOOM, { animate: false });
+      var jobs = [loadSimple()]; if (next === 'access') jobs.push(loadAccess());
+      Promise.all(jobs).then(function(){
+        if (my !== token) return;
+        map.addLayer(simpleGroup); map.addLayer(prefGroup); map.addLayer(townGroup);
+        if (next === 'access') {
+          map.addLayer(accessGroup); map.addLayer(airGroup); map.addLayer(staGroup);
+          Object.keys(accessKinds).forEach(function(k){ restyle(k, map.getZoom()); });
+          onZoom();
+        }
+        if (map.getZoom() > BASE_MAX_ZOOM + 0.001) { setMode('detailed', { auto: true }); return; }
+        scheduleLayout(); setTimeout(layoutLabels, 150);
+      }).catch(function(){ if (my === token) { mode = null; setMode('detailed', {}); say('The simple map could not be loaded. Showing the Detailed map.'); } });
+    }
+    map.on('zoom', onZoom);
+    map.on('moveend zoomend layeradd layerremove', scheduleLayout);
+    return { setMode: setMode, getMode: function(){ return mode; }, maxZoom: BASE_MAX_ZOOM, relayout: scheduleLayout,
+             capFly: function(o){ if (mode !== 'detailed' && (o.maxZoom === undefined || o.maxZoom > BASE_MAX_ZOOM)) o.maxZoom = BASE_MAX_ZOOM; return o; } };
+  }
+
+  fetch('../assets/shrines-overseas-de.json')
+    .then(function(res){ return res.json(); })
+    .then(function(shrines){
+      // scrollWheelZoom:false で開始し、ページスクロールで地図の上を通過した
+      // 最初の一撃だけ誤ズームを防ぐ。ただしその後は地図をスクロール操作で
+      // 触りたいという本人要望があるため、地図上でのスクロールがいったん
+      // 止まった時点（＝勢いで通過し終えたと判断できる時点）で自動的に
+      // scrollWheelZoomを有効化する（本人指摘・2026-09-08）。
+      map = L.map('shrine-map', { center: [36.0,136.5], zoom: 5, scrollWheelZoom: false, maxZoom: 18 });
+      (function(){
+        var mapEl = document.getElementById('shrine-map');
+        var armTimer = null;
+        function arm() {
+          map.scrollWheelZoom.enable();
+          mapEl.removeEventListener('wheel', onWheel);
+        }
+        function onWheel() {
+          clearTimeout(armTimer);
+          armTimer = setTimeout(arm, 500);
+        }
+        mapEl.addEventListener('wheel', onWheel, { passive: true });
+      })();
+      // 依頼BS：従来の地理院タイルは「Detailed」として残す（最初はSimple。下のbasemap.setMode()で出す）
+      var detailedTiles = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', {
+        attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>',
+        maxZoom: 18
+      });
+      var basemap = initBasemaps(map, detailedTiles);
+      flyCap = basemap.capFly;
+      // 依頼CA-3（2026-10-23）：マーカーを押してポップアップが開いたら、右のリストをその社の行へ追わせ、選択中の色を付ける。閉じたら外す。
+      // 演出（依頼BUの追従）の途中で押した時は、演出のスクロールの追従を止める（今の「人が触ったら止める」と同じ）
+      map.on('popupopen', function(e){
+        var src = e.popup && e.popup._source;
+        var entry = markerList.filter(function(i){ return i.marker === src; })[0];
+        if (!entry) return;
+        selectedKey = shrineKey(entry.shrine);
+        var row = applySelection();
+        if (revealControl && revealControl.stopFollow) revealControl.stopFollow();
+        if (row && listPickKey !== selectedKey) scrollListToRow(row);
+        listPickKey = null;
+      });
+      map.on('popupclose', function(){ selectedKey = null; applySelection(); });
+      // 実行順F（依頼P-2・2026-09-13）：地図の何もない場所をクリックしたら
+      // エリアの囲いを解除する（囲い自体のクリックはstopPropagationしてあるので
+      // ここには来ない）
+      map.on('click', function(){ clearAreaEnclosure(); });
+      // 社を指定して地図を開く口（本人指定・2026-09-12・実装キュー依頼C／
+      // 2026-09-13・依頼Hで識別子を?shrine=<県>|<名前>に変更）：
+      // 地域ページ／個別ページの「次の一社」カードから遷移してきた場合、
+      // その社を選択済みの状態で開く。一致しなければ
+      // （まだ地図のデータに載っていない社を指す場合など）通常どおり全体を表示する。
+      // ⚠️同名の社が複数存在する（住吉神社3社・吉備津神社2社など）ため、
+      // 名前だけの一致では区別できない→県|名前で判定する。旧形式（名前のみ）の
+      // リンクが万一残っていた場合は、名前だけでの一致にフォールバックする。
+      var wantedShrineParam = new URLSearchParams(location.search).get('shrine');
+      var focusedShrine = null;
+      if (wantedShrineParam) {
+        var sepIndex = wantedShrineParam.indexOf('|');
+        if (sepIndex !== -1) {
+          var wantedPref = wantedShrineParam.slice(0, sepIndex);
+          var wantedName = wantedShrineParam.slice(sepIndex + 1);
+          focusedShrine = shrines.filter(function(s){ return s.pref === wantedPref && s.name === wantedName; })[0] || null;
+        } else {
+          focusedShrine = shrines.filter(function(s){ return s.name === wantedShrineParam; })[0] || null;
+        }
+      }
+      // 依頼AH-7（2026-09-20・本人確認＝演出後は5タグ全部表示のまま）：
+      // ?shrine=直リンクでない限り、神宮→大社→一宮→（ズーム開始）二宮→名社の
+      // 順で0.5秒おきに積み上げる。
+      // ⚠️マーカー生成より前にactiveFiltersを空にしておく必要があるため、
+      // ここで判定してから下のshrines.forEachへ入る
+      // 🔴2026-09-20改訂（本人指定）：以前は`sessionStorage`の`kantoZoomShown`
+      // フラグで「1セッション（タブ）に1回だけ」に制限していたが、この
+      // セッション管理がブラウザ仕様（新規タブへの引き継ぎ等）と絡んで
+      // 「違うブラウザ・タブなのに演出が再生されない」という混乱を繰り返し
+      // 招いたため撤廃。ページを開くたび、毎回再生する
+      // 🔴2026-09-30改訂（本人指摘）：↑の「毎回」が行き過ぎていた。詳細ページ・
+      // エリアページの「← 地図に戻る」（?shrine=も?tags=も付かない素の
+      // map.html遷移）でも毎回この演出が再生されてしまい、そのたびに日本全体
+      // →東京へのズームがやり直される不具合だった。この演出はオープニング
+      // （opening-intro.html）の「地図へ進む」ボタンを経由した時だけ再生すれば
+      // よいため、そちらが付与する?from=introの有無で判定するよう変更
+      var reducedMotionForReveal = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var cameFromIntro = new URLSearchParams(location.search).get('from') === 'intro';
+      var isFirstReveal = cameFromIntro && !wantedShrineParam;
+      // 🆕2026-09-30（本人指摘）：オープニング経由でも?shrine=直リンクでも
+      // ?tags=直リンクでもない場合（＝詳細ページ・エリアページから「← 地図に
+      // 戻る」で来た場合）は、離れる直前にsaveMapViewState()が保存しておいた
+      // ズーム位置・表示タグへ復元する。保存が無ければ（このタブで初めて
+      // map.htmlを開いた等）何もせず、既存どおり日本全体表示にフォールバックする
+      var restoredView = null;
+      if (!isFirstReveal && !wantedShrineParam && !urlTags) {
+        try {
+          var savedRaw = sessionStorage.getItem(MAP_VIEW_STORAGE_KEY);
+          if (savedRaw) {
+            var saved = JSON.parse(savedRaw);
+            if (saved && typeof saved.lat === 'number' && typeof saved.lng === 'number' && typeof saved.zoom === 'number') {
+              restoredView = saved;
+              var restoredTags = Array.isArray(saved.tags) ? saved.tags.filter(function(t){ return TAG_ORDER.indexOf(t) !== -1; }) : [];
+              if (restoredTags.length) {
+                activeFilters = new Set(restoredTags);
+                renderFilterButtons();
+                renderShrineDropdown();
+              }
+            }
+          }
+        } catch (err) {}
+      }
+      if (isFirstReveal) {
+        if (reducedMotionForReveal) {
+          // reduced-motion時は演出せず、最初から最終状態（全5タグ）で表示する
+          TAG_ORDER.forEach(function(t){ activeFilters.add(t); });
+        } else {
+          activeFilters.clear(); // 段階0＝0件から始める
+        }
+        // タグボタン・ドロップダウンは初期化時に3タグ状態で一度描画済みなので、
+        // ここで変更後のactiveFiltersに合わせて描き直しておく（段階1が始まる
+        // 0.5秒後まで見た目が3タグ有効のまま残らないように）
+        renderFilterButtons();
+        renderShrineDropdown();
+      }
+      // 依頼BS：最初に出す地図＝Simple（選んだ地図は覚えない）。「← 地図に戻る」で復元する表示がSimpleで寄れる上限より
+      // 寄っていた場合だけ、その表示をそのまま見せるためDetailedで始める
+      basemap.setMode(restoredView && restoredView.zoom > basemap.maxZoom ? 'detailed' : 'simple');
+      var bounds = [];
+      shrines.forEach(function(s){ NAME_COUNT[s.name] = (NAME_COUNT[s.name] || 0) + 1; });   // 依頼CA-1：同名の社を見分けるため先に数える
+      shrines.forEach(function(s){
+        var initialTag = activeTopTag(s.tags);
+        var marker = L.marker([s.lat, s.lng], { icon: getIcon(initialTag, shrineHasDetail(s)), zIndexOffset: markerZIndex(initialTag) })
+          .bindPopup(buildPopupContent(s), { className: 'shrine-popup' });
+        if (passesFilter(s)) {
+          marker.addTo(map);
+          if (marker._icon) marker._icon.dataset.name = shrineName(s);
+        }
+        markerList.push({ marker: marker, shrine: s, _iconTag: initialTag });
+        bounds.push([s.lat, s.lng]);
+      });
+      updateStats();
+      renderSidebarList();
+      // 依頼BS（2026-10-16）：地図の入れ物の大きさが0のまま30回待ち切った時（ページが隠れた状態で読み込まれた等）は、
+      // 大きさ0のままfitBoundsすると最大ズーム（18）の見当違いの場所に飛ぶ→従来の地図でも壊れた表示になり、
+      // Simple／Accessでは上限超えでDetailedに切り替わってしまう。大きさが0の時は日本全体の初期位置のままにして、
+      // 大きさが決まった最初の時に1度だけ全体表示に合わせ直す
+      function fitWhenReady(attempts) {
+        attempts = attempts || 0;
+        map.invalidateSize();
+        var size = map.getSize();
+        if (size.x === 0 || size.y === 0) {
+          if (attempts >= 30 && !focusedShrine && !restoredView) {
+            map.setView([36.0, 136.5], 5, { animate: false });
+            map.once('resize', function(){ map.fitBounds(bounds, { padding: [30,30], maxZoom: 7, animate: false }); });
+            if (window.ResizeObserver) {
+              var ro = new ResizeObserver(function(){ if (map.getSize().x > 0) { ro.disconnect(); map.invalidateSize(); } });
+              ro.observe(map.getContainer());
+            }
+            return;
+          }
+        }
+        if ((size.x > 0 && size.y > 0) || attempts >= 30) {
+          if (focusedShrine) {
+            focusShrine(focusedShrine);
+          } else if (restoredView) {
+            map.setView([restoredView.lat, restoredView.lng], restoredView.zoom);
+          } else {
+            // 依頼BS（2026-10-16）：maxZoom:7＝日本全体を収める表示は、画面がどれだけ広くても7を超えない。
+            // ページが隠れた状態で読み込まれた時など、入れ物の大きさが異常な値の瞬間にfitBoundsが走ると、
+            // 最大ズーム（18）の見当違いの場所に飛ぶことがあった（本番の最初の読み込みで1度起きた）→上限で防ぐ
+            map.fitBounds(bounds, { padding: [30,30], maxZoom: 7 });
+            if (isFirstReveal) {
+              triggerReveal(reducedMotionForReveal);
+            }
+          }
+        } else {
+          requestAnimationFrame(function(){ fitWhenReady(attempts + 1); });
+        }
+      }
+      fitWhenReady();
+    });
+})();
+</script>
+<script async="" data-goatcounter="https://chiyonomori.goatcounter.com/count" src="//gc.zgo.at/count.js"></script></body>
+</html>

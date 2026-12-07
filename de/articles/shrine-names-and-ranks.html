@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+
+<html lang="de">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Schreinnamen und Schreinränge: Jinja, Jingu, Taisha — Chiyo no Mori</title>
+<link href="../../assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+<style>
+  /* design-lab/articles/shrine-names-and-ranks.html — 実装キュー依頼CC（2026-10-24）：基礎の先の記事の1本目。
+     原稿＝記事原稿_社号と社格.md（本人OK済み）。✅・⏳・出典の括弧・確認の節はページに出さない。
+     【地域】の4か所は <!-- region: kansai (n/4) --> の目印（大阪・京都版が入った時に探す）。7の表は <tbody data-region="…"> で段に分けてある。 */
+
+  /* design-lab/articles/torii-and-grounds.html — 実装キュー依頼N-3：
+     記事9本を4本に合併したうちの1本。旧9枚のうち、この記事に統合された
+     元記事の見出しはh2のまま節として残し（元がh2だった格式内部の小見出しは
+     h3へ1段階下げてある）、接続部に.article-bridgeで橋渡しの1文を入れている。 */
+  :root {
+    --bg-body: #1a1209;
+    --gold: #f5d08a;
+    --gold-glow-rgb: 245,180,60;
+    --gold-muted: #907040;
+    --border-4: #6a5030;
+    --tan-text: #ddd0a0;
+    --tan-text-2: #c9b98a;   /* 依頼BT-1（2026-10-18）：未定義のままだとKo-fiリンクとプライバシーの行が親の色（#6a5030・コントラスト約2.5:1）になり読めなかった。定義のあるページ（川勾神社など）と同じ値（約9.5:1） */
+    --dur-base: .3s;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg-body); color: var(--tan-text);
+    font-family: -apple-system, 'Hiragino Kaku Gothic ProN', sans-serif;
+    line-height: 1.6;
+  }
+  a { color: var(--gold); }
+
+  .back-link {
+    position: fixed; top: 16px; left: 16px; z-index: 10;
+    font-size: 12px; color: var(--tan-text); text-decoration: none;
+    background: rgba(0,0,0,0.4); padding: 6px 12px; border-radius: 20px;
+    border: 1px solid var(--border-4);
+  }
+  .lang-toggle { position: fixed; top: 16px; right: 16px; z-index: 10; display: flex; gap: 4px; }
+  .lang-btn {
+    font-size: 11px; letter-spacing: 0.05em; padding: 6px 12px; border-radius: 20px;
+    border: 1px solid var(--border-4); background: rgba(0,0,0,0.4); color: var(--tan-text);
+    cursor: pointer; font-family: inherit;
+  }
+  .lang-btn.active { background: rgba(var(--gold-glow-rgb),0.22); border-color: var(--gold); color: var(--gold); }
+
+  .article-hero {
+    padding: 110px 6vw 48px; max-width: 760px; margin: 0 auto;
+  }
+
+  .article-eyebrow { display: block; font-size: 12px; letter-spacing: 0.2em; color: var(--gold); opacity: 0.8; margin-bottom: 10px; text-transform: uppercase; }
+  .article-title {
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+    font-size: clamp(24px, 4vw, 34px); color: var(--gold); margin: 0 0 18px; line-height: 1.5;
+  }
+  .article-lead { font-size: 14px; line-height: 2; color: var(--tan-text); opacity: 0.92; margin: 0; }
+
+  .article-body { max-width: 700px; margin: 0 auto; padding: 0 24px 20px; font-size: 14px; }
+  .article-body h2 {
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+    font-size: 19px; color: var(--gold); margin: 48px 0 14px; letter-spacing: 0.02em;
+    border-left: 3px solid rgba(var(--gold-glow-rgb),0.55); padding-left: 12px;
+  }
+  .article-body h3 { font-size: 14px; color: var(--gold); opacity: 0.9; margin: 30px 0 10px; letter-spacing: 0.05em; }
+  .article-body p { line-height: 2.05; opacity: 0.9; margin: 0 0 16px; }
+  .article-body ul, .article-body ol { margin: 0 0 16px; padding-left: 1.3em; }
+  .article-body li { line-height: 1.95; opacity: 0.9; margin-bottom: 12px; }
+  .article-body strong { color: var(--tan-text); opacity: 1; font-weight: 700; }
+  .article-body code { background: rgba(255,255,255,0.08); padding: 1px 5px; border-radius: 3px; font-size: 0.92em; }
+  .article-note { font-size: 12px; line-height: 1.9; color: var(--tan-text); opacity: 0.6; border-top: 1px solid var(--border-4); padding-top: 10px; margin: 0 0 20px; }
+  .article-bridge { font-size: 13px; line-height: 1.9; color: var(--gold-muted); font-style: italic; margin: 8px 0 32px; }
+
+  .table-wrap { overflow-x: auto; margin: 0 0 8px; }
+  .article-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .article-table th, .article-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border-4); vertical-align: top; line-height: 1.7; }
+  .article-table th { color: var(--gold); font-weight: 600; opacity: 0.85; white-space: nowrap; }
+  .article-table td:first-child { white-space: nowrap; color: var(--gold); opacity: 0.9; }
+
+  .article-nav {
+    max-width: 700px; margin: 40px auto 0; padding: 0 24px;
+    display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .article-nav a {
+    flex: 1; min-width: 220px; text-decoration: none; font-size: 12px; line-height: 1.8;
+    border: 1px solid var(--border-4); border-radius: 3px; padding: 14px 16px;
+    background: rgba(255,255,255,0.02); color: var(--tan-text); opacity: 0.85;
+    transition: background var(--dur-base) ease;
+  }
+  .article-nav a:hover { background: rgba(var(--gold-glow-rgb),0.06); }
+  .article-nav-next { text-align: right; }
+  .article-nav-label { display: block; font-size: 10px; letter-spacing: 0.12em; color: var(--gold); opacity: 0.75; margin-bottom: 6px; }
+
+  .page-footer { text-align: center; padding: 56px 24px 44px; margin-top: 20px; font-size: 11px; color: var(--border-4); }
+  /* 依頼💰収益-8 C（2026-10-19）：フッターの「支援する理由の1文」とプライバシーの行が`.page-footer`の色（#6a5030・約2.5:1）で読めなかった。
+     #a89c78（約6.8:1）に。リンクは明るい色（#c9b98a・約9.5:1）＋下線で、文と見分ける。サイト名の行は控えめなまま */
+  .footer-privacy { color: #a89c78; }
+  .tip-glyph { width: 1.1em; height: 1.1em; vertical-align: -0.15em; margin-right: 0.15em; }
+
+
+  html { scroll-padding-top: 70px; }
+  .article-body h3 { margin-top: 30px; }
+  .article-body a { text-underline-offset: 2px; text-decoration-color: rgba(245,208,138,0.45); }
+  .article-body a:hover { text-decoration-color: var(--gold); }
+  .article-eyebrow a { color: inherit; text-decoration: none; }
+  .article-eyebrow a:hover { text-decoration: underline; }
+
+  /* 依頼CC・CD（2026-10-24）：基礎の先の記事。基礎4本の固定の一覧は置かない（4本は「基礎」の鎖。ここは鎖の外） */
+  .article-hero { padding-top: 100px; }
+  .article-table td:first-child { white-space: normal; }
+  .article-table td .cell-label { display: none; }
+  .table-wrap { margin-bottom: 18px; }
+
+  /* 狭い画面（375px）：横にはみ出す表は、1行を1枚のカードにして縦に積む。見出しは各セルの上に小さく出す */
+  @media (max-width: 600px) {
+    .article-hero { padding: 84px 6vw 28px; }
+    .stack-table, .stack-table tbody, .stack-table tr, .stack-table td { display: block; width: 100%; }
+    .stack-table thead { display: none; }
+    .stack-table tr { border: 1px solid var(--border-4); border-radius: 4px; padding: 6px 12px 8px; margin: 0 0 10px; background: rgba(255,255,255,0.02); }
+    .stack-table td { border: none; padding: 5px 0 2px; }
+    .stack-table td:first-child { color: var(--gold); font-weight: 600; font-size: 14px; padding-bottom: 4px; border-bottom: 1px solid rgba(106,80,48,0.6); margin-bottom: 4px; }
+    .stack-table td .cell-label { display: block; font-size: 10.5px; letter-spacing: 0.08em; color: var(--gold-muted); margin-bottom: 1px; text-transform: none; }
+    .article-table th { white-space: normal; }
+  }
+
+  .mistakes { border: 1px solid var(--border-4); border-left: 3px solid rgba(var(--gold-glow-rgb),0.55); border-radius: 3px; background: rgba(255,255,255,0.02); padding: 14px 20px 4px; margin: 0 0 24px; }
+  .mistakes ul { padding-left: 1.1em; margin: 0; }
+  .mistakes li { margin-bottom: 10px; }
+
+  .article-deeper { margin: 6px 0 26px; font-size: 13.5px; }
+
+  .diagram { margin: 28px 0 34px; }
+  .diagram-title { font-size: 13.5px; letter-spacing: 0.08em; color: var(--gold-muted); margin: 0 0 14px; text-align: center; }
+  .diagram-svg-wrap { display: flex; justify-content: center; }
+  .diagram-svg-wrap svg { width: 100%; max-width: 540px; height: auto; display: block; }
+  .diagram-note { font-size: 12.5px; color: var(--gold-muted); text-align: center; margin: 12px 0 0; line-height: 1.7; }
+
+  /* 図の中の色（文字は <text data-en> に置き、言語を切り替える。画像には焼き込まない） */
+  .dg-box { fill: rgba(245,208,138,0.05); stroke: #6a5030; stroke-width: 1.2; }
+  .dg-box-strong { fill: rgba(245,208,138,0.30); stroke: #f5d08a; stroke-width: 1.4; }
+  .dg-outer { fill: rgba(245,208,138,0.04); stroke: #907040; stroke-width: 1.4; }
+  .dg-t { fill: #f5d08a; font-size: 12px; font-weight: 700; }
+  .dg-tm { fill: #f5d08a; font-size: 11px; font-weight: 700; }
+  .dg-s { fill: #ddd0a0; font-size: 9.5px; opacity: 0.85; }
+  .dg-n { fill: #c9b98a; font-size: 10.5px; }
+  .dg-axis { stroke: #907040; stroke-width: 1; fill: none; }
+  .dg-tick { fill: #c9b98a; font-size: 9.5px; }
+  .dg-bar { fill: rgba(245,208,138,0.30); stroke: #f5d08a; stroke-width: 1.2; }
+  .dg-bar-open { fill: rgba(245,208,138,0.10); stroke: #f5d08a; stroke-width: 1.2; stroke-dasharray: 3 2.5; }
+  .dg-line { stroke: #f5d08a; stroke-width: 1.6; }
+  .dg-dot { fill: #f5d08a; stroke: #1a1209; stroke-width: 1.5; }
+  .dg-dot-none { fill: #1a1209; stroke: #f5d08a; stroke-width: 1.6; }
+  .dg-hikawa { fill: #ddd0a0; font-size: 10.5px; }
+  .dg-hikawa-none { fill: #c9b98a; font-size: 10.5px; font-style: italic; }
+
+  /* 地図の一宮の図（東京のまわり） */
+  .ichi-map { margin: 22px 0 26px; }
+  .ichi-map svg { width: 100%; max-width: 540px; height: auto; display: block; margin: 0 auto; }
+  .im-land { fill: #2a1f12; stroke: #907040; stroke-width: 0.9; stroke-linejoin: round; }
+  .im-pref { fill: none; stroke: #6a5030; stroke-width: 0.7; stroke-linejoin: round; }
+  .im-label { fill: #c9b98a; font-size: 9.5px; }
+  .im-tokyo { fill: #f5d08a; font-size: 9.5px; font-weight: 700; }
+
+</style>
+<link href="https://nocta-works.github.io/chiyonomori/de/articles/shrine-names-and-ranks.html" rel="canonical"/><link href="https://nocta-works.github.io/chiyonomori/articles/shrine-names-and-ranks.html" hreflang="en" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/ja/articles/shrine-names-and-ranks.html" hreflang="ja" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/de/articles/shrine-names-and-ranks.html" hreflang="de" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/articles/shrine-names-and-ranks.html" hreflang="x-default" rel="alternate"/><meta content="Warum manche Schreine Jingu oder Taisha heißen und wie ein einziger Schrein Bezeichnungen aus 927, dem Mittelalter, 1871 und heute trägt – fünf Schichten von Rang und Titel." name="description"/><meta content="article" property="og:type"/><meta content="Chiyo no Mori" property="og:site_name"/><meta content="Schreinnamen und Schreinränge: Jinja, Jingu, Taisha — Chiyo no Mori" property="og:title"/><meta content="Warum manche Schreine Jingu oder Taisha heißen und wie ein einziger Schrein Bezeichnungen aus 927, dem Mittelalter, 1871 und heute trägt – fünf Schichten von Rang und Titel." property="og:description"/><meta content="https://nocta-works.github.io/chiyonomori/de/articles/shrine-names-and-ranks.html" property="og:url"/><meta content="https://nocta-works.github.io/chiyonomori/assets/og/shrine-names-and-ranks.jpg" property="og:image"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta content="Schreinnamen und Schreinränge: Jinja, Jingu, Taisha — Chiyo no Mori" property="og:image:alt"/><meta content="de_DE" property="og:locale"/><meta content="en_US" property="og:locale:alternate"/><meta content="summary_large_image" name="twitter:card"/><meta content="Schreinnamen und Schreinränge: Jinja, Jingu, Taisha — Chiyo no Mori" name="twitter:title"/><meta content="Warum manche Schreine Jingu oder Taisha heißen und wie ein einziger Schrein Bezeichnungen aus 927, dem Mittelalter, 1871 und heute trägt – fünf Schichten von Rang und Titel." name="twitter:description"/><meta content="https://nocta-works.github.io/chiyonomori/assets/og/shrine-names-and-ranks.jpg" name="twitter:image"/><style>
+  /* 依頼BP-2：共有のボタン（外部の部品は使わない） */
+  .share-row { max-width: 860px; margin: 56px auto 0; padding: 0 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .share-label { font-size: 11px; letter-spacing: 0.14em; color: var(--gold); opacity: 0.75; margin-right: 6px; }
+  .share-btn { font: inherit; font-size: 12px; letter-spacing: 0.04em; padding: 8px 16px; border-radius: 20px;
+    border: 1px solid var(--border-4); background: transparent; color: var(--tan-text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+  .share-btn:hover, .share-btn:focus-visible { border-color: var(--gold); color: var(--gold); outline: none; }
+  .share-btn[hidden] { display: none; }
+  /* 💰収益-9：共有の行の直後の「理由の文＋Ko-fiのボタン」。形・大きさは共有ボタンと同じ。文字色は金（塗りつぶしにしない）。スマホは高さ44px以上 */
+  .kofi-row { max-width: 860px; margin: 14px auto 0; padding: 0 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+  .kofi-reason { flex: 1 1 260px; margin: 0; font-size: 13px; line-height: 1.7; color: var(--tan-text); }
+  .kofi-row .kofi-btn { color: var(--gold); border-color: rgba(245,208,138,0.55); font-size: 12.5px; }
+  .kofi-row .kofi-btn:hover, .kofi-row .kofi-btn:focus-visible { border-color: var(--gold); background: rgba(245,208,138,0.08); }
+  .kofi-row .tip-glyph { width: 1.1em; height: 1.1em; margin-right: 0.45em; flex-shrink: 0; }
+  @media (max-width: 640px), (pointer: coarse) { .kofi-row .kofi-btn { min-height: 44px; box-sizing: border-box; } }   /* スマホは縦も横も（横向きは幅が640pxを超えるので、タッチの端末でも） */
+</style><style>
+  .site-bar { position: fixed; top: 10px; left: 12px; z-index: 11; display: flex; align-items: stretch; gap: 4px; max-width: calc(100% - 24px); }
+  .site-bar a, .site-bar span { min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; padding: 4px 14px;
+    border: 1px solid var(--border-4); border-radius: 24px; background: rgba(0,0,0,0.55); color: var(--tan-text); font-size: 13px; line-height: 1.2; text-decoration: none; text-align: center; white-space: nowrap; }
+  .site-bar a:hover, .site-bar a:focus-visible { border-color: var(--gold); color: var(--gold); }
+  .site-bar .site-bar-area { white-space: normal; min-width: 0; }
+  .site-bar .is-current { background: rgba(60,42,10,0.88); border-color: var(--gold); color: var(--gold); }
+  .lang-toggle { top: 10px; right: 12px; }
+  .lang-toggle .lang-btn { min-height: 44px; min-width: 44px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; text-decoration: none; }
+  @media (max-width: 640px) {
+    .site-bar { left: 8px; max-width: calc(100% - 16px); }
+    .site-bar a, .site-bar span { padding: 4px 11px; font-size: 12.5px; }
+    .lang-toggle { position: absolute; top: 62px; right: 8px; }   /* 狭い幅では帯と1行に収まらないので、言語ボタンは帯の下に置き、ページと一緒に流す */
+  }
+  .share-label, .page-footer { font-size: 12px; }
+  .article-title, .area-name { text-wrap: balance; }
+
+  .article-body, .article-lead { font-size: 16px; }
+  .article-body h3 { font-size: 17px; }
+  .article-nav-label, .article-index-item::before, .beyond-label, .torii-legend-num, .type-family, .rank-count { font-size: 12px; }
+  .article-body .beyond-basics a::before, .stack-table td .cell-label { font-size: 12px; }
+  .article-note, .diagram-note, .tt-feat, .emblem-shrines, .rank-name, .flow-branch { font-size: 13px; }
+  .article-body .beyond-basics a, .article-body .flow-outs li, .article-bridge, .article-table, .article-deeper, .beyond-desc, .flow-step, .torii-legend-row, .tt-name { font-size: 14px; }
+  .stack-table td:first-child { font-size: 15px; }
+  .article-hero { padding-top: 96px; }
+  @media (max-width: 640px) { .article-hero { padding-top: 118px; } }
+</style><noscript><style>.section,.photo-block{opacity:1!important;transform:none!important}</style></noscript><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Chiyo no Mori", "item": "https://nocta-works.github.io/chiyonomori/de/"}, {"@type": "ListItem", "position": 2, "name": "Schreinnamen und Schreinränge: Jinja, Jingu, Taisha und Bezeichnungen aus tausend Jahren", "item": "https://nocta-works.github.io/chiyonomori/de/articles/shrine-names-and-ranks.html"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Schreinnamen und Schreinränge: Jinja, Jingu, Taisha und Bezeichnungen aus tausend Jahren", "description": "Warum manche Schreine Jingu oder Taisha heißen und wie ein einziger Schrein Bezeichnungen aus 927, dem Mittelalter, 1871 und heute trägt – fünf Schichten von Rang und Titel.", "image": "https://nocta-works.github.io/chiyonomori/assets/og/shrine-names-and-ranks.jpg", "inLanguage": "de", "url": "https://nocta-works.github.io/chiyonomori/de/articles/shrine-names-and-ranks.html", "mainEntityOfPage": "https://nocta-works.github.io/chiyonomori/de/articles/shrine-names-and-ranks.html", "publisher": {"@type": "Organization", "name": "Chiyo no Mori", "url": "https://nocta-works.github.io/chiyonomori/de/"}}</script><style>html[lang="de"] { -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 7 3 3; overflow-wrap: break-word; }</style></head>
+<body>
+<nav aria-label="Navigation" class="site-bar"><a class="site-bar-home" data-goatcounter-click="nav-home" href="../index.html">Chiyo no Mori</a><a class="site-bar-area" data-goatcounter-click="nav-area" href="../areas/tokyo.html">Tokio</a><a class="site-bar-map" data-goatcounter-click="nav-map" href="../map.html#mock-app" id="back-link">Karte</a></nav>
+<div class="lang-toggle"><a class="lang-btn" data-goatcounter-click="lang-en" href="https://nocta-works.github.io/chiyonomori/articles/shrine-names-and-ranks.html">EN</a><a class="lang-btn" data-goatcounter-click="lang-ja" href="https://nocta-works.github.io/chiyonomori/ja/articles/shrine-names-and-ranks.html">日本語</a><a class="lang-btn active" data-goatcounter-click="lang-de" href="https://nocta-works.github.io/chiyonomori/de/articles/shrine-names-and-ranks.html">DE</a></div>
+<div class="article-hero">
+<span class="article-eyebrow"><a href="beyond-the-basics.html">Über die Grundlagen hinaus</a><span> · 1</span></span>
+<h1 class="article-title">Schreinnamen und Schreinränge: Jinja, Jingu, Taisha und Bezeichnungen aus tausend Jahren</h1>
+<p class="article-lead">Neben dem Torii steht oft ein Steinpfeiler oder eine Tafel, die neben dem Namen des Schreins mehrere Titel nennt: „Musashi Ichinomiya“, „ehemaliger Kanpei Taisha“, „Chokusaisha“. Beim Hikawa Jinja in Saitama treffen sie alle zu.</p>
+</div>
+<div class="article-body">
+<p><span>Keiner davon wurde auf einmal festgelegt. Ein Verzeichnis, das der kaiserliche Hof 927 zusammenstellte. Eine Rangordnung, die gegen Ende der Heian-Zeit Provinz für Provinz aufgestellt wurde. Ein Fest mit dem Kaiser selbst im Jahr 1868. Ein System staatlicher Schreinränge, das von 1871 bis 1946 bestand. </span><strong>Bezeichnungen aus verschiedenen Epochen liegen auf einem einzigen Schrein wie Sedimentschichten.</strong></p>
+<p>Die Farben dieser Karte (Jingu, Taisha, Ichinomiya, Ninomiya) greifen einige dieser Schichten auf. Dieser Artikel trägt sie nacheinander ab, auch die, die die Karte nicht zeigt.</p>
+<div class="diagram" id="layers-diagram">
+<p class="diagram-title">Fünf Schichten auf einem Schrein – der Fall des Hikawa Jinja</p>
+<div class="diagram-svg-wrap"><svg role="img" viewbox="0 0 340 346" xmlns="http://www.w3.org/2000/svg">
+<line class="dg-axis" x1="6" x2="200" y1="40" y2="40"></line>
+<line class="dg-axis" x1="14" x2="14" y1="36" y2="44"></line>
+<text class="dg-tick" text-anchor="middle" x="14" y="28">927</text>
+<line class="dg-axis" x1="66" x2="66" y1="36" y2="44"></line>
+<text class="dg-tick" text-anchor="middle" x="66" y="28">Späte Heian</text>
+<line class="dg-axis" x1="130" x2="130" y1="36" y2="44"></line>
+<text class="dg-tick" text-anchor="middle" x="130" y="28">1871</text>
+<line class="dg-axis" x1="158" x2="158" y1="36" y2="44"></line>
+<text class="dg-tick" text-anchor="middle" x="158" y="28">1946</text>
+<line class="dg-axis" x1="192" x2="192" y1="36" y2="44"></line>
+<text class="dg-tick" text-anchor="middle" x="192" y="28">Heute</text>
+<text class="dg-tm" x="214" y="22">Hikawa Jinja</text>
+<text class="dg-s" x="214" y="34">Bezeichnung je Schicht</text>
+<text class="dg-tm" x="6" y="64">Schicht 1 · Hofverzeichnis</text>
+<rect class="dg-bar" height="14" rx="3" width="26" x="14" y="70"></rect>
+<line stroke="#6a5030" stroke-dasharray="2 3" stroke-width="1" x1="40" x2="212" y1="77" y2="77"></line>
+<text class="dg-s" x="6" y="98">Shikinaisha, Myojin Taisha</text>
+<text class="dg-tm" x="6" y="122">Schicht 2 · Die 22 Schreine</text>
+<rect class="dg-bar" height="14" rx="3" width="56" x="44" y="128"></rect>
+<line stroke="#6a5030" stroke-dasharray="2 3" stroke-width="1" x1="100" x2="212" y1="135" y2="135"></line>
+<text class="dg-s" x="6" y="156">Besondere Hofschreine (um Kyoto)</text>
+<text class="dg-tm" x="6" y="180">Schicht 3 · Provinz-Rangfolge</text>
+<rect class="dg-bar" height="14" rx="3" width="126" x="66" y="186"></rect>
+<line stroke="#6a5030" stroke-dasharray="2 3" stroke-width="1" x1="192" x2="212" y1="193" y2="193"></line>
+<text class="dg-s" x="6" y="214">Ichinomiya, Soja</text>
+<text class="dg-tm" x="6" y="238">Schicht 4 · Staatliche Ränge</text>
+<rect class="dg-bar" height="14" rx="3" width="28" x="130" y="244"></rect>
+<line stroke="#6a5030" stroke-dasharray="2 3" stroke-width="1" x1="158" x2="212" y1="251" y2="251"></line>
+<text class="dg-s" x="6" y="272">1871–1946 · Kanpeisha, Kokuheisha</text>
+<text class="dg-tm" x="6" y="296">Schicht 5 · Noch in Gebrauch</text>
+<rect class="dg-bar" height="14" rx="3" width="34" x="158" y="302"></rect>
+<line stroke="#6a5030" stroke-dasharray="2 3" stroke-width="1" x1="192" x2="212" y1="309" y2="309"></line>
+<text class="dg-s" x="6" y="330">Chokusaisha, Beppyo-Schreine</text>
+<line class="dg-line" x1="212" x2="212" y1="65" y2="309"></line>
+<circle class="dg-dot" cx="212" cy="77" r="5.5"></circle>
+<text class="dg-hikawa" x="224" y="81">Myojin Taisha</text>
+<circle class="dg-dot-none" cx="212" cy="135" r="5.5"></circle>
+<text class="dg-hikawa-none" x="224" y="139">Nicht unter den 22</text>
+<circle class="dg-dot" cx="212" cy="193" r="5.5"></circle>
+<text class="dg-hikawa" x="224" y="197">Musashi Ichinomiya</text>
+<circle class="dg-dot" cx="212" cy="251" r="5.5"></circle>
+<text class="dg-hikawa" x="224" y="255">Kanpei Taisha</text>
+<circle class="dg-dot" cx="212" cy="309" r="5.5"></circle>
+<text class="dg-hikawa" x="224" y="313">Chokusaisha</text>
+</svg></div>
+<p class="diagram-note">Die waagerechte Achse ist die Zeit (nicht maßstabsgetreu). Die senkrechte Linie ist der Hikawa Jinja in Saitama und zeigt, was er in jeder Schicht ist. Der leere Kreis in Schicht 2 bedeutet, dass er nicht zu den 22 gehört.</p>
+</div>
+<h2 id="suffix">Das Namensende lesen: der Namenszusatz eines Schreins (Shago)</h2>
+<p><span>Der Name eines Schreins besteht aus zwei Teilen: dem </span><strong>Namen</strong><span> selbst, etwa Hikawa oder Kashima, und dem </span><strong>Namenszusatz</strong><span> (Shago) am Ende, etwa Jinja, Jingu oder Taisha. Der Zusatz ist das letzte Wort des Namens und zeigt, um was für einen Schrein es sich handelt.</span></p>
+<div class="table-wrap"><table class="article-table stack-table">
+<thead><tr><th><span>Zusatz</span></th><th><span>Was er anzeigt</span></th></tr></thead>
+<tbody>
+<tr><td><span>Jinja</span></td><td><span class="cell-label">Was er anzeigt</span><span>Der häufigste Zusatz</span></td></tr>
+<tr><td><span>Jingu</span></td><td><span class="cell-label">Was er anzeigt</span><span>Ein Schrein, der mit einer Gottheit der Kaiserfamilie verbunden ist oder in dem ein Kaiser verehrt wird (</span><a href="../../articles/kami-and-classification.html#status">siehe den Grundlagenartikel</a><span>)</span></td></tr>
+<tr><td><span>Taisha</span></td><td><span class="cell-label">Was er anzeigt</span><span>Vor dem Krieg nur der Izumo Taisha. Nach dem Krieg begannen weitere Schreine, ihn zu verwenden (</span><a href="../../articles/kami-and-classification.html#status">siehe den Grundlagenartikel</a><span>)</span></td></tr>
+<tr><td><span>Gu / Miya</span></td><td><span class="cell-label">Was er anzeigt</span><span>Beispiele: Hachimangu, Tenmangu, Toshogu</span></td></tr>
+<tr><td><span>Sha / Yashiro</span></td><td><span class="cell-label">Was er anzeigt</span><span>Kleine Schreine und Schreine auf dem Gelände eines anderen Schreins</span></td></tr>
+</tbody>
+</table></div>
+<p><strong>Im antiken Verzeichnis hießen nur sehr wenige Schreine „Jingu“.</strong><span> Von den rund 2.860 Schreinen im Verzeichnis des Hofes von 927 (Schicht 1, unten) heißen die meisten schlicht „Sha“. Zu den wenigen Jingu gehören </span><strong>Kashima und Katori in der Region Kanto</strong><span>, und beide lassen sich von Tokio aus an einem Tag besuchen.</span></p>
+<h3 id="lost-names">Namen, die verschwunden sind: Myojin und Gongen</h3>
+<p><span>Bis zur Edo-Zeit erhielten Kami oft Titel wie „Daimyojin“, „Gongen“ und „Daibosatsu“ (historische Bezeichnungen für Gottheiten). Gongen und Bosatsu sind buddhistische Wörter; sie entstanden aus der Vorstellung, ein Kami sei ein Buddha in anderer Gestalt (die Verbindung von Shinto und Buddhismus, Shinbutsu shugo; siehe </span><a href="../articles/japan-and-shrines.html#history">Japan und die Schreine</a><span>).</span></p>
+<p><span>Als die Regierung zu Beginn der Meiji-Zeit die Kami von den Buddhas trennte (die staatlich angeordnete Trennung von Shinto und Buddhismus ab 1868), </span><strong>wurden Gongen und Bosatsu und auch Myojin nicht mehr als Titel für Kami verwendet.</strong></p>
+<ul>
+<li><a href="../../shrines/hakone-jinja.html">Hakone Jinja</a><span> war im Mittelalter als „Hakone Gongen“ bekannt, ein heiliger Ort, an dem Shinto und Buddhismus verbunden waren. Nach der Trennung erhielt er seinen heutigen Namen.</span></li>
+<li><span>Der förmliche Name des </span><a href="../../shrines/kanda-myojin.html">Kanda Myojin</a><span> lautet „Kanda Jinja“. Trotzdem nennen die Menschen ihn bis heute „Myojin“.</span></li>
+</ul>
+<p><strong>Wo der Name auf der Tafel vom Namen abweicht, den die Menschen benutzen, wurde der Schrein meist zu dieser Zeit umbenannt.</strong></p>
+<h2 id="layer1">Schicht 1: das Verzeichnis des Hofes (927)</h2>
+<h3 id="shikinaisha">Shikinaisha</h3>
+<p><span>Der Hof der Heian-Zeit stellte ein Verzeichnis der Schreine zusammen, die bei Staatsritualen Opfergaben (Heihaku) erhielten. Es bildet die Bände 9 und 10 des Engishiki, einer Sammlung von Verordnungen, und heißt </span><strong>Jinmyocho</strong><span>, das Schreinverzeichnis des Engishiki. Es wurde 927 fertiggestellt und 967 in Gebrauch genommen.</span></p>
+<p><span>Es führt </span><strong>2.861 Schreine und 3.132 Kami</strong><span>, nach Gottheiten gezählt. Das sind die </span><strong>Shikinaisha</strong><span>, die im Engishiki verzeichneten Schreine.</span></p>
+<ul>
+<li><strong>Nicht verzeichnet zu sein bedeutet nicht, dass ein Schrein neu ist.</strong><span> Viele Schreine, die es damals schon gab, wurden ausgelassen (Shikigesha: nicht im Engishiki verzeichnete Schreine).</span></li>
+<li><span>Über tausend Jahre hinweg sind Schreine umgezogen oder haben ihren Namen gewechselt, und bei manchen Shikinaisha ist unklar, welcher heutige Schrein der wahre Nachfolger ist. Kommen mehrere Schreine als Nachfolger in Betracht, wird jeder von ihnen als </span><strong>Ronsha</strong><span> (möglicher Nachfolger eines im Engishiki verzeichneten Schreins) bezeichnet.</span></li>
+</ul>
+<h3 id="divisions">Vier Abteilungen und eine Sonderklasse</h3>
+<p><span>Die Shikinaisha wurden in zwei Gruppen eingeteilt – je nachdem, </span><strong>wer die Opfergabe darbrachte</strong><span>. Bei den </span><strong>Kanpeisha</strong><span> brachte das Jingikan, das Amt des Hofes für Schreine, die Opfergabe dar; bei den </span><strong>Kokuheisha</strong><span> taten es die Provinzbeamten (Kokushi). Jede Gruppe hatte Taisha und Shosha (historische Rangklassen großer und kleiner Schreine).</span></p>
+<p><span>Aus den Taisha wählte man besonders bedeutende für besondere Gebete in Notzeiten aus. Sie heißen </span><strong>Myojin Taisha</strong><span>.</span></p>
+<ul>
+<li><span>Beispiel: </span><a href="../../shrines/musashi-hikawa-jinja.html">Hikawa Jinja</a><span> ist als Myojin Taisha verzeichnet.</span></li>
+</ul>
+<div class="diagram" id="register-diagram">
+<p class="diagram-title">So ist das Verzeichnis von 927 gegliedert</p>
+<div class="diagram-svg-wrap"><svg role="img" viewbox="0 0 340 304" xmlns="http://www.w3.org/2000/svg">
+<rect class="dg-outer" height="300" rx="10" width="336" x="2" y="2"></rect>
+<text class="dg-t" x="14" y="22">Shikinaisha: im Verzeichnis geführte Schreine</text>
+<text class="dg-s" x="14" y="38">2.861 Schreine · 3.132 Kami</text>
+<rect class="dg-box" height="246" rx="7" width="154" x="12" y="48"></rect>
+<text class="dg-tm" x="22" y="67">Kanpeisha</text>
+<text class="dg-s" x="22" y="81">Vom Hof dargebracht,</text>
+<text class="dg-s" x="22" y="93">Jingikan (Schreinamt)</text>
+<rect class="dg-box" height="110" rx="5" width="134" x="22" y="102"></rect>
+<text class="dg-tm" x="30" y="119">Taisha – groß</text>
+<rect class="dg-box-strong" height="72" rx="4" width="118" x="30" y="130"></rect>
+<text class="dg-tm" text-anchor="middle" x="89" y="152">Myojin Taisha</text>
+<text class="dg-s" text-anchor="middle" x="89" y="169">Für Krisengebete</text>
+<text class="dg-s" text-anchor="middle" x="89" y="181">ausgewählt</text>
+<rect class="dg-box" height="62" rx="5" width="134" x="22" y="222"></rect>
+<text class="dg-tm" text-anchor="middle" x="89" y="257">Shosha – klein</text>
+<rect class="dg-box" height="246" rx="7" width="154" x="174" y="48"></rect>
+<text class="dg-tm" x="184" y="67">Kokuheisha</text>
+<text class="dg-s" x="184" y="81">Dargebracht von den</text>
+<text class="dg-s" x="184" y="93">Provinzbeamten (Kokushi)</text>
+<rect class="dg-box" height="110" rx="5" width="134" x="184" y="102"></rect>
+<text class="dg-tm" x="192" y="119">Taisha – groß</text>
+<rect class="dg-box-strong" height="72" rx="4" width="118" x="192" y="130"></rect>
+<text class="dg-tm" text-anchor="middle" x="251" y="152">Myojin Taisha</text>
+<text class="dg-s" text-anchor="middle" x="251" y="169">Für Krisengebete</text>
+<text class="dg-s" text-anchor="middle" x="251" y="181">ausgewählt</text>
+<rect class="dg-box" height="62" rx="5" width="134" x="184" y="222"></rect>
+<text class="dg-tm" text-anchor="middle" x="251" y="257">Shosha – klein</text>
+</svg></div>
+<p class="diagram-note">Shikinaisha → Kanpeisha oder Kokuheisha → jeweils Taisha oder Shosha → einige der Taisha sind Myojin Taisha.</p>
+</div>
+<h3 id="shinkai">Auch Kami erhielten Ränge: Shinkai</h3>
+<p><span>Der Hof verlieh Kami Ränge, so wie er sie Menschen verlieh. Das nennt man </span><strong>Shinkai</strong><span>, den Hofrang eines Kami. Manche Kami stiegen bis zum </span><strong>Shoichii</strong><span> (höchster Hofrang) auf, derselben höchsten Stufe, die auch Menschen erreichen konnten.</span></p>
+<p>Die roten Banner an Inari-Schreinen mit der Aufschrift „Shoichii Inari Daimyojin“ sind ein Überbleibsel davon.</p>
+<!-- region: kansai (1/4) 神階：大阪・京都版が入ったら、ここに伏見稲荷大社が942年に正一位を受けた例を足せる（その時に公式で確認）。 -->
+<h2 id="layer2">Schicht 2: die 22 Schreine, auf die sich der Hof stützte (Heian- bis Muromachi-Zeit)</h2>
+<p><span>Ab der Mitte der Heian-Zeit wählte der Hof nach und nach Schreine aus, denen er besondere Opfergaben darbrachte, für Regengebete und in Zeiten von Katastrophen. Die Zahl wuchs allmählich, bis sie 22 erreichte; deshalb heißen sie die </span><strong>Zweiundzwanzig Schreine (Nijuni-sha)</strong><span>. Der Brauch blieb bis zur späteren Muromachi-Zeit ein höfisches Ritual.</span></p>
+<p><strong>Mit Ausnahme von Ise liegen alle 22 rund um Kyoto, in Kyoto, Nara, Osaka, Shiga und Hyogo. In der Region Kanto gibt es keinen einzigen.</strong><span> Das System bestand darin, dass die Hauptstadt sich auf die Schreine in ihrer Nähe stützte.</span></p>
+<!-- region: kansai (2/4) 二十二社の書き方：今の地図（関東・東海）では二十二社は伊勢しか出ない。大阪・京都版が入ったら、この節は「地図で見ると京都の周りに固まる」に書き換え、地図への道を付ける（二十二社のタグを作るかは、その時に決める）。 -->
+<h2 id="layer3">Schicht 3: eine Rangordnung nach Provinzen (ab dem Ende der Heian-Zeit)</h2>
+<h3 id="ichinomiya">Ichinomiya</h3>
+<p><span>Der traditionell als ranghöchster geltende Schrein einer Provinz ist der </span><strong>Ichinomiya</strong><span>, und der darauf folgende ist der Ninomiya (</span><a href="../../articles/kami-and-classification.html#ichinomiya">siehe den Grundlagenartikel</a><span>). Hier sind zwei Punkte zu ergänzen.</span></p>
+<ul>
+<li><strong>Es gab nie eine amtliche Liste des Staates.</strong><span> Es war kein gesetzlich festgelegtes System; es setzte sich als Brauch durch. Deshalb haben manche Provinzen zwei oder mehr Ichinomiya.</span></li>
+<li>Sowohl der Ichinomiya als auch der Soja nahmen in der späteren Heian-Zeit Gestalt an.</li>
+</ul>
+<p><span>Die Ichinomiya rund um Tokio werden in einem eigenen Artikel Provinz für Provinz vorgestellt: </span><a href="ichinomiya-near-tokyo.html">Ichinomiya in der Nähe von Tokio</a><span>.</span></p>
+<h3 id="soja">Soja</h3>
+<p><span>Bei Amtsantritt besuchte ein Provinzgouverneur (Kokushi) die Schreine der ganzen Provinz. Um sich diese Mühe zu ersparen, wurden die Kami der Provinz gemeinsam in der Nähe der Provinzhauptstadt (Kokufu) verehrt, und das gilt als der Ursprung des </span><strong>Soja</strong><span> (Sammelschrein einer Provinz). Eines der frühesten überlieferten Beispiele ist der Soja von Inaba im Jahr 1099.</span></p>
+<ul>
+<li><strong><span></span><a href="../../shrines/okunitama-jinja.html">Okunitama Jinja</a><span> in Fuchu, Tokio, ist der Soja der Provinz Musashi.</span></strong><span> Dort werden die Kami vom Ichinomiya bis zum Rokunomiya von Musashi gemeinsam verehrt. Auch der Ortsname „Fuchu“ geht auf die Provinzhauptstadt (Kokufu) zurück, die dort stand.</span></li>
+</ul>
+<p><strong>Ichinomiya und Soja sind getrennte Systeme.</strong><span> Ichinomiya ist eine Rangordnung innerhalb einer Provinz; ein Soja ist ein Schrein, der die Kami der Provinz an einem Ort versammelt.</span></p>
+<h2 id="layer4">Schicht 4: die staatlichen Schreinränge (1871–1946)</h2>
+<p>Mit einer Verordnung von 1871 ordnete die Meiji-Regierung die Schreine des ganzen Landes in ein System staatlicher Schreinränge ein.</p>
+<div class="table-wrap"><table class="article-table stack-table">
+<thead><tr><th><span>Schreinrang</span></th><th><span>Bedeutung</span></th></tr></thead>
+<tbody>
+<tr><td><strong>Kanpeisha</strong><span> (groß, mittel, klein)</span></td><td><span class="cell-label">Bedeutung</span><span>Schreine, die bei Staatsritualen Opfergaben vom kaiserlichen Haus erhielten</span></td></tr>
+<tr><td><strong>Kokuheisha</strong><span> (groß, mittel, klein)</span></td><td><span class="cell-label">Bedeutung</span><span>Schreine, die Opfergaben erhielten, die aus dem Staatshaushalt bezahlt wurden</span></td></tr>
+<tr><td><strong>Bekkaku Kanpeisha</strong><span> (historische Sonderkategorie staatlich geförderter Schreine)</span></td><td><span class="cell-label">Bedeutung</span><span>Eine Sonderklasse für Schreine, in denen Menschen verehrt werden, die dem Land gedient haben. Der erste war der Minatogawa Jinja in Kobe (Kusunoki Masashige)</span></td></tr>
+<tr><td><span>Fusha, Kensha, Gosha, Sonsha</span></td><td><span class="cell-label">Bedeutung</span><span>Schreine der Präfektur sowie Schreine im Rang Gosha (ehemaliger Schreinrang zwischen Präfektur- und Dorfschreinen) und Sonsha (Dorfschrein)</span></td></tr>
+<tr><td><span>Mukakusha (Schreine ohne offiziellen Rang im früheren System)</span></td><td><span class="cell-label">Bedeutung</span><span>Schreine, die in keinen der Ränge passten. </span><strong>1945 waren es 59.997 der 109.712 Schreine im Land, mehr als die Hälfte.</strong></td></tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Dieselben Wörter, eine andere Bedeutung.</strong><span> In alter Zeit beschrieben Kanpei und Kokuhei, wer die Opfergabe darbrachte; im Meiji-System waren sie Ränge innerhalb eines staatlichen Systems. Die Namen sind identisch, deshalb werden sie leicht verwechselt.</span></li>
+<li><span>Das System wurde 1946, nach dem Krieg, abgeschafft, als der Staat aufhörte, Schreine zu verwalten (</span><a href="../articles/japan-and-shrines.html#history">siehe Japan und die Schreine</a><span>). Deshalb sagt man heute „</span><strong>ehemaliger</strong><span> Kanpei Taisha“, mit dem Zusatz „ehemalig“.</span></li>
+</ul>
+<h2 id="layer5">Schicht 5: die Bezeichnungen, die noch in Gebrauch sind</h2>
+<p>Die staatlichen Schreinränge gibt es nicht mehr, aber zwei Einteilungen sind noch in Gebrauch.</p>
+<h3 id="chokusaisha">Chokusaisha</h3>
+<p><span>Schreine, zu deren bestimmten Festen noch heute ein Gesandter des Kaisers (Chokushi) entsandt wird. </span><strong>Heute sind es 16.</strong><span> Der Ise Jingu wird getrennt von diesen 16 behandelt.</span></p>
+<ul>
+<li>Der Hikawa Jinja wurde 1868 zum Chokusaisha. Kaiser Meiji, der nach Tokio gezogen war, bestimmte ihn zum Schutzschrein der Provinz Musashi und reiste selbst nach Omiya, um ein Fest abzuhalten.</li>
+<li><span>Von den 16 sind auf dieser Karte </span><strong><a href="../../shrines/musashi-hikawa-jinja.html">Hikawa</a><span>, </span><a href="../../shrines/kashima-jingu.html">Kashima</a><span>, </span><a href="../../shrines/katori-jingu.html">Katori</a><span>, </span><a href="../../shrines/meiji-jingu.html">Meiji Jingu</a><span> und </span><a href="../../shrines/atsuta-jingu.html">Atsuta</a></strong><span>.</span></li>
+</ul>
+<!-- region: kansai (3/4) 勅祭社の地図にある社：残りの多くは京都・奈良・九州（上賀茂・下鴨・石清水・春日・橿原・平安・近江・宇佐・香椎・出雲・靖国）。大阪・京都版が入ったら、地図にある社が増えるので、上の1行を書き換える。 -->
+<h3 id="beppyo">Beppyo-Schreine</h3>
+<p><span>Schreine, die das Jinja Honcho (Verband der Shinto-Schreine) in einer Sonderliste führt und etwa bei Personalfragen gesondert behandelt. Das Jinja Honcho ist eine private religiöse Körperschaft, die nach dem Krieg gegründet wurde und der die meisten Schreine des Landes angehören. Sie heißen Beppyo-Schreine, weil sie im Anhang (Beppyo) zu seiner Satzung aufgeführt sind. Die Satzung entstand 1948, und zunächst wurden nur frühere Kanpeisha und Kokuheisha aufgenommen. Schreine, die wegen ihrer Geschichte, ihrer Gebäude, der Zahl ihrer Priester, der Zahl ihrer Gemeindemitglieder und anderer Merkmale ausgewählt wurden, kamen später hinzu; heute sind es insgesamt </span><strong>etwa 350</strong><span>.</span></p>
+<p><strong>Das ist keine staatliche Rangordnung, sondern eine Einteilung innerhalb einer privaten Organisation.</strong><span> Sie wird leicht mit den alten Schreinrängen verwechselt.</span></p>
+<h2 id="reading">Die Schichten auf Schreinen dieser Karte lesen</h2>
+<p>Welche Bezeichnungen aus welchen Epochen liegen auf einem einzelnen Schrein?</p>
+<!-- region: kansai (4/4) 7の表：大阪・京都版が入ったら、下の<tbody>の後ろに、京都・大阪の段（<tbody data-region="kansai">）を足す。伏見稲荷大社・住吉大社・上賀茂神社などを入れると、二十二社の層（層2）が埋まる例になる。層2の列も、その時に足す。 -->
+<div class="table-wrap"><table class="article-table stack-table">
+<thead><tr><th><span>Schrein</span></th><th><span>Schicht 1 · Antike (927)</span></th><th><span>Schicht 3 · Nach Provinz</span></th><th><span>Schicht 4 · 1871–1946</span></th><th><span>Schicht 5 · Heute</span></th></tr></thead>
+<tbody data-region="kanto-tokai">
+<tr><td><a href="../../shrines/musashi-hikawa-jinja.html">Hikawa Jinja</a><span> (Saitama)</span></td><td><span class="cell-label">Schicht 1 · Antike (927)</span><span>Myojin Taisha</span></td><td><span class="cell-label">Schicht 3 · Nach Provinz</span><span>Ichinomiya von Musashi</span></td><td><span class="cell-label">Schicht 4 · 1871–1946</span><span>Kanpei Taisha</span></td><td><span class="cell-label">Schicht 5 · Heute</span><span>Chokusaisha</span></td></tr>
+<tr><td><a href="../../shrines/kashima-jingu.html">Kashima Jingu</a><span> (Ibaraki)</span></td><td><span class="cell-label">Schicht 1 · Antike (927)</span><span>Myojin Taisha; einer der wenigen „Jingu“</span></td><td><span class="cell-label">Schicht 3 · Nach Provinz</span><span>Ichinomiya von Hitachi</span></td><td><span class="cell-label">Schicht 4 · 1871–1946</span><span>Kanpei Taisha</span></td><td><span class="cell-label">Schicht 5 · Heute</span><span>Chokusaisha</span></td></tr>
+<tr><td><a href="../../shrines/katori-jingu.html">Katori Jingu</a><span> (Chiba)</span></td><td><span class="cell-label">Schicht 1 · Antike (927)</span><span>Myojin Taisha; einer der wenigen „Jingu“</span></td><td><span class="cell-label">Schicht 3 · Nach Provinz</span><span>Ichinomiya von Shimosa</span></td><td><span class="cell-label">Schicht 4 · 1871–1946</span><span>Kanpei Taisha</span></td><td><span class="cell-label">Schicht 5 · Heute</span><span>Chokusaisha</span></td></tr>
+<tr><td><a href="../../shrines/samukawa-jinja.html">Samukawa Jinja</a><span> (Kanagawa)</span></td><td><span class="cell-label">Schicht 1 · Antike (927)</span><span>Myojin Taisha (der einzige in Sagami)</span></td><td><span class="cell-label">Schicht 3 · Nach Provinz</span><span>Ichinomiya von Sagami</span></td><td><span class="cell-label">Schicht 4 · 1871–1946</span><span>Kokuhei Chusha (mittel)</span></td><td><span class="cell-label">Schicht 5 · Heute</span><span>—</span></td></tr>
+<tr><td><a href="../../shrines/okunitama-jinja.html">Okunitama Jinja</a><span> (Fuchu)</span></td><td><span class="cell-label">Schicht 1 · Antike (927)</span><span>—</span></td><td><span class="cell-label">Schicht 3 · Nach Provinz</span><span>Soja von Musashi</span></td><td><span class="cell-label">Schicht 4 · 1871–1946</span><span>Kanpei Shosha (klein)</span></td><td><span class="cell-label">Schicht 5 · Heute</span><span>—</span></td></tr>
+<tr><td><a href="../../shrines/suwa-taisha.html">Suwa Taisha</a><span> (Nagano)</span></td><td><span class="cell-label">Schicht 1 · Antike (927)</span><span>Myojin Taisha (im Verzeichnis als 南方刀美神社 geführt)</span></td><td><span class="cell-label">Schicht 3 · Nach Provinz</span><span>Ichinomiya von Shinano</span></td><td><span class="cell-label">Schicht 4 · 1871–1946</span><span>Kanpei Taisha</span></td><td><span class="cell-label">Schicht 5 · Heute</span><span>Der Zusatz „Taisha“ erst seit 1948</span></td></tr>
+<tr><td><a href="../../shrines/meiji-jingu.html">Meiji Jingu</a><span> (Tokio)</span></td><td><span class="cell-label">Schicht 1 · Antike (927)</span><span>— (gegründet 1920)</span></td><td><span class="cell-label">Schicht 3 · Nach Provinz</span><span>—</span></td><td><span class="cell-label">Schicht 4 · 1871–1946</span><span>Kanpei Taisha</span></td><td><span class="cell-label">Schicht 5 · Heute</span><span>Chokusaisha</span></td></tr>
+<tr><td><a href="../../shrines/kanda-myojin.html">Kanda Jinja</a><span> (Tokio)</span></td><td><span class="cell-label">Schicht 1 · Antike (927)</span><span>—</span></td><td><span class="cell-label">Schicht 3 · Nach Provinz</span><span>—</span></td><td><span class="cell-label">Schicht 4 · 1871–1946</span><span>Fusha (Präfekturschrein)</span></td><td><span class="cell-label">Schicht 5 · Heute</span><span>—</span></td></tr>
+</tbody>
+</table></div>
+<p><strong>So lesen Sie es:</strong><span> Der Meiji Jingu wurde 1920 gegründet und hat deshalb keine antiken Schichten. Trotzdem steht er in der modernen Schicht ganz oben. </span><strong>Alter und Rang sind getrennte Maßstäbe.</strong></p>
+<h2 id="mistakes">Häufige Fehler</h2>
+<div class="mistakes"><ul>
+<li><strong>„Jingu“ bedeutet nicht immer den höchsten Rang.</strong><span> Es ist ein Namenszusatz, der eine Verbindung zur Kaiserfamilie anzeigt, und er ist unabhängig vom Alter und von den modernen Schreinrängen.</span></li>
+<li><strong>Ein Schrein namens „Taisha“ war nicht unbedingt ein Kanpei Taisha.</strong><span> Der Namenszusatz und der Schreinrang sind verschiedene Dinge (</span><a href="../../articles/kami-and-classification.html#status">siehe den Grundlagenartikel</a><span>).</span></li>
+<li><strong>Es gibt keine amtliche Liste der Ichinomiya.</strong><span> Es ist ein Brauch, kein vom Staat festgelegtes System.</span></li>
+<li><strong>Die alten Schreinränge gibt es nicht mehr.</strong><span> Deshalb steht „ehemalig“ davor. Die noch gebräuchlichen Einteilungen sind die Chokusaisha und, innerhalb des Jinja Honcho, die Beppyo-Schreine.</span></li>
+<li><strong>Nicht unter den Shikinaisha aufgeführt zu sein bedeutet nicht, dass ein Schrein neu ist.</strong></li>
+</ul></div>
+<h2 id="on-the-map">Auf der Karte</h2>
+<ul>
+<li><span>Nur die Farbe Jingu anzeigen → 24 Schreine. Davon hießen schon im antiken Verzeichnis „Jingu“: Ise (der Innere Schrein), Kashima und Katori. </span><a href="../map.html?tags=jingu#mock-app">Nur die Jingu auf der Karte ansehen →</a></li>
+<li><span>Nur die Farbe Ichinomiya anzeigen → die Schicht der Rangordnung nach Provinzen. Sie deckt sich nicht mit den Präfekturgrenzen, weil die Grenzen der alten Provinzen von den heutigen Präfekturen abweichen. </span><a href="../map.html?tags=ichi#mock-app">Nur die Ichinomiya auf der Karte ansehen →</a></li>
+</ul>
+<!-- 将来：二十二社を出すと京都・奈良に固まる。地図に二十二社のタグを足すかは別に決める（原稿9節）。 -->
+<h2 id="further-reading">Weiterführende Literatur</h2>
+<ul>
+<li>Takeshi Mitsuhashi, 『神社の由来がわかる小事典』 (PHP Shinsho, 2007)</li>
+<li>Hiromi Shimada, 『教養として学んでおきたい神社』 (Mynavi Shinsho, 2020)</li>
+<li>Kokugakuin-Universität, Encyclopedia of Shinto (『神道事典』), Online-Ausgabe</li>
+</ul>
+</div>
+<div class="share-row" data-share=""><span class="share-label">Diese Seite teilen</span><button class="share-btn" data-goatcounter-click="share" data-share-native="" hidden="" type="button">Teilen</button><button class="share-btn" data-done="Kopiert" data-goatcounter-click="share" data-share-copy="" type="button">Link kopieren</button><a class="share-btn" data-goatcounter-click="share" data-share-pin="" href="https://www.pinterest.com/pin/create/button/?url=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fde%2Farticles%2Fshrine-names-and-ranks.html&amp;media=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fassets%2Fog%2Fshrine-names-and-ranks.jpg&amp;description=Schreinnamen%20und%20Schreinr%C3%A4nge%3A%20Jinja%2C%20Jingu%2C%20Taisha%20%E2%80%94%20Chiyo%20no%20Mori" rel="noopener noreferrer" target="_blank">Auf Pinterest speichern</a></div><div class="article-nav">
+<a class="article-nav-prev" href="../../articles/kami-and-classification.html"><span class="article-nav-label">← Vorheriger Artikel</span><span>Die Kami und die Einteilungen der Karte</span></a>
+<a class="article-nav-next" href="ichinomiya-near-tokyo.html"><span class="article-nav-label">Nächster Artikel →</span><span>Ichinomiya in der Nähe von Tokio: Die ersten Schreine der historischen Provinzen</span></a>
+</div>
+<div class="page-footer">
+<div>Chiyo no Mori — Schreine Japans</div>
+<div class="footer-privacy" style="margin-top:8px;">Keine Cookies. Nur anonyme Besuchszählung. <a href="../privacy.html" style="color:var(--tan-text-2);text-decoration:underline;">Datenschutz</a></div></div>
+<script>
+(function(){
+  var tags = new URLSearchParams(location.search).get('tags');
+  var back = document.getElementById('back-link');
+  if (back && tags) {
+    back.setAttribute('href', '../map.html?tags=' + encodeURIComponent(tags) + '#mock-app');
+  }
+  function applyLang(lang){
+    document.querySelectorAll('[data-en]').forEach(function(el){
+      if (el.dataset.jaCache === undefined) el.dataset.jaCache = el.textContent;
+      el.textContent = lang === 'en' ? el.getAttribute('data-en') : el.dataset.jaCache;
+    });
+    document.querySelectorAll('img[data-alt-en]').forEach(function(el){
+      if (el.dataset.altJaCache === undefined) el.dataset.altJaCache = el.getAttribute('alt') || '';
+      el.setAttribute('alt', lang === 'en' ? el.getAttribute('data-alt-en') : el.dataset.altJaCache);
+    });
+    document.querySelectorAll('.lang-btn').forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-lang') === lang);
+    });
+    document.documentElement.lang = lang;
+  }
+  var toggle = document.getElementById('lang-toggle');
+  if (toggle) {
+    toggle.addEventListener('click', function(e){
+      var btn = e.target.closest('.lang-btn');
+      if (btn) {
+        applyLang(btn.getAttribute('data-lang'));
+        try { localStorage.setItem('siteLang', btn.getAttribute('data-lang')); } catch(err){}
+      }
+    });
+  }
+  // 本人指摘（2026-09-19）：ENで切り替えても別ページに移動すると日本語に戻る不具合。
+  // localStorageに保存した言語選択を、ページを開いた時点で復元する
+  try {
+  } catch(err){}
+})();
+</script>
+<script async="" data-goatcounter="https://chiyonomori.goatcounter.com/count" src="//gc.zgo.at/count.js"></script><script>
+(function(){
+  var root = document.querySelector('[data-share]'); if (!root) return;
+  var canon = document.querySelector('link[rel="canonical"]');
+  var url = canon ? canon.href : location.href, title = document.title;
+  var nat = root.querySelector('[data-share-native]');
+  if (nat && navigator.share) {
+    nat.hidden = false;
+    nat.addEventListener('click', function(){ navigator.share({ title: title, url: url }).catch(function(){}); });
+  }
+  var cp = root.querySelector('[data-share-copy]');
+  if (cp) cp.addEventListener('click', function(){
+    var label = cp.textContent, done = cp.getAttribute('data-done');
+    function ok(){ cp.textContent = done; setTimeout(function(){ cp.textContent = label; }, 1500); }
+    function fallback(){
+      var t = document.createElement('textarea'); t.value = url; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(t); ok();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, fallback); else fallback();
+  });
+})();
+</script>
+</body>
+</html>

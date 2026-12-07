@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+
+<html lang="de">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Japan und seine Schreine — Chiyo no Mori</title>
+<link href="../../assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+<style>
+  /* design-lab/articles/japan-and-shrines.html — 実装キュー依頼N-3：
+     記事9本を4本に合併したうちの1本。旧9枚のうち、この記事に統合された
+     元記事の見出しはh2のまま節として残し（元がh2だった格式内部の小見出しは
+     h3へ1段階下げてある）、接続部に.article-bridgeで橋渡しの1文を入れている。 */
+  :root {
+    --bg-body: #1a1209;
+    --gold: #f5d08a;
+    --gold-glow-rgb: 245,180,60;
+    --gold-muted: #907040;
+    --border-4: #6a5030;
+    --tan-text: #ddd0a0;
+    --tan-text-2: #c9b98a;   /* 依頼BT-1（2026-10-18）：未定義のままだとKo-fiリンクとプライバシーの行が親の色（#6a5030・コントラスト約2.5:1）になり読めなかった。定義のあるページ（川勾神社など）と同じ値（約9.5:1） */
+    --dur-base: .3s;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg-body); color: var(--tan-text);
+    font-family: -apple-system, 'Hiragino Kaku Gothic ProN', sans-serif;
+    line-height: 1.6;
+  }
+  a { color: var(--gold); }
+
+  .back-link {
+    position: fixed; top: 16px; left: 16px; z-index: 10;
+    font-size: 12px; color: var(--tan-text); text-decoration: none;
+    background: rgba(0,0,0,0.4); padding: 6px 12px; border-radius: 20px;
+    border: 1px solid var(--border-4);
+  }
+  .lang-toggle { position: fixed; top: 16px; right: 16px; z-index: 10; display: flex; gap: 4px; }
+  .lang-btn {
+    font-size: 11px; letter-spacing: 0.05em; padding: 6px 12px; border-radius: 20px;
+    border: 1px solid var(--border-4); background: rgba(0,0,0,0.4); color: var(--tan-text);
+    cursor: pointer; font-family: inherit;
+  }
+  .lang-btn.active { background: rgba(var(--gold-glow-rgb),0.22); border-color: var(--gold); color: var(--gold); }
+
+  .article-hero {
+    padding: 110px 6vw 48px; max-width: 760px; margin: 0 auto;
+  }
+
+  /* 本人指示（2026-10-04）：基礎知識の記事に入ると、前後の記事へは最下部まで
+     スクロールしないと行けなかった。4記事の一覧を画面の上端に固定し、どこまで
+     読み進めても1タップで他の記事へ移れるようにする（現在の記事は強調）。
+     地図ヘッダーの「基礎知識」ドロップダウンと同じ順序・ラベル。
+     固定の「地図に戻る」・言語ボタンと重ならないよう、広い画面（1000px以上）は
+     その2つの間（同じ高さ）に、狭い画面はその下に置く。スマホは番号を外して
+     文字だけにする。番号はCSSカウンター（<a data-en>の中に子要素を置くと、
+     ビルドの焼き込みで消えるため）。固定にした分、記事内リンク（#history等）の
+     飛び先の見出しが一覧の下に隠れないよう、html側にscroll-padding-topを足す */
+  html { scroll-padding-top: 100px; }
+  .article-index { position: fixed; top: 52px; left: 0; right: 0; z-index: 9; display: flex; justify-content: center; padding: 0 12px; pointer-events: none; }
+  .article-index-list {
+    pointer-events: auto; list-style: none; margin: 0; padding: 3px; display: flex; gap: 2px;
+    width: 100%; max-width: 600px; counter-reset: article-index;
+    background: rgba(26,18,9,0.92); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    border: 1px solid var(--border-4); border-radius: 12px;
+  }
+  .article-index-list li { display: flex; flex: 1 1 0; min-width: 0; }
+  .article-index-item {
+    flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 6px 8px;
+    border-radius: 9px; font-size: 12px; line-height: 1.3; text-align: center; color: var(--tan-text); text-decoration: none;
+    transition: background var(--dur-base, .3s) ease;
+  }
+  .article-index-item::before {
+    counter-increment: article-index; content: counter(article-index);
+    flex-shrink: 0; width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; color: var(--gold);
+    background: rgba(var(--gold-glow-rgb),0.3); border: 1.5px solid var(--gold);
+  }
+  a.article-index-item:hover { background: rgba(var(--gold-glow-rgb),0.1); }
+  .article-index-item.is-current { background: rgba(var(--gold-glow-rgb),0.2); color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
+  @media (min-width: 1000px) { .article-index { top: 10px; } }
+  @media (max-width: 640px) {
+    .article-index-item { font-size: 11.5px; padding: 6px 4px; }
+    .article-index-item::before { display: none; }
+  }
+  .article-eyebrow { display: block; font-size: 12px; letter-spacing: 0.2em; color: var(--gold); opacity: 0.8; margin-bottom: 10px; text-transform: uppercase; }
+  .article-title {
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+    font-size: clamp(24px, 4vw, 34px); color: var(--gold); margin: 0 0 18px; line-height: 1.5;
+  }
+  .article-lead { font-size: 14px; line-height: 2; color: var(--tan-text); opacity: 0.92; margin: 0; }
+
+  .article-body { max-width: 700px; margin: 0 auto; padding: 0 24px 20px; font-size: 14px; }
+  .article-body h2 {
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+    font-size: 19px; color: var(--gold); margin: 48px 0 14px; letter-spacing: 0.02em;
+    border-left: 3px solid rgba(var(--gold-glow-rgb),0.55); padding-left: 12px;
+  }
+  .article-body h3 { font-size: 14px; color: var(--gold); opacity: 0.9; margin: 30px 0 10px; letter-spacing: 0.05em; }
+  .article-body p { line-height: 2.05; opacity: 0.9; margin: 0 0 16px; }
+  .article-body ul, .article-body ol { margin: 0 0 16px; padding-left: 1.3em; }
+  .article-body li { line-height: 1.95; opacity: 0.9; margin-bottom: 12px; }
+  .article-body strong { color: var(--tan-text); opacity: 1; font-weight: 700; }
+  .article-body code { background: rgba(255,255,255,0.08); padding: 1px 5px; border-radius: 3px; font-size: 0.92em; }
+  .article-note { font-size: 12px; line-height: 1.9; color: var(--tan-text); opacity: 0.6; border-top: 1px solid var(--border-4); padding-top: 10px; margin: 0 0 20px; }
+  /* 依頼CC・CD（2026-10-24）：基礎の先の記事への1行 */
+  .article-deeper { margin: 6px 0 26px; font-size: 13.5px; }
+  .article-bridge { font-size: 13px; line-height: 1.9; color: var(--gold-muted); font-style: italic; margin: 8px 0 32px; }
+
+  /* 依頼AI-2（2026-09-21）：AI生成は全廃・SVG線画のみへ統一（他3記事の
+     .diagram一式と同じ規則をそのまま流用） */
+  .diagram { margin: 30px 0 38px; }
+  .diagram-title { font-size: 13.5px; letter-spacing: 0.1em; color: var(--gold-muted); margin: 0 0 16px; text-align: center; }
+  .diagram-svg-wrap { display: flex; justify-content: center; }
+  .diagram-note { font-size: 13px; color: var(--gold-muted); text-align: center; margin-top: 16px; line-height: 1.7; }
+  /* 依頼AJ（2026-09-21）：AI生成イラスト（単体・背景なし・平坦な塗り）を
+     部品として組み立てる方式。SVG手描きから差し替え。
+     2026-09-21追記：本人指摘「イラストと文字が小さすぎる」を受け、
+     画像・ラベルとも約2割拡大（他2記事のイラスト系サイズも同時に統一） */
+  .diagram-compare { display: flex; align-items: center; justify-content: center; gap: 20px; }
+  /* 依頼AU-1（2026-10-03）：本人指摘「サイズがまだ小さい」を受け約1.5倍
+     （画像185→280px・列幅205→300px）。スマホでは列がflex:1で縮むので
+     横にはみ出さない */
+  .diagram-compare-col { display: flex; flex-direction: column; align-items: center; gap: 8px; flex: 1; max-width: 300px; }
+  .diagram-illust { width: 100%; height: auto; max-width: 280px; }
+  .diagram-illust-label { font-size: 14px; color: var(--tan-text); letter-spacing: 0.05em; }
+  .diagram-compare-divider { width: 1px; align-self: stretch; background: var(--border-4); opacity: 0.7; min-height: 105px; }
+
+  .table-wrap { overflow-x: auto; margin: 0 0 8px; }
+  .article-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .article-table th, .article-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border-4); vertical-align: top; line-height: 1.7; }
+  .article-table th { color: var(--gold); font-weight: 600; opacity: 0.85; white-space: nowrap; }
+  .article-table td:first-child { white-space: nowrap; color: var(--gold); opacity: 0.9; }
+
+  .article-nav {
+    max-width: 700px; margin: 40px auto 0; padding: 0 24px;
+    display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .article-nav a {
+    flex: 1; min-width: 220px; text-decoration: none; font-size: 12px; line-height: 1.8;
+    border: 1px solid var(--border-4); border-radius: 3px; padding: 14px 16px;
+    background: rgba(255,255,255,0.02); color: var(--tan-text); opacity: 0.85;
+    transition: background var(--dur-base) ease;
+  }
+  .article-nav a:hover { background: rgba(var(--gold-glow-rgb),0.06); }
+  .article-nav-next { text-align: right; }
+  .article-nav-label { display: block; font-size: 10px; letter-spacing: 0.12em; color: var(--gold); opacity: 0.75; margin-bottom: 6px; }
+
+  .page-footer { text-align: center; padding: 56px 24px 44px; margin-top: 20px; font-size: 11px; color: var(--border-4); }
+  /* 依頼💰収益-8 C（2026-10-19）：フッターの「支援する理由の1文」とプライバシーの行が`.page-footer`の色（#6a5030・約2.5:1）で読めなかった。
+     #a89c78（約6.8:1）に。リンクは明るい色（#c9b98a・約9.5:1）＋下線で、文と見分ける。サイト名の行は控えめなまま */
+  .footer-privacy { color: #a89c78; }
+  .tip-glyph { width: 1.1em; height: 1.1em; vertical-align: -0.15em; margin-right: 0.15em; }
+
+  @media (max-width: 600px) {
+    /* 固定の一覧（上端52px＋高さ約50px）の下から始める */
+    .article-hero { padding: 120px 6vw 36px; }
+  }
+</style>
+<link href="https://nocta-works.github.io/chiyonomori/de/articles/japan-and-shrines.html" rel="canonical"/><link href="https://nocta-works.github.io/chiyonomori/articles/japan-and-shrines.html" hreflang="en" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/ja/articles/japan-and-shrines.html" hreflang="ja" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/de/articles/japan-and-shrines.html" hreflang="de" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/articles/japan-and-shrines.html" hreflang="x-default" rel="alternate"/><meta content="Japan hat rund 80.000 Schreine, doch kaum jemand hat eine klare Antwort zum Glauben: wie Shinto heute funktioniert und wie Schreine an den Staat gebunden und gelöst wurden." name="description"/><meta content="article" property="og:type"/><meta content="Chiyo no Mori" property="og:site_name"/><meta content="Japan und seine Schreine — Chiyo no Mori" property="og:title"/><meta content="Japan hat rund 80.000 Schreine, doch kaum jemand hat eine klare Antwort zum Glauben: wie Shinto heute funktioniert und wie Schreine an den Staat gebunden und gelöst wurden." property="og:description"/><meta content="https://nocta-works.github.io/chiyonomori/de/articles/japan-and-shrines.html" property="og:url"/><meta content="https://nocta-works.github.io/chiyonomori/assets/og/japan-and-shrines.jpg" property="og:image"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta content="Japan und seine Schreine — Chiyo no Mori" property="og:image:alt"/><meta content="de_DE" property="og:locale"/><meta content="en_US" property="og:locale:alternate"/><meta content="summary_large_image" name="twitter:card"/><meta content="Japan und seine Schreine — Chiyo no Mori" name="twitter:title"/><meta content="Japan hat rund 80.000 Schreine, doch kaum jemand hat eine klare Antwort zum Glauben: wie Shinto heute funktioniert und wie Schreine an den Staat gebunden und gelöst wurden." name="twitter:description"/><meta content="https://nocta-works.github.io/chiyonomori/assets/og/japan-and-shrines.jpg" name="twitter:image"/><style>
+  /* 依頼BP-2：共有のボタン（外部の部品は使わない） */
+  .share-row { max-width: 860px; margin: 56px auto 0; padding: 0 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .share-label { font-size: 11px; letter-spacing: 0.14em; color: var(--gold); opacity: 0.75; margin-right: 6px; }
+  .share-btn { font: inherit; font-size: 12px; letter-spacing: 0.04em; padding: 8px 16px; border-radius: 20px;
+    border: 1px solid var(--border-4); background: transparent; color: var(--tan-text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+  .share-btn:hover, .share-btn:focus-visible { border-color: var(--gold); color: var(--gold); outline: none; }
+  .share-btn[hidden] { display: none; }
+  /* 💰収益-9：共有の行の直後の「理由の文＋Ko-fiのボタン」。形・大きさは共有ボタンと同じ。文字色は金（塗りつぶしにしない）。スマホは高さ44px以上 */
+  .kofi-row { max-width: 860px; margin: 14px auto 0; padding: 0 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+  .kofi-reason { flex: 1 1 260px; margin: 0; font-size: 13px; line-height: 1.7; color: var(--tan-text); }
+  .kofi-row .kofi-btn { color: var(--gold); border-color: rgba(245,208,138,0.55); font-size: 12.5px; }
+  .kofi-row .kofi-btn:hover, .kofi-row .kofi-btn:focus-visible { border-color: var(--gold); background: rgba(245,208,138,0.08); }
+  .kofi-row .tip-glyph { width: 1.1em; height: 1.1em; margin-right: 0.45em; flex-shrink: 0; }
+  @media (max-width: 640px), (pointer: coarse) { .kofi-row .kofi-btn { min-height: 44px; box-sizing: border-box; } }   /* スマホは縦も横も（横向きは幅が640pxを超えるので、タッチの端末でも） */
+</style><style>
+  .site-bar { position: fixed; top: 10px; left: 12px; z-index: 11; display: flex; align-items: stretch; gap: 4px; max-width: calc(100% - 24px); }
+  .site-bar a, .site-bar span { min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; padding: 4px 14px;
+    border: 1px solid var(--border-4); border-radius: 24px; background: rgba(0,0,0,0.55); color: var(--tan-text); font-size: 13px; line-height: 1.2; text-decoration: none; text-align: center; white-space: nowrap; }
+  .site-bar a:hover, .site-bar a:focus-visible { border-color: var(--gold); color: var(--gold); }
+  .site-bar .site-bar-area { white-space: normal; min-width: 0; }
+  .site-bar .is-current { background: rgba(60,42,10,0.88); border-color: var(--gold); color: var(--gold); }
+  .lang-toggle { top: 10px; right: 12px; }
+  .lang-toggle .lang-btn { min-height: 44px; min-width: 44px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; text-decoration: none; }
+  @media (max-width: 640px) {
+    .site-bar { left: 8px; max-width: calc(100% - 16px); }
+    .site-bar a, .site-bar span { padding: 4px 11px; font-size: 12.5px; }
+    .lang-toggle { position: absolute; top: 62px; right: 8px; }   /* 狭い幅では帯と1行に収まらないので、言語ボタンは帯の下に置き、ページと一緒に流す */
+  }
+  .share-label, .page-footer { font-size: 12px; }
+  .article-title, .area-name { text-wrap: balance; }
+
+  .article-body, .article-lead { font-size: 16px; }
+  .article-body h3 { font-size: 17px; }
+  .article-nav-label, .article-index-item::before, .beyond-label, .torii-legend-num, .type-family, .rank-count { font-size: 12px; }
+  .article-body .beyond-basics a::before, .stack-table td .cell-label { font-size: 12px; }
+  .article-note, .diagram-note, .tt-feat, .emblem-shrines, .rank-name, .flow-branch { font-size: 13px; }
+  .article-body .beyond-basics a, .article-body .flow-outs li, .article-bridge, .article-table, .article-deeper, .beyond-desc, .flow-step, .torii-legend-row, .tt-name { font-size: 14px; }
+  .stack-table td:first-child { font-size: 15px; }
+  .article-hero { padding-top: 96px; }
+  @media (max-width: 640px) { .article-hero { padding-top: 118px; } }
+
+  .article-index { top: 62px; }
+  .article-index-item { font-size: 12px; }
+  html { scroll-padding-top: 122px; }
+  .article-hero { padding-top: 128px; }
+  @media (min-width: 1200px) { .article-index { top: 14px; } .article-hero { padding-top: 110px; } }
+  @media (max-width: 640px) { .lang-toggle { top: 120px; } .article-hero { padding-top: 176px; } .article-index-item { padding: 6px 2px; } }
+  /* 独語は切り替えの文字が3行になるので、言語ボタンと見出しをその分下げる */
+  @media (max-width: 640px) { html[lang="de"] { scroll-padding-top: 140px; } html[lang="de"] .lang-toggle { top: 138px; } html[lang="de"] .article-hero { padding-top: 192px; } }
+</style><noscript><style>.section,.photo-block{opacity:1!important;transform:none!important}</style></noscript><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Chiyo no Mori", "item": "https://nocta-works.github.io/chiyonomori/de/"}, {"@type": "ListItem", "position": 2, "name": "Japan und die Schreine – ein Land, das sich über das definiert, was ihm fehlt", "item": "https://nocta-works.github.io/chiyonomori/de/articles/japan-and-shrines.html"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Japan und die Schreine – ein Land, das sich über das definiert, was ihm fehlt", "description": "Japan hat rund 80.000 Schreine, doch kaum jemand hat eine klare Antwort zum Glauben: wie Shinto heute funktioniert und wie Schreine an den Staat gebunden und gelöst wurden.", "image": "https://nocta-works.github.io/chiyonomori/assets/og/japan-and-shrines.jpg", "inLanguage": "de", "url": "https://nocta-works.github.io/chiyonomori/de/articles/japan-and-shrines.html", "mainEntityOfPage": "https://nocta-works.github.io/chiyonomori/de/articles/japan-and-shrines.html", "publisher": {"@type": "Organization", "name": "Chiyo no Mori", "url": "https://nocta-works.github.io/chiyonomori/de/"}}</script><style>html[lang="de"] { -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 7 3 3; overflow-wrap: break-word; }</style></head>
+<body>
+<nav aria-label="Navigation" class="site-bar"><a class="site-bar-home" data-goatcounter-click="nav-home" href="../index.html">Chiyo no Mori</a><a class="site-bar-area" data-goatcounter-click="nav-area" href="../areas/tokyo.html">Tokio</a><a class="site-bar-map" data-goatcounter-click="nav-map" href="../map.html#mock-app" id="back-link">Karte</a></nav>
+<div class="lang-toggle"><a class="lang-btn" data-goatcounter-click="lang-en" href="https://nocta-works.github.io/chiyonomori/articles/japan-and-shrines.html">EN</a><a class="lang-btn" data-goatcounter-click="lang-ja" href="https://nocta-works.github.io/chiyonomori/ja/articles/japan-and-shrines.html">日本語</a><a class="lang-btn active" data-goatcounter-click="lang-de" href="https://nocta-works.github.io/chiyonomori/de/articles/japan-and-shrines.html">DE</a></div>
+<nav aria-label="神社の基礎知識 / Basics" class="article-index">
+<ol class="article-index-list" role="list">
+<li><span aria-current="page" class="article-index-item is-current">Japan und die Schreine</span></li>
+<li><a class="article-index-item" href="how-to-visit.html">Schreinbesuch</a></li>
+<li><a class="article-index-item" href="torii-and-grounds.html">Torii und Schreingelände</a></li>
+<li><a class="article-index-item" href="../../articles/kami-and-classification.html">Kami und Schreinränge</a></li>
+</ol>
+</nav>
+<div class="article-hero">
+<span class="article-eyebrow">Für Einsteiger bis Fortgeschrittene · Artikel 1 von 4</span>
+<h1 class="article-title">Japan und die Schreine – ein Land, das sich über das definiert, was ihm fehlt</h1>
+<p class="article-lead">Japan hat rund 80.000 Shinto-Schreine. Mehr als Convenience-Stores. Und doch gibt es meist keine klare Antwort, wenn man die Menschen in Japan fragt, woran sie glauben. Das ist keine Unaufrichtigkeit. So funktioniert diese Religion eben. Zwei Abschnitte zeigen, wie es heute aussieht und wie es dazu kam.</p>
+</div>
+<div class="article-body">
+<h2>Japan und die Schreine – in einem Land mit 80.000 Schreinen</h2>
+<ul>
+<li>Shinto hat keinen Gründer. Keine heilige Schrift. Kein Aufnahmeverfahren. Niemand hat es als System erschaffen. Es war einfach da – und so ist es bis in die Gegenwart gekommen. Deshalb funktioniert es nicht wirklich, „Gläubige“ zu zählen.</li>
+<li>Viele Menschen in Japan gehen sowohl zu Schreinen als auch zu Tempeln. Eine Hochzeit im Schrein, eine Beerdigung im Tempel, Weihnachten im Dezember. Man versteht das als Rollenverteilung, nicht als Widerspruch.</li>
+<li>Eine einfache Unterscheidung: Ein Torii (das Tor zum heiligen Bereich) steht für einen Schrein, eine Buddha-Statue für einen buddhistischen Tempel. An manchen Orten gibt es beides. Über 1.000 Jahre lang teilten sich Schreine und Tempel dasselbe Gelände. Der nächste Abschnitt erklärt, warum.</li>
+<li>Worum gebetet wird, ist verschieden. Schreine kümmern sich um dieses Leben – Gesundheit, Arbeit, Prüfungen, sichere Geburt. Tempel kümmern sich um die Toten und die Ahnen. Deshalb gibt es bei Schreinen keine Gräber.</li>
+<li>⚠️Eines erleichtert Reisenden den Schreinbesuch: Jeder darf hinein. Fast kein Schrein verlangt Eintritt. Glaube ist nicht Voraussetzung. Es gibt keine Kleiderordnung, und Tätowierungen gelten nicht als Verstoß – anders als in manchen Onsen (heißen Quellbädern).</li>
+</ul>
+<div class="diagram">
+<p class="diagram-title">Schrein oder Tempel – so erkennen Sie den Unterschied</p>
+<div class="diagram-compare">
+<div class="diagram-compare-col">
+<img alt="Torii-Tor" class="diagram-illust" height="800" src="../../assets/illustrations/01-torii.png" width="800"/>
+<span class="diagram-illust-label">Schrein</span>
+</div>
+<div class="diagram-compare-divider"></div>
+<div class="diagram-compare-col">
+<img alt="Halle eines buddhistischen Tempels" class="diagram-illust" decoding="async" height="800" loading="lazy" src="../../assets/illustrations/02-temple.png" width="800"/>
+<span class="diagram-illust-label">Buddhistischer Tempel</span>
+</div>
+</div>
+<p class="diagram-note">Ein Torii steht für einen Schrein, eine Buddha-Statue für einen Tempel.</p>
+</div>
+<p class="article-bridge">Der Grund wird deutlicher, wenn man 1.500 Jahre zurückgeht.</p>
+<h2 id="history">Geschichte – wie Schreine an den Staat gebunden und wieder gelöst wurden</h2>
+<p>Vieles am heutigen Schreinsystem wurde erst ab der Meiji-Zeit eingeführt. Die Gebäude mögen alt sein. Das System ist neu.</p>
+<ul>
+<li>Das alte Japan – es gab keine Schreingebäude. Berge, Felsen und Wälder selbst wurden verehrt. Manche Schreine bewahren diese Form noch heute. Der Omiwa Jinja in Nara hat keine Haupthalle (Honden) und verehrt den Berg Miwa. Der Yamamiya Sengen Jinja in Shizuoka hat kein Schreingebäude und blickt aus der Ferne auf den Berg Fuji. Die Gebäude kamen später.</li>
+<li>6. Jahrhundert: Der Buddhismus kommt ins Land → die Verbindung von Shinto und Buddhismus (Shinbutsu shugo). Über 1.000 Jahre lang standen Schreine und Tempel danach an denselben Orten. Eine Erklärung besagte, die Kami seien Erscheinungsformen der Buddhas.</li>
+<li>927: das Schreinverzeichnis des Engishiki (Jinmyocho). Der kaiserliche Hof soll 2.861 Schreine in diesem Verzeichnis aufgeführt haben. Es war die erste landesweite Liste, die zur Verwaltung der Schreine genutzt wurde. Die Schreine auf der Liste heißen Shikinaisha (im Engishiki verzeichnete Schreine).</li>
+<li>Späte Heian-Zeit – das Ichinomiya-System entsteht. In jeder historischen Provinz setzte sich allmählich eine Rangordnung durch. (→ „Die Kami und die Einteilungen der Karte“ für mehr.)</li>
+<li>Mittelalter – der Minamoto-Clan übernahm Hachiman als Kriegsgott, und die Verehrung Hachimans verbreitete sich mit den Samurai-Regierungen über ganz Japan. Die Pilgerreise nach Kumano wurde beliebt.</li>
+<li>Edo-Zeit – Pilgerreisen nach Ise. Schreine gaben einfachen Menschen einen Grund zu reisen. In manchen Jahren sollen Millionen Menschen zu Massenpilgerreisen aufgebrochen sein.</li>
+<li>🔴Meiji – die staatlich angeordnete Trennung von Shinto und Buddhismus ab 1868 und der Staats-Shinto. Die Regierung trennte Schreine und Tempel mit Zwang. Die Haibutsu-kishaku-Bewegung (Abschaffung des Buddhismus) zerstörte viele Buddha-Statuen und Schriften. Schreine wurden als staatliche Einrichtungen eingeordnet, und amtliche Ränge wie Kanpei Taisha und Kokuhei Taisha wurden förmlich festgelegt.</li>
+<li>🔴Nachkriegszeit – die staatliche Kontrolle endet. Schreine wurden zu privaten religiösen Körperschaften, und das amtliche Rangsystem wurde abgeschafft. Deshalb tragen historische Schreinränge heute den Zusatz „ehemalig“, wie in „ehemaliger Kanpei Taisha“.</li>
+<li>Heute – rund 80.000 Schreine. Viele werden durch Zuwendungen der Gemeindemitglieder vor Ort getragen. Wegen des Bevölkerungsrückgangs lassen sich manche kaum noch erhalten. Immer mehr Schreine haben heute keinen ständig anwesenden Priester.</li>
+</ul>
+<p class="article-deeper"><a href="beyond-the-basics.html">Tiefer einsteigen: Über die Grundlagen hinaus →</a></p>
+</div>
+<div class="share-row" data-share=""><span class="share-label">Diese Seite teilen</span><button class="share-btn" data-goatcounter-click="share" data-share-native="" hidden="" type="button">Teilen</button><button class="share-btn" data-done="Kopiert" data-goatcounter-click="share" data-share-copy="" type="button">Link kopieren</button><a class="share-btn" data-goatcounter-click="share" data-share-pin="" href="https://www.pinterest.com/pin/create/button/?url=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fde%2Farticles%2Fjapan-and-shrines.html&amp;media=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fassets%2Fog%2Fjapan-and-shrines.jpg&amp;description=Japan%20und%20seine%20Schreine%20%E2%80%94%20Chiyo%20no%20Mori" rel="noopener noreferrer" target="_blank">Auf Pinterest speichern</a></div><div class="article-nav">
+<a class="article-nav-next" href="how-to-visit.html"><span class="article-nav-label">Nächster Artikel →</span><span>Wie man am Schrein betet und was ein Schrein schenkt</span></a>
+</div>
+<div class="page-footer">
+<div>Chiyo no Mori — Schreine Japans</div>
+<div class="footer-privacy" style="margin-top:8px;">Keine Cookies. Nur anonyme Besuchszählung. <a href="../privacy.html" style="color:var(--tan-text-2);text-decoration:underline;">Datenschutz</a></div></div>
+<script>
+(function(){
+  var tags = new URLSearchParams(location.search).get('tags');
+  var back = document.getElementById('back-link');
+  if (back && tags) {
+    back.setAttribute('href', '../map.html?tags=' + encodeURIComponent(tags) + '#mock-app');
+  }
+  function applyLang(lang){
+    document.querySelectorAll('[data-en]').forEach(function(el){
+      if (el.dataset.jaCache === undefined) el.dataset.jaCache = el.textContent;
+      el.textContent = lang === 'en' ? el.getAttribute('data-en') : el.dataset.jaCache;
+    });
+    document.querySelectorAll('img[data-alt-en]').forEach(function(el){
+      if (el.dataset.altJaCache === undefined) el.dataset.altJaCache = el.getAttribute('alt') || '';
+      el.setAttribute('alt', lang === 'en' ? el.getAttribute('data-alt-en') : el.dataset.altJaCache);
+    });
+    document.querySelectorAll('.lang-btn').forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-lang') === lang);
+    });
+    document.documentElement.lang = lang;
+  }
+  var toggle = document.getElementById('lang-toggle');
+  if (toggle) {
+    toggle.addEventListener('click', function(e){
+      var btn = e.target.closest('.lang-btn');
+      if (btn) {
+        applyLang(btn.getAttribute('data-lang'));
+        try { localStorage.setItem('siteLang', btn.getAttribute('data-lang')); } catch(err){}
+      }
+    });
+  }
+  // 本人指摘（2026-09-19）：ENで切り替えても別ページに移動すると日本語に戻る不具合。
+  // localStorageに保存した言語選択を、ページを開いた時点で復元する
+  try {
+  } catch(err){}
+})();
+</script>
+<script async="" data-goatcounter="https://chiyonomori.goatcounter.com/count" src="//gc.zgo.at/count.js"></script><script>
+(function(){
+  var root = document.querySelector('[data-share]'); if (!root) return;
+  var canon = document.querySelector('link[rel="canonical"]');
+  var url = canon ? canon.href : location.href, title = document.title;
+  var nat = root.querySelector('[data-share-native]');
+  if (nat && navigator.share) {
+    nat.hidden = false;
+    nat.addEventListener('click', function(){ navigator.share({ title: title, url: url }).catch(function(){}); });
+  }
+  var cp = root.querySelector('[data-share-copy]');
+  if (cp) cp.addEventListener('click', function(){
+    var label = cp.textContent, done = cp.getAttribute('data-done');
+    function ok(){ cp.textContent = done; setTimeout(function(){ cp.textContent = label; }, 1500); }
+    function fallback(){
+      var t = document.createElement('textarea'); t.value = url; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(t); ok();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, fallback); else fallback();
+  });
+})();
+</script>
+</body>
+</html>

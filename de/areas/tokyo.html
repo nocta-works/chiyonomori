@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+
+<html lang="de">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Schreine in Tokio — Chiyo no Mori</title>
+<link href="../../assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+<style>
+  /* design-lab/areas/tokyo.html — 実装キュー依頼T-1（2026-09-13）：
+     1層（この街の三社）から、L1（歩いて回れる）／L2（電車で一時間）／
+     L3（半日かけて）の3層構成に作り直した。鎌倉.html・大宮.htmlはここに
+     吸収され削除済み（依頼S-2）。全19社に詳細ページへの直接リンクを張る
+     （依頼T-1「全19社に『詳しく見る』を出す」）。 */
+  :root {
+    --bg-body: #1a1209;
+    --gold: #f5d08a;
+    --gold-glow-rgb: 245,180,60;
+    --gold-muted: #907040;
+    --border-4: #6a5030;
+    --tan-text: #ddd0a0;
+    --tan-text-2: #c9b98a;   /* 依頼BT-1（2026-10-18）：未定義のままだとKo-fiリンクとプライバシーの行が親の色（#6a5030・コントラスト約2.5:1）になり読めなかった。定義のあるページ（川勾神社など）と同じ値（約9.5:1） */
+    --dur-base: .3s;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg-body); color: var(--tan-text);
+    font-family: -apple-system, 'Hiragino Kaku Gothic ProN', sans-serif;
+    line-height: 1.6;
+  }
+  a { color: var(--gold); }
+
+  .back-link {
+    position: fixed; top: 16px; left: 16px; z-index: 10;
+    font-size: 12px; color: var(--tan-text); text-decoration: none;
+    background: rgba(0,0,0,0.4); padding: 6px 12px; border-radius: 20px;
+    border: 1px solid var(--border-4);
+  }
+  .lang-toggle { position: fixed; top: 16px; right: 16px; z-index: 10; display: flex; gap: 4px; }
+  .lang-btn {
+    font-size: 11px; letter-spacing: 0.05em; padding: 6px 12px; border-radius: 20px;
+    border: 1px solid var(--border-4); background: rgba(0,0,0,0.4); color: var(--tan-text);
+    cursor: pointer; font-family: inherit;
+  }
+  .lang-btn.active { background: rgba(var(--gold-glow-rgb),0.22); border-color: var(--gold); color: var(--gold); }
+
+  .area-hero {
+    position: relative; height: 60vh; min-height: 380px; display: flex; align-items: flex-end;
+    background: radial-gradient(ellipse at 30% 15%, rgba(var(--gold-glow-rgb),0.10), transparent 55%),
+                repeating-linear-gradient(135deg, #241a0f 0 18px, #1c1309 18px 36px);
+  }
+  .area-hero-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.5), rgba(0,0,0,0.05) 55%); }
+  .area-hero-content { position: relative; padding: 0 6vw 40px; width: 100%; }
+  .area-label { display: block; font-size: 12px; letter-spacing: 0.24em; color: var(--gold); opacity: 0.75; margin-bottom: 8px; text-transform: uppercase; text-shadow: 0 2px 10px rgba(0,0,0,0.9); }
+  .area-name {
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+    font-size: clamp(34px, 6.5vw, 60px); color: var(--gold); margin: 0 0 14px; letter-spacing: 0.05em;
+    text-shadow: 0 4px 24px rgba(0,0,0,0.6);
+  }
+  .area-tagline { max-width: 600px; font-size: 14px; line-height: 2; color: var(--tan-text); opacity: 0.95; margin: 0; text-shadow: 0 2px 12px rgba(0,0,0,0.85); }
+
+  .content { max-width: 900px; margin: 0 auto; padding: 0 24px; }
+  .layer-section { margin-top: 64px; }
+  .layer-ring { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .layer-num {
+    width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--gold);
+    display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--gold);
+    flex-shrink: 0;
+  }
+  .section-title { font-size: 13px; letter-spacing: 0.18em; color: var(--gold); opacity: 0.85; margin: 0; }
+  .section-lead { font-size: 13px; line-height: 2; color: var(--tan-text); opacity: 0.72; margin: 8px 0 26px; }
+
+  .shrine-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .shrine-card {
+    display: flex; flex-direction: column; text-decoration: none;
+    background: rgba(255,255,255,0.03); border: 1px solid var(--border-4); border-radius: 3px;
+    overflow: hidden; transition: background var(--dur-base) ease, border-color var(--dur-base) ease;
+  }
+  .shrine-card:hover { background: rgba(var(--gold-glow-rgb),0.07); border-color: rgba(var(--gold-glow-rgb),0.45); }
+  .shrine-card-icon {
+    position: relative; aspect-ratio: 16 / 10; display: flex; align-items: center; justify-content: center;
+    background: repeating-linear-gradient(135deg, #241a0f 0 12px, #211809 12px 24px);
+    overflow: hidden;
+  }
+  /* 本人指摘（2026-09-13）：東京エリアは全社が詳細ページ（写真つき）を
+     持つため、サムネにも実写真を使う。写真の無い2社（銭洗弁財天宇賀福神社・
+     荏柄天神社）だけ、従来のタグ1文字バッジ表示を残す（依頼AP-3で武蔵一宮
+     氷川神社に写真が入ったため、2026-09-27にこのリストから外した） */
+  .shrine-card-icon img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .shrine-card-icon-badge {
+    width: 48px; height: 48px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+    font-size: 22px; font-weight: bold; color: #fff;
+    box-shadow: 0 0 0 1.5px rgba(255,255,255,0.15) inset;
+  }
+  .shrine-card-icon-badge.has-photo {
+    position: absolute; bottom: 8px; left: 8px;
+    width: 34px; height: 34px; font-size: 15px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.6), 0 0 0 1.5px rgba(255,255,255,0.3) inset;
+  }
+  .shrine-card-body { padding: 16px 18px 20px; }
+  .shrine-card-tag { font-size: 10px; letter-spacing: 0.14em; color: var(--gold); opacity: 0.75; }
+  .shrine-card-name { display: block; font-size: 16px; color: var(--tan-text); margin: 8px 0 2px; }
+  .shrine-card-en { display: block; font-size: 10.5px; letter-spacing: 0.05em; color: var(--tan-text); opacity: 0.5; }
+  .shrine-card-why { font-size: 12px; line-height: 1.85; color: var(--tan-text); opacity: 0.72; margin: 10px 0 0; }
+
+  .page-footer { text-align: center; padding: 56px 24px 44px; margin-top: 76px; font-size: 11px; color: var(--border-4); }
+  /* 依頼💰収益-8 C（2026-10-19）：フッターの「支援する理由の1文」とプライバシーの行が`.page-footer`の色（#6a5030・約2.5:1）で読めなかった。
+     #a89c78（約6.8:1）に。リンクは明るい色（#c9b98a・約9.5:1）＋下線で、文と見分ける。サイト名の行は控えめなまま */
+  .footer-privacy { color: #a89c78; }
+  .tip-glyph { width: 1.1em; height: 1.1em; vertical-align: -0.15em; margin-right: 0.15em; }
+
+  @media (max-width: 600px) {
+    .area-hero { height: 54vh; }
+    .layer-section { margin-top: 48px; }
+  }
+
+  /* 依頼BB（2026-10-10）：Lvごとに横へ流れる3段のカード。参考＝Anime Spot 88（カードの形が
+     揃っているので、流れていても読める）。段の見出しは地図のチップと同じ言葉・同じ線の種類
+     （Lv1実線／Lv2破線／Lv3点線）。今は自動で流さず、手で横にスクロール（スナップ＋PCは矢印）。
+     自動にする日のために、1段ずつ独立した.lv-scrollerにしてある（data-autoscroll／data-speed／data-dir）。
+     依頼BD-1（2026-10-11）：列が本文の左端から画面の右端まではみ出して左右非対称（右に寄って見えた）
+     のを直した。列は「画面の中央に置いた枠（最大1200px）」の中で左右対称にし、両端を同じ幅で消す。
+     矢印は列の左右（写真の高さの中央）に1つずつ。スマホはカードが画面の中央で止まる。
+     並びは「Lv1の列→Lv1の説明→Lv2の列→…」 */
+  .lv-rows { --lv-gap: 14px; --lv-card-w: 208px; --lv-edge: 60px; margin-top: 56px; }
+  .lv-row { margin-bottom: 64px; }
+  .lv-frame { position: relative; max-width: 1200px; margin: 0 auto; --lv-arrow-top: 172px; }
+  #lv3 .lv-frame { --lv-arrow-top: 200px; }
+  .lv-row-head { display: flex; align-items: baseline; gap: 16px; padding: 0 var(--lv-edge) 14px; }
+  .lv-row-title {
+    margin: 0; display: flex; align-items: center; gap: 12px;
+    font-size: 15px; font-weight: 600; letter-spacing: 0.1em; color: var(--gold);
+  }
+  .lv-line { display: inline-block; width: 38px; height: 0; border-top: var(--gold) solid; flex-shrink: 0; align-self: center; }
+  .lv-line-1 { border-top-width: 3px; border-top-style: solid; }
+  .lv-line-2 { border-top-width: 2px; border-top-style: dashed; }
+  .lv-line-3 { border-top-width: 2px; border-top-style: dotted; }
+  .lv-row-count { font-size: 12px; letter-spacing: 0.06em; color: var(--tan-text); opacity: 0.7; }
+  .lv-nav-btn {
+    position: absolute; top: var(--lv-arrow-top); transform: translateY(-50%); z-index: 2;
+    width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border-4);
+    background: rgba(26,18,9,0.82); color: var(--gold); font-size: 22px; line-height: 1; cursor: pointer;
+    font-family: inherit; padding: 0 0 3px;
+    transition: border-color var(--dur-base) ease, background var(--dur-base) ease, opacity var(--dur-base) ease;
+  }
+  .lv-prev { left: 12px; }
+  .lv-next { right: 12px; }
+  .lv-nav-btn:hover:not(:disabled) { border-color: var(--gold); background: rgba(var(--gold-glow-rgb),0.2); }
+  .lv-nav-btn:disabled { opacity: 0.25; cursor: default; }
+  .lv-nav-btn:focus-visible, .lv-scroller:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  .lv-scroller {
+    overflow-x: auto; overflow-y: hidden; padding: 4px var(--lv-edge) 14px;
+    scroll-snap-type: x mandatory; scroll-padding-inline: var(--lv-edge);
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    /* 左右の端を同じ幅でふわっと消す＝「続きがある」ことが両側で分かる（左右対称） */
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--lv-edge), #000 calc(100% - var(--lv-edge)), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 var(--lv-edge), #000 calc(100% - var(--lv-edge)), transparent 100%);
+  }
+  .lv-scroller::-webkit-scrollbar { display: none; }
+  /* 自動で流す日の設定（後日）：data-autoscroll="on"の段だけ流れる。スナップは自動と喧嘩するので外す */
+  .lv-scroller[data-autoscroll="on"] { scroll-snap-type: none; }
+  .lv-track, .lv-group-cards { display: flex; gap: var(--lv-gap); list-style: none; margin: 0; padding: 0; width: max-content; }
+  .lv-track-groups { gap: 22px; }
+  .lv-group { display: flex; flex-direction: column; gap: 10px; padding-left: 22px; border-left: 1px solid var(--border-4); }
+  .lv-group:first-child { padding-left: 0; border-left: none; }
+  .lv-group-name { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold-muted); }
+  .lv-card-item { display: flex; scroll-snap-align: start; }
+
+  .lv-card {
+    display: flex; flex-direction: column; width: var(--lv-card-w); text-decoration: none; color: inherit;
+    background: rgba(255,255,255,0.03); border: 1px solid var(--border-4); border-radius: 3px; overflow: hidden;
+    transition: background var(--dur-base) ease, border-color var(--dur-base) ease;
+  }
+  .lv-card:hover, .lv-card:focus-visible { background: rgba(var(--gold-glow-rgb),0.07); border-color: rgba(var(--gold-glow-rgb),0.45); outline: none; }
+  .lv-card-photo { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; background: #241a0f; }
+  .lv-card-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .lv-card-photo.is-ill {
+    background: repeating-linear-gradient(135deg, #241a0f 0 12px, #211809 12px 24px);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .lv-card-photo .lv-ill { position: static; width: 46%; height: auto; opacity: 0.26; object-fit: contain; }
+  /* 依頼BN（2026-10-11）：カードの格式の印。文字（神・名…）をやめ、地図のマーカーと同じ印（文字の無い絵）に。
+     色は伝統色（地の色）、縁は金の細線。言語で変わらない。文字は見えない形で残す（スクリーンリーダー用） */
+  .lv-rank {
+    position: absolute; top: 8px; left: 8px; width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; color: #f6ecd6;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.6), 0 0 0 1px rgba(236,208,140,0.9) inset;
+  }
+  .lv-rank svg { display: block; width: 18px; height: 18px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+  .lv-card-body { display: flex; flex-direction: column; flex: 1; padding: 12px 14px 15px; }
+  .lv-card-name { font-size: 15px; line-height: 1.4; color: var(--tan-text); min-height: 2.8em; }
+  .lv-card-sub { font-size: 10.5px; letter-spacing: 0.05em; color: var(--tan-text); opacity: 0.5; margin-top: 2px; }
+  .lv-card-place { font-size: 11px; color: var(--gold-muted); margin-top: 8px; }
+  .lv-card-axis { font-size: 12px; line-height: 1.6; color: var(--tan-text); opacity: 0.8; margin-top: 4px; min-height: 3.2em; }
+
+  /* 各Lvの説明文（検索に効く本文）は、そのLvの列のすぐ下。見出しは列の見出しと重複するので小さく */
+  .lv-desc .layer-section { margin-top: 22px; }
+  .lv-desc .section-title { font-size: 11px; letter-spacing: 0.14em; font-weight: normal; opacity: 0.6; margin: 0 0 8px; }
+  .lv-desc .section-lead { margin: 0 0 14px; }
+  .shrine-notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .shrine-notes li { font-size: 12.5px; line-height: 1.85; color: var(--tan-text); opacity: 0.8; }
+  .shrine-notes a { color: var(--gold); text-decoration: none; white-space: nowrap; }
+  .shrine-notes a:hover { text-decoration: underline; }
+  .shrine-notes .note::before { content: "—"; margin: 0 0.6em; opacity: 0.5; }
+  /* 依頼BD後の本人指摘（2026-10-11）：社名の長さがバラバラで、その後の説明文の始まる位置が揃わず読みにくい。
+     → 「社名の列」と「説明の列」の表（シート）にする。枠線は付けない。社名の列の幅は、そのLvの
+     いちばん長い社名に合う（subgrid）。説明は必ず同じ位置から始まる。subgridが使えない古いブラウザは、
+     上の「社名 — 説明」の流れる文のまま（読めなくはならない） */
+  @supports (grid-template-columns: subgrid) {
+    .shrine-notes { grid-template-columns: max-content 1fr; column-gap: 24px; row-gap: 10px; }
+    .shrine-notes li { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-items: baseline; }
+    .shrine-notes .note::before { content: none; }
+  }
+  .map-cta { margin: 8px 0 0; text-align: center; font-size: 14px; }
+  .map-cta a { text-decoration: none; padding: 12px 24px; border: 1px solid var(--gold); border-radius: 28px; display: inline-block; }
+  .map-cta a:hover { background: rgba(var(--gold-glow-rgb),0.16); }
+
+  @media (max-width: 600px) {
+    /* スマホ＝カードは画面の約75%で、画面の中央で止まる（左右に隣のカードが少しずつ見える） */
+    .lv-rows { --lv-card-w: min(75vw, 300px); --lv-edge: 16px; margin-top: 40px; }
+    .lv-row { margin-bottom: 48px; }
+    .lv-row-head { flex-wrap: wrap; gap: 6px 14px; }
+    .lv-scroller {
+      padding-inline: calc((100% - var(--lv-card-w)) / 2);
+      scroll-padding-inline: 0;
+      -webkit-mask-image: none; mask-image: none;
+    }
+    .lv-card-item { scroll-snap-align: center; }
+    .lv-nav-btn { display: none; }
+    .lv-group { padding-left: 14px; }
+    .lv-track-groups { gap: 14px; }
+    /* 説明の表は、幅が足りないので1列（社名の下に説明） */
+    @supports (grid-template-columns: subgrid) {
+      .shrine-notes { grid-template-columns: 1fr; row-gap: 12px; }
+      .shrine-notes li { grid-template-columns: 1fr; row-gap: 1px; }
+    }
+    .shrine-notes a { white-space: normal; }
+  }
+  @media (hover: none) { .lv-nav-btn { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .lv-scroller { scroll-behavior: auto; } }
+</style>
+<link href="https://nocta-works.github.io/chiyonomori/de/areas/tokyo.html" rel="canonical"/><link href="https://nocta-works.github.io/chiyonomori/areas/tokyo.html" hreflang="en" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/ja/areas/tokyo.html" hreflang="ja" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/de/areas/tokyo.html" hreflang="de" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/areas/tokyo.html" hreflang="x-default" rel="alternate"/><meta content="Schreine rund um Tokio nach Reisezeit: zu Fuß im Zentrum von Tokio, etwa eine Zugstunde entfernt und Halbtagesausflüge in die Berge und ans Meer." name="description"/><meta content="website" property="og:type"/><meta content="Chiyo no Mori" property="og:site_name"/><meta content="Schreine in Tokio — Chiyo no Mori" property="og:title"/><meta content="Schreine rund um Tokio nach Reisezeit: zu Fuß im Zentrum von Tokio, etwa eine Zugstunde entfernt und Halbtagesausflüge in die Berge und ans Meer." property="og:description"/><meta content="https://nocta-works.github.io/chiyonomori/de/areas/tokyo.html" property="og:url"/><meta content="https://nocta-works.github.io/chiyonomori/assets/og/tokyo.jpg" property="og:image"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta content="Schreine in Tokio — Chiyo no Mori" property="og:image:alt"/><meta content="de_DE" property="og:locale"/><meta content="en_US" property="og:locale:alternate"/><meta content="summary_large_image" name="twitter:card"/><meta content="Schreine in Tokio — Chiyo no Mori" name="twitter:title"/><meta content="Schreine rund um Tokio nach Reisezeit: zu Fuß im Zentrum von Tokio, etwa eine Zugstunde entfernt und Halbtagesausflüge in die Berge und ans Meer." name="twitter:description"/><meta content="https://nocta-works.github.io/chiyonomori/assets/og/tokyo.jpg" name="twitter:image"/><style>
+  /* 依頼BP-2：共有のボタン（外部の部品は使わない） */
+  .share-row { max-width: 860px; margin: 56px auto 0; padding: 0 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .share-label { font-size: 11px; letter-spacing: 0.14em; color: var(--gold); opacity: 0.75; margin-right: 6px; }
+  .share-btn { font: inherit; font-size: 12px; letter-spacing: 0.04em; padding: 8px 16px; border-radius: 20px;
+    border: 1px solid var(--border-4); background: transparent; color: var(--tan-text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+  .share-btn:hover, .share-btn:focus-visible { border-color: var(--gold); color: var(--gold); outline: none; }
+  .share-btn[hidden] { display: none; }
+  /* 💰収益-9：共有の行の直後の「理由の文＋Ko-fiのボタン」。形・大きさは共有ボタンと同じ。文字色は金（塗りつぶしにしない）。スマホは高さ44px以上 */
+  .kofi-row { max-width: 860px; margin: 14px auto 0; padding: 0 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+  .kofi-reason { flex: 1 1 260px; margin: 0; font-size: 13px; line-height: 1.7; color: var(--tan-text); }
+  .kofi-row .kofi-btn { color: var(--gold); border-color: rgba(245,208,138,0.55); font-size: 12.5px; }
+  .kofi-row .kofi-btn:hover, .kofi-row .kofi-btn:focus-visible { border-color: var(--gold); background: rgba(245,208,138,0.08); }
+  .kofi-row .tip-glyph { width: 1.1em; height: 1.1em; margin-right: 0.45em; flex-shrink: 0; }
+  @media (max-width: 640px), (pointer: coarse) { .kofi-row .kofi-btn { min-height: 44px; box-sizing: border-box; } }   /* スマホは縦も横も（横向きは幅が640pxを超えるので、タッチの端末でも） */
+</style><style>
+  .site-bar { position: fixed; top: 10px; left: 12px; z-index: 11; display: flex; align-items: stretch; gap: 4px; max-width: calc(100% - 24px); }
+  .site-bar a, .site-bar span { min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; padding: 4px 14px;
+    border: 1px solid var(--border-4); border-radius: 24px; background: rgba(0,0,0,0.55); color: var(--tan-text); font-size: 13px; line-height: 1.2; text-decoration: none; text-align: center; white-space: nowrap; }
+  .site-bar a:hover, .site-bar a:focus-visible { border-color: var(--gold); color: var(--gold); }
+  .site-bar .site-bar-area { white-space: normal; min-width: 0; }
+  .site-bar .is-current { background: rgba(60,42,10,0.88); border-color: var(--gold); color: var(--gold); }
+  .lang-toggle { top: 10px; right: 12px; }
+  .lang-toggle .lang-btn { min-height: 44px; min-width: 44px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; text-decoration: none; }
+  @media (max-width: 640px) {
+    .site-bar { left: 8px; max-width: calc(100% - 16px); }
+    .site-bar a, .site-bar span { padding: 4px 11px; font-size: 12.5px; }
+    .lang-toggle { position: absolute; top: 62px; right: 8px; }   /* 狭い幅では帯と1行に収まらないので、言語ボタンは帯の下に置き、ページと一緒に流す */
+  }
+  .share-label, .page-footer { font-size: 12px; }
+  .article-title, .area-name { text-wrap: balance; }
+
+  .area-tagline { font-size: 16px; }
+  /* 見出し部分は固定の高さをやめ、文字が収まらない時は伸ばす（小さい画面で帯に重ならないように） */
+  .area-hero { height: auto; min-height: max(380px, 60vh); padding-top: 124px; box-sizing: border-box; }
+  @media (max-width: 640px) { .area-hero { min-height: max(380px, 54vh); } }
+  .section-lead { font-size: 14px; }
+  .section-title { font-size: 14px; }
+  .lv-desc .section-title, .shrine-card-tag, .lv-card-sub, .shrine-card-en, .layer-num, .lv-card-place, .lv-group-name { font-size: 12px; }
+  .shrine-card-why, .shrine-notes li, .lv-card-axis, .lv-row-count { font-size: 13px; }
+</style><noscript><style>.section,.photo-block{opacity:1!important;transform:none!important}</style></noscript><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Chiyo no Mori", "item": "https://nocta-works.github.io/chiyonomori/de/"}, {"@type": "ListItem", "position": 2, "name": "Tokio", "item": "https://nocta-works.github.io/chiyonomori/de/areas/tokyo.html"}]}</script><style>html[lang="de"] { -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 7 3 3; overflow-wrap: break-word; }</style></head>
+<body>
+<nav aria-label="Navigation" class="site-bar"><a class="site-bar-home" data-goatcounter-click="nav-home" href="../index.html">Chiyo no Mori</a><span aria-current="page" class="site-bar-area is-current">Tokio</span><a class="site-bar-map" data-goatcounter-click="nav-map" href="../map.html#mock-app">Karte</a></nav>
+<div class="lang-toggle"><a class="lang-btn" data-goatcounter-click="lang-en" href="https://nocta-works.github.io/chiyonomori/areas/tokyo.html">EN</a><a class="lang-btn" data-goatcounter-click="lang-ja" href="https://nocta-works.github.io/chiyonomori/ja/areas/tokyo.html">日本語</a><a class="lang-btn active" data-goatcounter-click="lang-de" href="https://nocta-works.github.io/chiyonomori/de/areas/tokyo.html">DE</a></div>
+<div class="area-hero">
+<div class="area-hero-overlay"></div>
+<div class="area-hero-content">
+<span class="area-label">Eine Stadt in konzentrischen Ringen</span>
+<h1 class="area-name">Schreine in Tokio</h1>
+<p class="area-tagline">Einige zentrale Schreine liegen in Gehweite. Andere sind eine Zugstunde entfernt oder einen halben Tag weit, in den Bergen und am Meer. Tokio ist kein einzelner Punkt. Es breitet sich in konzentrischen Ringen aus. Längere Aufenthalte machen die äußeren Ringe möglich.</p>
+</div>
+</div>
+<div class="lv-rows">
+<section class="lv-row" data-level="1" id="lv1">
+<div class="lv-frame">
+<header class="lv-row-head">
+<h2 class="lv-row-title"><span aria-hidden="true" class="lv-line lv-line-1"></span><span>Lv1 · Zu Fuß</span></h2>
+<span class="lv-row-count">7 Schreine</span>
+</header>
+<button aria-label="Scroll left / 左へ" class="lv-nav-btn lv-prev" type="button">‹</button>
+<div aria-label="Lv1 · Walkable" class="lv-scroller" data-autoscroll="off" data-dir="1" data-speed="20" role="region" tabindex="0">
+<ul class="lv-track"><li class="lv-card-item"><a class="lv-card" href="../../shrines/meiji-jingu.html"><span class="lv-card-photo"><img alt="Meiji Jingu" height="400" loading="lazy" src="../../assets/card-meiji-jingu.jpg" width="320"/><span class="lv-rank" style="background:#a8791f;"><svg aria-hidden="true" focusable="false" viewbox="5.5 6.5 23 23" xmlns="http://www.w3.org/2000/svg"><path d="M9.5 23.5L17 16L24.5 23.5" fill="none" stroke="#f6ecd6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.64"></path><path d="M14.5 15.5L19.5 10.5M19.5 15.5L14.5 10.5" fill="none" stroke="#f6ecd6" stroke-linecap="round" stroke-width="1.92"></path><path d="M10.5 26H23.5" fill="none" stroke="#f6ecd6" stroke-linecap="round" stroke-width="1.92"></path></svg><span class="sr-only">Jingu</span></span></span><span class="lv-card-body"><span class="lv-card-name">Meiji Jingu</span><span class="lv-card-sub">明治神宮</span><span class="lv-card-place">Shibuya, Tokio</span><span class="lv-card-axis">Jingu · Kaiser Meiji</span></span></a></li><li class="lv-card-item"><a class="lv-card" href="../../shrines/kanda-myojin.html"><span class="lv-card-photo"><img alt="Kanda Myojin" decoding="async" height="400" loading="lazy" src="../../assets/card-kanda-myojin.jpg" width="320"/><span class="lv-rank" style="background:#2c6249;"><svg aria-hidden="true" focusable="false" viewbox="5.5 6.5 23 23" xmlns="http://www.w3.org/2000/svg"><path d="M11 25C11 17.5 16 12.5 23.5 12C23.5 19.5 18.5 24.5 11 25Z" fill="#f6ecd6"></path><path d="M12.5 23.5L21 14.5" fill="none" stroke="#2c6249" stroke-width="1.2"></path></svg><span class="sr-only">Unsere Auswahl</span></span></span><span class="lv-card-body"><span class="lv-card-name">Kanda Myojin</span><span class="lv-card-sub">神田神社（神田明神）</span><span class="lv-card-place">Chiyoda, Tokio</span><span class="lv-card-axis">Schutzschrein von Edo</span></span></a></li><li class="lv-card-item"><a class="lv-card" href="../../shrines/hie-jinja.html"><span class="lv-card-photo"><img alt="Hie Jinja" decoding="async" height="400" loading="lazy" src="../../assets/card-hie-jinja.jpg" width="320"/><span class="lv-rank" style="background:#2c6249;"><svg aria-hidden="true" focusable="false" viewbox="5.5 6.5 23 23" xmlns="http://www.w3.org/2000/svg"><path d="M11 25C11 17.5 16 12.5 23.5 12C23.5 19.5 18.5 24.5 11 25Z" fill="#f6ecd6"></path><path d="M12.5 23.5L21 14.5" fill="none" stroke="#2c6249" stroke-width="1.2"></path></svg><span class="sr-only">Unsere Auswahl</span></span></span><span class="lv-card-body"><span class="lv-card-name">Hie Jinja</span><span class="lv-card-sub">日枝神社</span><span class="lv-card-place">Chiyoda, Tokio</span><span class="lv-card-axis">Schutzschrein der Burg Edo</span></span></a></li><li class="lv-card-item"><a class="lv-card" href="../../shrines/toranomon-kotohira.html"><span class="lv-card-photo"><img alt="Toranomon Kotohira-gu" decoding="async" height="400" loading="lazy" src="../../assets/card-toranomon-kotohira.jpg" width="320"/><span class="lv-rank" style="background:#2c6249;"><svg aria-hidden="true" focusable="false" viewbox="5.5 6.5 23 23" xmlns="http://www.w3.org/2000/svg"><path d="M11 25C11 17.5 16 12.5 23.5 12C23.5 19.5 18.5 24.5 11 25Z" fill="#f6ecd6"></path><path d="M12.5 23.5L21 14.5" fill="none" stroke="#2c6249" stroke-width="1.2"></path></svg><span class="sr-only">Unsere Auswahl</span></span></span><span class="lv-card-body"><span class="lv-card-name">Toranomon Kotohira-gu</span><span class="lv-card-sub">虎ノ門金刀比羅宮</span><span class="lv-card-place">Minato, Tokio</span><span class="lv-card-axis">Ein Kotohira-Schrein</span></span></a></li><li class="lv-card-item"><a class="lv-card" href="../../shrines/hanazono-jinja.html"><span class="lv-card-photo"><img alt="Hanazono Jinja" decoding="async" height="400" loading="lazy" src="../../assets/card-hanazono-jinja.jpg" width="320"/><span class="lv-rank" style="background:#2c6249;"><svg aria-hidden="true" focusable="false" viewbox="5.5 6.5 23 23" xmlns="http://www.w3.org/2000/svg"><path d="M11 25C11 17.5 16 12.5 23.5 12C23.5 19.5 18.5 24.5 11 25Z" fill="#f6ecd6"></path><path d="M12.5 23.5L21 14.5" fill="none" stroke="#2c6249" stroke-width="1.2"></path></svg><span class="sr-only">Unsere Auswahl</span></span></span><span class="lv-card-body"><span class="lv-card-name">Hanazono Jinja</span><span class="lv-card-sub">花園神社</span><span class="lv-card-place">Shinjuku, Tokio</span><span class="lv-card-axis">Schutzschrein von Shinjuku</span></span></a></li><li class="lv-card-item"><a class="lv-card" href="../../shrines/atago-jinja.html"><span class="lv-card-photo"><img alt="Atago Jinja" decoding="async" height="400" loading="lazy" src="../../assets/card-atago-jinja.jpg" width="320"/><span class="lv-rank" style="background:#2c6249;"><svg aria-hidden="true" focusable="false" viewbox="5.5 6.5 23 23" xmlns="http://www.w3.org/2000/svg"><path d="M11 25C11 17.5 16 12.5 23.5 12C23.5 19.5 18.5 24.5 11 25Z" fill="#f6ecd6"></path><path d="M12.5 23.5L21 14.5" fill="none" stroke="#2c6249" stroke-width="1.2"></path></svg><span class="sr-only">Unsere Auswahl</span></span></span><span class="lv-card-body"><span class="lv-card-name">Atago Jinja</span><span class="lv-card-sub">愛宕神社</span><span class="lv-card-place">Minato, Tokio</span><span class="lv-card-axis">Gipfel des Berges Atago</span></span></a></li><li class="lv-card-item"><a class="lv-card" href="../../shrines/yoyogi-hachimangu.html"><span class="lv-card-photo is-ill"><img alt="" class="lv-ill" decoding="async" height="200" loading="lazy" src="../../assets/illustrations/01-torii.png" width="200"/><span class="lv-rank" style="background:#2c6249;"><svg aria-hidden="true" focusable="false" viewbox="5.5 6.5 23 23" xmlns="http://www.w3.org/2000/svg"><path d="M11 25C11 17.5 16 12.5 23.5 12C23.5 19.5 18.5 24.5 11 25Z" fill="#f6ecd6"></path><path d="M12.5 23.5L21 14.5" fill="none" stroke="#2c6249" stroke-width="1.2"></path></svg><span class="sr-only">Unsere Auswahl</span></span></span><span class="lv-card-body"><span class="lv-card-name">Yoyogi Hachimangu</span><span class="lv-card-sub">代々木八幡宮</span><span class="lv-card-place">Shibuya, Tokio</span><span class="lv-card-axis">Ein Hachiman-Schrein</span></span></a></li></ul>
+</div>
+<button aria-label="Scroll right / 右へ" class="lv-nav-btn lv-next" type="button">›</button>
+</div>
+<div class="content lv-desc">
+<div class="layer-section">
+<h3 class="section-title">Lv1 · Zu Fuß (innerhalb der Yamanote-Linie)</h3>
+<p class="section-lead">In Gehweite der zentralen Bahnhöfe. Zwei oder drei Schreine passen in einen Tag.</p>
+<ul class="shrine-notes">
+<li><a href="../../shrines/meiji-jingu.html">Meiji Jingu</a><span class="note">Der Wald bedeckt 700.000 Quadratmeter. Jeder Baum wurde bei der Gründung des Schreins 1920 von Hand gepflanzt. Zehn Minuten von Harajuku entfernt wird es still in der Stadt.</span></li>
+<li><a href="../../shrines/kanda-myojin.html">Kanda Jinja (Kanda Myojin)</a><span class="note">Schutzschrein von Edo. Hier wird Taira no Masakado verehrt, der vom kaiserlichen Hof besiegt und später als Gottheit verehrt wurde. Akihabara ist nur wenige Minuten entfernt.</span></li>
+<li><a href="../../shrines/hie-jinja.html">Hie Jinja</a><span class="note">Der Schutzschrein der Burg Edo, des heutigen Kaiserpalasts. Sein Sanno Matsuri gilt als Tenka Matsuri, ein Fest des Reiches. Eine Rolltreppe führt zu den Schreingebäuden.</span></li>
+<li><a href="../../shrines/toranomon-kotohira.html">Toranomon Kotohira-gu</a><span class="note">Die Schreingebäude sind in den Fuß eines Bürohochhauses hineingebaut. Die Gottheiten gelten als Schutz für die Seefahrt und für den geschäftlichen Erfolg.</span></li>
+<li><a href="../../shrines/hanazono-jinja.html">Hanazono Jinja</a><span class="note">Schutzschrein von Shinjuku. Golden Gai und Kabukicho liegen gleich nebenan. Auf dem Gelände wird noch immer Theater im roten Zelt gespielt.</span></li>
+<li><a href="../../shrines/atago-jinja.html">Atago Jinja</a><span class="note">Er steht auf dem Berg Atago, dem höchsten natürlichen Hügel in den 23 Bezirken Tokios. Die 86 Steinstufen des Erfolgs sind für die Geschichte eines Reiters bekannt, der sie zu Pferd erklomm.</span></li>
+<li><a href="../../shrines/yoyogi-hachimangu.html">Yoyogi Hachimangu</a><span class="note">Gleich westlich vom Meiji Jingu. Auf dem Gelände sind eine Siedlungsstätte der Jomon-Zeit und eine rekonstruierte Behausung erhalten.</span></li>
+</ul>
+</div>
+</div>
+</section>
+<section class="lv-row" data-level="2" id="lv2">
+<div class="lv-frame">
+<header class="lv-row-head">
+<h2 class="lv-row-title"><span aria-hidden="true" class="lv-line lv-line-2"></span><span>Lv2 · 1 Std. mit dem Zug</span></h2>
+<span class="lv-row-count">6 Schreine</span>
+</header>
+<button aria-label="Scroll left / 左へ" class="lv-nav-btn lv-prev" type="button">‹</button>
+<div aria-label="Lv2 · One hour by train" class="lv-scroller" data-autoscroll="off" data-dir="-1" data-speed="20" role="region" tabindex="0">
+<ul class="lv-track"><li class="lv-card-item"><a class="lv-card" href="../../shrines/okunitama-jinja.html"><span class="lv-card-photo"><img alt="Okunitama Jinja" decoding="async" height="400" loading="lazy" src="../../assets/card-okunitama-jinja.jpg" width="320"/><span class="lv-rank" style="background:#2c6249;"><svg aria-hidden="true" focusable="false" viewbox="5.5 6.5 23 23" xmlns="http://www.w3.org/2000/svg"><path d="M11 25C11 17.5 16 12.5 23.5 12C23.5 19.5 18.5 24.5 11 25Z" fill="#f6ecd6"></path><path d="M12.5 23.5L21 14.5" fill="none" stroke="#2c6249" stroke-width="1.2"></path></svg><span class="sr-only">Unsere Auswahl</span></span></span><span class="lv-card-body"><span class="lv-card-name">Okunitama Jinja</span><span class="lv-card-sub">大国魂神社</span><span class="lv-card-place">Fuchu, Tokio</span><span class="lv-card-axis">Soja der Provinz Musashi</span></span></a></li><li class="lv-card-item"><a class="lv-card" href="../../shrines/katsushika-hachimangu.html"><span class="lv-card-photo"><img alt="Katsushika Hachimangu" decoding="async" height="400" loading="lazy" src="../../assets/card-katsushika-hachimangu.jpg" width="320"/><span class="lv-rank" style="background:#2c6249;"><svg aria-hidden="true" focusable="false" viewbox="5.5 6.5 23 23" xmlns="http://www.w3.org/2000/svg"><path d="M11 25C11 17.5 16 12.5 23.5 12C23.5 19.5 18.5 24.5 11 25Z" fill="#f6ecd6"></path><path d="M12.5 23.5L21 14.5" fill="none" stroke="#2c6249" stroke-width="1.2"></path></svg><span class="sr-only">Unsere Auswahl</span></span></span><span class="lv-card-body"><span class="lv-card-name">Katsushika Hachimangu</span><span class="lv-card-sub">葛飾八幡宮</span><span class="lv-card-place">Ichikawa, Chiba</span><span class="lv-card-axis">Ein Hachiman-Schrein</span></span></a></li><li class="lv-card-item"><a class="lv-card" href="../../shrines/iseyama-kotaijingu.html"><span class="lv-card-photo"><img alt="Iseyama Kotai Jingu" decoding="async" height="400" loading="lazy" src="../../assets/card-iseyama-kotaijingu.jpg" width="320"/><span class="lv-rank" style="background:#2c6249;"><svg aria-hidden="true" focusable="false" viewbox="5.5 6.5 23 23" xmlns="http://www.w3.org/2000/svg"><path d="M11 25C11 17.5 16 12.5 23.5 12C23.5 19.5 18.5 24.5 11 25Z" fill="#f6ecd6"></path><path d="M12.5 23.5L21 14.5" fill="none" stroke="#2c6249" stroke-width="1.2"></path></svg><span class="sr-only">Unsere Auswahl</span></span></span><span class="lv-card-body"><span class="lv-card-name">Iseyama Kotai Jingu</span><span class="lv-card-sub">伊勢山皇大神宮</span><span class="lv-card-place">Yokohama, Kanagawa</span><span class="lv-card-axis">Das „Ise“ von Kanto</span></span></a></li><li class="lv-card-item"><a class="lv-card" href="../../shrines/musashi-hikawa-jinja.html"><span class="lv-card-photo"><img alt="Musashi Ichinomiya Hikawa Jinja" decoding="async" height="400" loading="lazy" src="../../assets/card-musashi-hikawa-jinja.jpg" width="320"/><span class="lv-rank" style="background:#b23a24;"><svg aria-hidden="true" focusable="false" viewbox="5.5 6.5 23 23" xmlns="http://www.w3.org/2000/svg"><rect fill="#f6ecd6" height="3.2" rx="1.6" width="17" x="8.5" y="17.6"></rect></svg><span class="sr-only">Ichinomiya (1.)</span></span></span><span class="lv-card-body"><span class="lv-card-name">Musashi Ichinomiya Hikawa Jinja</span><span class="lv-card-sub">武蔵一宮氷川神社</span><span class="lv-card-place">Omiya, Saitama</span><span class="lv-card-axis">Ichinomiya von Musashi</span></span></a></li><li class="lv-card-item"><a class="lv-card" href="../../shrines/chiba-jinja.html"><span class="lv-card-photo"><img alt="Chiba Jinja" decoding="async" height="400" loading="lazy" src="../../assets/card-chiba-jinja.jpg" width="320"/><span class="lv-rank" style="background:#2c6249;"><svg aria-hidden="true" focusable="false" viewbox="5.5 6.5 23 23" xmlns="http://www.w3.org/2000/svg"><path d="M11 25C11 17.5 16 12.5 23.5 12C23.5 19.5 18.5 24.5 11 25Z" fill="#f6ecd6"></path><path d="M12.5 23.5L21 14.5" fill="none" stroke="#2c6249" stroke-width="1.2"></path></svg><span class="sr-only">Unsere Auswahl</span></span></span><span class="lv-card-body"><span class="lv-card-name">Chiba Jinja</span><span class="lv-card-sub">千葉神社</span><span class="lv-card-place">Stadt Chiba, Chiba</span><span class="lv-card-axis">Ein Myoken-Schrein</span></span></a></li><li class="lv-card-item"><a class="lv-card" href="../../shrines/fuda-tenjinja.html"><span class="lv-card-photo is-ill"><img alt="" class="lv-ill" decoding="async" height="200" loading="lazy" src="../../assets/illustrations/01-torii.png" width="200"/><span class="lv-rank" style="background:#2c6249;"><svg aria-hidden="true" focusable="false" viewbox="5.5 6.5 23 23" xmlns="http://www.w3.org/2000/svg"><path d="M11 25C11 17.5 16 12.5 23.5 12C23.5 19.5 18.5 24.5 11 25Z" fill="#f6ecd6"></path><path d="M12.5 23.5L21 14.5" fill="none" stroke="#2c6249" stroke-width="1.2"></path></svg><span class="sr-only">Unsere Auswahl</span></span></span><span class="lv-card-body"><span class="lv-card-name">Fuda Tenjinja</span><span class="lv-card-sub">布多天神社</span><span class="lv-card-place">Chofu, Tokio</span><span class="lv-card-axis">Ein Tenjin-Schrein</span></span></a></li></ul>
+</div>
+<button aria-label="Scroll right / 右へ" class="lv-nav-btn lv-next" type="button">›</button>
+</div>
+<div class="content lv-desc">
+<div class="layer-section">
+<h3 class="section-title">Lv2 · 1 Std. mit dem Zug (Yamanote-Linie + darüber hinaus)</h3>
+<p class="section-lead">Fuchu im Westen. Ichikawa im Osten. Yokohama im Süden. Omiya im Norden. Ein Ring um das Zentrum von Tokio.</p>
+<ul class="shrine-notes">
+<li><a href="../../shrines/okunitama-jinja.html">Okunitama Jinja</a><span class="note">Der Soja der Provinz Musashi. Die Zelkoven-Allee Baba Daimon ist ein Nationales Naturdenkmal.</span></li>
+<li><a href="../../shrines/katsushika-hachimangu.html">Katsushika Hachimangu</a><span class="note">Hier steht der Sembon-Ginkgo. Er soll 1.200 Jahre alt sein und ist ein Nationales Naturdenkmal.</span></li>
+<li><a href="../../shrines/iseyama-kotaijingu.html">Iseyama Kotai Jingu</a><span class="note">„Das Ise des Kanto“. Die Meiji-Regierung baute den Schrein auf einem Hügel mit Blick auf den Hafen von Yokohama.</span></li>
+<li><a href="../../shrines/musashi-hikawa-jinja.html">Musashi Ichinomiya Hikawa Jinja</a><span class="note">Rund 280 Hikawa-Schreine in Kanto sollen von diesem Schrein abgetrennt worden sein. Der Ortsname Omiya soll von diesem Schrein stammen.</span></li>
+<li><a href="../../shrines/chiba-jinja.html">Chiba Jinja</a><span class="note">Sein „zweistöckiger Schrein“ hat auf jedem Stockwerk eine eigene Gebetshalle. Der Schrein pflegt die Myoken-Verehrung des Polarsterns.</span></li>
+<li><a href="../../shrines/fuda-tenjinja.html">Fuda Tenjinja</a><span class="note">Ein alter Schrein, der im Schreinverzeichnis des Engishiki (Jinmyocho) von 927 verzeichnet ist. Er ist der Schutzschrein von Chofu und wird auch mit GeGeGe no Kitaro in Verbindung gebracht.</span></li>
+</ul>
+</div>
+</div>
+</section>
+<section class="lv-row" data-level="3" id="lv3">
+<div class="lv-frame">
+<header class="lv-row-head">
+<h2 class="lv-row-title"><span aria-hidden="true" class="lv-line lv-line-3"></span><span>Lv3 · Halbtagesausflug</span></h2>
+<span class="lv-row-count">16 Schreine</span>
+</header>
+<button aria-label="Scroll left / 左へ" class="lv-nav-btn lv-prev" type="button">‹</button>
+<div aria-label="Lv3 · Half a day" class="lv-scroller" data-autoscroll="off" data-dir="1" data-speed="20" role="region" tabindex="0">
+<ul class="lv-track lv-track-groups"><li class="lv-group"><span class="lv-group-name">Kamakura</span><ul class="lv-group-cards"><li class="lv-card-item"><a class="lv-card" href="../../shrines/tsurugaoka-hachimangu.html"><span class="lv-card-photo"><img alt="Tsurugaoka Hachimangu" decoding="async" height="400" loading="lazy" src="../../assets/card-tsurugaoka-hachimangu.jpg" width="320"/><span class="lv-rank" style="background:#b23a24;"><svg aria-hidden="true" focusable="false" viewbox="5.5 6.5 23 23" xmlns="http://www.w3.org/2000/svg"><rect fill="#f6ecd6" height="3.2" rx="1.6" width="17" x="8.5" y="17.6"></rect></svg><span class="sr-only">Ichinomiya (1.)</span></span></span><span class="lv-card-body"><span class="lv-card-name">Tsurugaoka Hachimangu</span><span class="lv-card-sub">鶴岡八幡宮</span><span class="lv-card-place">Kamakura, Kanagawa</span><span class="lv-card-axis">Hachiman · Herz von Kamakura</span></span></a></li><li class="lv-card-item"><a class="lv-card" href="../../shrines/zeniarai-benten.html"><span class="lv-card-photo is-ill"><img alt="" class="lv-ill" decoding="async" height="200" loading="lazy" src="../../assets/illustrations/01-torii.png" width="200"/><span class="lv-rank" style="background:#2c6249;"><svg aria-hidden="true" focusable="false" viewbox="5.5 6.5 23 23" xmlns="http://www.w3.org/2000/svg"><path d="M11 25C11 17.5 16 12.5 23.5 12C23.5 19.5 18.5 24.5 11 25Z" fill="#f6ecd6"></path><path d="M12.5 23.5L21 14.5" fill="none" stroke="#2c6249" stroke-width="1.2"></path></svg><span class="sr-only">Unsere Auswahl</span></span></span><span class="lv-card-body"><span class="lv-card-name">Zeniarai Benzaiten</span><span class="lv-card-sub">銭洗弁財天宇賀福神社</span><span class="lv-card-place">Kamakura, Kanagawa</span><span class="lv-card-axis">Ein Benzaiten-Schrein</span></span></a></li><li class="lv-card-item"><a class="lv-card" href="../../shrines/egara-tenjinja.html"><span class="lv-card-photo is-ill"><img alt="" class="lv-ill" decoding="async" height="200" loading="lazy" src="../../assets/illustrations/01-torii.png" width="200"/><span class="lv-rank" style="background:#2c6249;"><svg aria-hidden="true" focusable="false" viewbox="5.5 6.5 23 23" xmlns="http://www.w3.org/2000/svg"><path d="M11 25C11 17.5 16 12.5 23.5 12C23.5 19.5 18.5 24.5 11 25Z" fill="#f6ecd6"></path><path d="M12.5 23.5L21 14.5" fill="none" stroke="#2c6249" stroke-width="1.2"></path></svg><span class="sr-only">Unsere Auswahl</span></span></span><span class="lv-card-body"><span class="lv-card-name">Egara Tenjinsha</span><span class="lv-card-sub">荏柄天神社</span><span class="lv-card-place">Kamakura, Kanagawa</span><span class="lv-card-axis">Einer der drei großen Tenjin Japans</span></span></a></li></ul></li><li class="lv-group"><span class="lv-group-name">Die Schreine der Rangordnung von Sagami</span><ul class="lv-group-cards"><li class="lv-card-item"><a class="lv-card" href="../../shrines/samukawa-jinja.html"><span class="lv-card-photo"><img alt="Samukawa Jinja" decoding="async" height="400" loading="lazy" src="../../assets/card-samukawa-jinja.jpg" width="320"/><span class="lv-rank" style="background:#b23a24;"><svg aria-hidden="true" focusable="false" viewbox="5.5 6.5 23 23" xmlns="http://www.w3.org/2000/svg"><rect fill="#f6ecd6" height="3.2" rx="1.6" width="17" x="8.5" y="17.6"></rect></svg><span class="sr-only">Ichinomiya (1.)</span></span></span><span class="lv-card-body"><span class="lv-card-name">Samukawa Jinja</span><span class="lv-card-sub">寒川神社</span><span class="lv-card-place">Samukawa, Kanagawa</span><span class="lv-card-axis">Ichinomiya von Sagami</span></span></a></li><li class="lv-card-item"><a class="lv-card" href="../../shrines/kawawa-jinja.html"><span class="lv-card-photo"><img alt="Kawawa Jinja" decoding="async" height="400" loading="lazy" src="../../assets/card-kawawa-jinja.jpg" width="320"/><span class="lv-rank" style="background:#2c5585;"><svg aria-hidden="true" focusable="false" viewbox="5.5 6.5 23 23" xmlns="http://www.w3.org/2000/svg"><rect fill="#f6ecd6" height="3" rx="1.5" width="14" x="10" y="14.2"></rect><rect fill="#f6ecd6" height="3" rx="1.5" width="17" x="8.5" y="21"></rect></svg><span class="sr-only">Ninomiya (2.)</span></span></span><span class="lv-card-body"><span class="lv-card-name">Kawawa Jinja</span><span class="lv-card-sub">川勾神社</span><span class="lv-card-place">Ninomiya, Kanagawa</span><span class="lv-card-axis">Ninomiya von Sagami</span></span></a></li><li class="lv-card-item"><a class="lv-card" href="../../shrines/hibita-jinja.html"><span class="lv-card-photo"><img alt="Hibita Jinja" decoding="async" height="400" loading="lazy" src="../../assets/card-hibita-jinja.jpg" width="320"/><span class="lv-rank" style="background:#2c5585;"><svg aria-hidden="true" focusable="false" viewbox="5.5 6.5 23 23" xmlns="http://www.w3.org/2000/svg"><rect fill="#f6ecd6" height="2.8" rx="1.4" width="11" x="11.5" y="12.4"></rect><rect fill="#f6ecd6" height="2.8" rx="1.4" width="14" x="10" y="18.1"></rect><rect fill="#f6ecd6" height="2.8" rx="1.4" width="17" x="8.5" y="23.8"></rect></svg><span class="sr-only">Sannomiya (3.)</span></span></span><span class="lv-card-body"><span class="lv-card-name">Hibita Jinja</span><span class="lv-card-sub">比々多神社</span><span class="lv-card-place">Isehara, Kanagawa</span><span class="lv-card-axis">Sannomiya von Sagami</span></span></a></li><li class="lv-card-item"><a class="lv-card" href="../../shrines/sakitori-jinja.html"><span class="lv-card-photo"><img alt="Sakitori Jinja" decoding="async" height="400" loading="lazy" src="../../assets/card-sakitori-jinja.jpg" width="320"/><span class="lv-rank" style="background:#2c5585;"><svg aria-hidden="true" focusable="false" viewbox="5.5 6.5 23 23" xmlns="http://www.w3.org/2000/svg"><rect fill="#f6ecd6" height="2.4" rx="1.2" width="9" x="12.5" y="11.6"></rect><rect fill="#f6ecd6" height="2.4" rx="1.2" width="11.7" x="11.15" y="16.4"></rect><rect fill="#f6ecd6" height="2.4" rx="1.2" width="14.3" x="9.85" y="21.2"></rect><rect fill="#f6ecd6" height="2.4" rx="1.2" width="17" x="8.5" y="26"></rect></svg><span class="sr-only">Shinomiya (4.)</span></span></span><span class="lv-card-body"><span class="lv-card-name">Sakitori Jinja</span><span class="lv-card-sub">前鳥神社</span><span class="lv-card-place">Hiratsuka, Kanagawa</span><span class="lv-card-axis">Shinomiya von Sagami</span></span></a></li></ul></li><li class="lv-group"><span class="lv-group-name">Tanzawa</span><ul class="lv-group-cards"><li class="lv-card-item"><a class="lv-card" href="../../shrines/oyama-afuri-jinja.html"><span class="lv-card-photo"><img alt="Oyama Afuri Jinja" decoding="async" height="400" loading="lazy" src="../../assets/card-oyama-afuri-jinja.jpg" width="320"/><span class="lv-rank" style="background:#2c6249;"><svg aria-hidden="true" focusable="false" viewbox="5.5 6.5 23 23" xmlns="http://www.w3.org/2000/svg"><path d="M11 25C11 17.5 16 12.5 23.5 12C23.5 19.5 18.5 24.5 11 25Z" fill="#f6ecd6"></path><path d="M12.5 23.5L21 14.5" fill="none" stroke="#2c6249" stroke-width="1.2"></path></svg><span class="sr-only">Unsere Auswahl</span></span></span><span class="lv-card-body"><span class="lv-card-name">Oyama Afuri Jinja</span><span class="lv-card-sub">大山阿夫利神社</span><span class="lv-card-place">Isehara, Kanagawa</span><span class="lv-card-axis">Hauptschrein der Oyama-Verehrung</span></span></a></li><li class="lv-card-item"><a class="lv-card" href="../../shrines/shirasasa-inari.html"><span class="lv-card-photo"><img alt="Shirasasa Inari Jinja" decoding="async" height="400" loading="lazy" src="../../assets/card-shirasasa-inari.jpg" width="320"/><span class="lv-rank" style="background:#2c6249;"><svg aria-hidden="true" focusable="false" viewbox="5.5 6.5 23 23" xmlns="http://www.w3.org/2000/svg"><path d="M11 25C11 17.5 16 12.5 23.5 12C23.5 19.5 18.5 24.5 11 25Z" fill="#f6ecd6"></path><path d="M12.5 23.5L21 14.5" fill="none" stroke="#2c6249" stroke-width="1.2"></path></svg><span class="sr-only">Unsere Auswahl</span></span></span><span class="lv-card-body"><span class="lv-card-name">Shirasasa Inari Jinja</span><span class="lv-card-sub">白笹稲荷神社</span><span class="lv-card-place">Hadano, Kanagawa</span><span class="lv-card-axis">Ein Inari-Schrein</span></span></a></li><li class="lv-card-item"><a class="lv-card" href="../../shrines/izumo-sagami.html"><span class="lv-card-photo"><img alt="Izumo Taisha Sagami Bunshi" decoding="async" height="400" loading="lazy" src="../../assets/card-izumo-sagami.jpg" width="320"/><span class="lv-rank" style="background:#2c6249;"><svg aria-hidden="true" focusable="false" viewbox="5.5 6.5 23 23" xmlns="http://www.w3.org/2000/svg"><path d="M11 25C11 17.5 16 12.5 23.5 12C23.5 19.5 18.5 24.5 11 25Z" fill="#f6ecd6"></path><path d="M12.5 23.5L21 14.5" fill="none" stroke="#2c6249" stroke-width="1.2"></path></svg><span class="sr-only">Unsere Auswahl</span></span></span><span class="lv-card-body"><span class="lv-card-name">Izumo Taisha Sagami Bunshi</span><span class="lv-card-sub">出雲大社相模分祠</span><span class="lv-card-place">Hadano, Kanagawa</span><span class="lv-card-axis">Ein Zweigschrein des Izumo Taisha</span></span></a></li></ul></li><li class="lv-group"><span class="lv-group-name">Chichibu</span><ul class="lv-group-cards"><li class="lv-card-item"><a class="lv-card" href="../../shrines/mitsumine-jinja.html"><span class="lv-card-photo"><img alt="Mitsumine Jinja" decoding="async" height="400" loading="lazy" src="../../assets/card-mitsumine-jinja.jpg" width="320"/><span class="lv-rank" style="background:#2c6249;"><svg aria-hidden="true" focusable="false" viewbox="5.5 6.5 23 23" xmlns="http://www.w3.org/2000/svg"><path d="M11 25C11 17.5 16 12.5 23.5 12C23.5 19.5 18.5 24.5 11 25Z" fill="#f6ecd6"></path><path d="M12.5 23.5L21 14.5" fill="none" stroke="#2c6249" stroke-width="1.2"></path></svg><span class="sr-only">Unsere Auswahl</span></span></span><span class="lv-card-body"><span class="lv-card-name">Mitsumine Jinja</span><span class="lv-card-sub">三峯神社</span><span class="lv-card-place">Chichibu, Saitama</span><span class="lv-card-axis">Bergschrein · etwa 1.100 m</span></span></a></li></ul></li><li class="lv-group"><span class="lv-group-name">Okutama</span><ul class="lv-group-cards"><li class="lv-card-item"><a class="lv-card" href="../../shrines/mitake-jinja.html"><span class="lv-card-photo"><img alt="Musashi Mitake Jinja" decoding="async" height="400" loading="lazy" src="../../assets/card-mitake-jinja.jpg" width="320"/><span class="lv-rank" style="background:#2c6249;"><svg aria-hidden="true" focusable="false" viewbox="5.5 6.5 23 23" xmlns="http://www.w3.org/2000/svg"><path d="M11 25C11 17.5 16 12.5 23.5 12C23.5 19.5 18.5 24.5 11 25Z" fill="#f6ecd6"></path><path d="M12.5 23.5L21 14.5" fill="none" stroke="#2c6249" stroke-width="1.2"></path></svg><span class="sr-only">Unsere Auswahl</span></span></span><span class="lv-card-body"><span class="lv-card-name">Musashi Mitake Jinja</span><span class="lv-card-sub">武蔵御嶽神社</span><span class="lv-card-place">Ome, Tokio</span><span class="lv-card-axis">Bergschrein · 929 m</span></span></a></li></ul></li><li class="lv-group"><span class="lv-group-name">Kashima &amp; Katori</span><ul class="lv-group-cards"><li class="lv-card-item"><a class="lv-card" href="../../shrines/kashima-jingu.html"><span class="lv-card-photo"><img alt="Kashima Jingu" decoding="async" height="400" loading="lazy" src="../../assets/card-kashima-jingu.jpg" width="320"/><span class="lv-rank" style="background:#a8791f;"><svg aria-hidden="true" focusable="false" viewbox="5.5 6.5 23 23" xmlns="http://www.w3.org/2000/svg"><path d="M9.5 23.5L17 16L24.5 23.5" fill="none" stroke="#f6ecd6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.64"></path><path d="M14.5 15.5L19.5 10.5M19.5 15.5L14.5 10.5" fill="none" stroke="#f6ecd6" stroke-linecap="round" stroke-width="1.92"></path><path d="M10.5 26H23.5" fill="none" stroke="#f6ecd6" stroke-linecap="round" stroke-width="1.92"></path></svg><span class="sr-only">Jingu</span></span></span><span class="lv-card-body"><span class="lv-card-name">Kashima Jingu</span><span class="lv-card-sub">鹿島神宮</span><span class="lv-card-place">Kashima, Ibaraki</span><span class="lv-card-axis">Ichinomiya von Hitachi</span></span></a></li><li class="lv-card-item"><a class="lv-card" href="../../shrines/katori-jingu.html"><span class="lv-card-photo"><img alt="Katori Jingu" decoding="async" height="400" loading="lazy" src="../../assets/card-katori-jingu.jpg" width="320"/><span class="lv-rank" style="background:#a8791f;"><svg aria-hidden="true" focusable="false" viewbox="5.5 6.5 23 23" xmlns="http://www.w3.org/2000/svg"><path d="M9.5 23.5L17 16L24.5 23.5" fill="none" stroke="#f6ecd6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.64"></path><path d="M14.5 15.5L19.5 10.5M19.5 15.5L14.5 10.5" fill="none" stroke="#f6ecd6" stroke-linecap="round" stroke-width="1.92"></path><path d="M10.5 26H23.5" fill="none" stroke="#f6ecd6" stroke-linecap="round" stroke-width="1.92"></path></svg><span class="sr-only">Jingu</span></span></span><span class="lv-card-body"><span class="lv-card-name">Katori Jingu</span><span class="lv-card-sub">香取神宮</span><span class="lv-card-place">Katori, Chiba</span><span class="lv-card-axis">Ichinomiya von Shimosa</span></span></a></li></ul></li><li class="lv-group"><span class="lv-group-name">Hakone &amp; Mishima</span><ul class="lv-group-cards"><li class="lv-card-item"><a class="lv-card" href="../../shrines/hakone-jinja.html"><span class="lv-card-photo"><img alt="Hakone Jinja" decoding="async" height="400" loading="lazy" src="../../assets/card-hakone-jinja.jpg" width="320"/><span class="lv-rank" style="background:#2c6249;"><svg aria-hidden="true" focusable="false" viewbox="5.5 6.5 23 23" xmlns="http://www.w3.org/2000/svg"><path d="M11 25C11 17.5 16 12.5 23.5 12C23.5 19.5 18.5 24.5 11 25Z" fill="#f6ecd6"></path><path d="M12.5 23.5L21 14.5" fill="none" stroke="#2c6249" stroke-width="1.2"></path></svg><span class="sr-only">Unsere Auswahl</span></span></span><span class="lv-card-body"><span class="lv-card-name">Hakone Jinja</span><span class="lv-card-sub">箱根神社</span><span class="lv-card-place">Hakone, Kanagawa</span><span class="lv-card-axis">Schutzschrein der Region Kanto</span></span></a></li><li class="lv-card-item"><a class="lv-card" href="../map.html?shrine=静岡|三嶋大社#mock-app"><span class="lv-card-photo is-ill"><img alt="" class="lv-ill" decoding="async" height="200" loading="lazy" src="../../assets/illustrations/01-torii.png" width="200"/><span class="lv-rank" style="background:#6a4580;"><svg aria-hidden="true" focusable="false" viewbox="5.5 6.5 23 23" xmlns="http://www.w3.org/2000/svg"><rect fill="#f6ecd6" height="4.2" rx="2.1" width="19" x="7.5" y="13"></rect><path d="M11 17.5L12.6 20L11 22.5L12.6 25M17 17.5L18.6 20L17 22.5L18.6 25M23 17.5L24.6 20L23 22.5L24.6 25" fill="none" stroke="#f6ecd6" stroke-linejoin="round" stroke-width="1.56"></path></svg><span class="sr-only">Taisha</span></span></span><span class="lv-card-body"><span class="lv-card-name">Mishima Taisha</span><span class="lv-card-sub">三嶋大社</span><span class="lv-card-place">Mishima, Shizuoka</span><span class="lv-card-axis">Ichinomiya von Izu</span></span></a></li></ul></li></ul>
+</div>
+<button aria-label="Scroll right / 右へ" class="lv-nav-btn lv-next" type="button">›</button>
+</div>
+<div class="content lv-desc">
+<div class="layer-section">
+<h3 class="section-title">Lv3 · Halbtagesausflug (ganz im Umland)</h3>
+<p class="section-lead">Kamakura, die nummerierten Schreine von Sagami (Ichinomiya bis Shinomiya), Chichibu, Okutama, Tanzawa, Hakone, Ibaraki, Chiba und Mishima in Shizuoka. Ein längerer Aufenthalt erschließt diesen äußeren Ring.</p>
+<ul class="shrine-notes">
+<li><a href="../../shrines/tsurugaoka-hachimangu.html">Tsurugaoka Hachimangu</a><span class="note">Zentrum des Kamakura-Shogunats. Dankazura, der gerade Weg zum Schrein vom Meer her, bildet noch heute das Rückgrat der Stadt. Er wird mitunter als Ichinomiya der Provinz Sagami gezählt. Der traditionelle Ichinomiya ist der Samukawa Jinja, der ebenfalls in diesem Ring liegt.</span></li>
+<li><a href="../../shrines/zeniarai-benten.html">Zeniarai Benzaiten</a><span class="note">Geld, das in der Quelle in einer in den Fels geschlagenen Höhle gewaschen wird, soll sich vermehren.</span></li>
+<li><a href="../../shrines/egara-tenjinja.html">Egara Tenjinsha</a><span class="note">Er zählt zu den drei großen Tenjin-Schreinen Japans. Ein anderes Tempo als die Menschenmengen am Tsurugaoka Hachimangu.</span></li>
+<li><a href="../../shrines/mitsumine-jinja.html">Mitsumine Jinja</a><span class="note">Etwa 1.100 Meter hoch in den Bergen. Wölfe – auch „Berghunde“ genannt – stehen dort, wo sonst Komainu (löwenähnliche Wächterfiguren) stehen würden.</span></li>
+<li><a href="../../shrines/mitake-jinja.html">Musashi Mitake Jinja</a><span class="note">Auf einem 929 Meter hohen Gipfel. Die alten Oshi-Pilgerunterkünfte bilden noch heute eine lebendige Siedlung am Berg.</span></li>
+<li><a href="../../shrines/oyama-afuri-jinja.html">Oyama Afuri Jinja</a><span class="note">Der „Regenberg“. In der Edo-Zeit sollen jährlich etwa 200.000 Menschen auf Pilgerfahrt den Oyama bestiegen haben.</span></li>
+<li><a href="../../shrines/shirasasa-inari.html">Shirasasa Inari Jinja</a><span class="note">Zählt zu den drei großen Inari-Schreinen von Kanto. Ein Tunnel aus zinnoberroten Torii und unzählige kleine weiße Füchse.</span></li>
+<li><a href="../../shrines/izumo-sagami.html">Izumo Taisha Sagami Bunshi</a><span class="note">Ein Zweigschrein des Izumo Taisha in Shimane, bekannt als „das Izumo-san von Kanto“. Tief in seinem Bambushain steht ein Schrein der Drachen-Schlangen-Gottheit.</span></li>
+<li><a href="../../shrines/kashima-jingu.html">Kashima Jingu</a><span class="note">Ichinomiya der Provinz Hitachi, in dem eine Gottheit aus dem Mythos von der Übergabe des Landes verehrt wird. Sein Kaname-ishi (heiliger Stein) soll den riesigen Wels niederhalten, der Erdbeben verursacht.</span></li>
+<li><a href="../../shrines/katori-jingu.html">Katori Jingu</a><span class="note">Ichinomiya der Provinz Shimosa, in dem die Gottheit verehrt wird, die im Mythos von der Übergabe des Landes zusammen mit der Gottheit von Kashima entsandt wurde. Sein Kaname-ishi bildet mit dem von Kashima ein Paar aus Erhöhung und Vertiefung.</span></li>
+<li><a href="../../shrines/samukawa-jinja.html">Samukawa Jinja</a><span class="note">Ichinomiya der Provinz Sagami. Er soll Japans einziger Schrein für Happo-yoke sein, den Schutz vor Unglück aus allen Richtungen.</span></li>
+<li><a href="../../shrines/kawawa-jinja.html">Kawawa Jinja</a><span class="note">Der Ninomiya der Provinz Sagami, der der Stadt Ninomiya ihren Namen gab. Beim Zamondo des Kokufu Matsuri jedes Jahr am 5. Mai spielt er einen rituellen Streit mit dem Samukawa Jinja darüber nach, wer von beiden der Erste ist.</span></li>
+<li><a href="../../shrines/hibita-jinja.html">Hibita Jinja</a><span class="note">Der Sannomiya der Provinz Sagami. Beim Zamondo, einer rituellen Inszenierung des Streits zwischen dem ersten und dem zweiten Schrein, vermittelt sein Oberpriester mit den Worten „Lasst es uns auf nächstes Jahr verschieben“.</span></li>
+<li><a href="../../shrines/sakitori-jinja.html">Sakitori Jinja</a><span class="note">Der Shinomiya der Provinz Sagami, in einem Stadtteil namens Shinomiya. Hier wird eine Gottheit der Gelehrsamkeit verehrt, und man betet hier um Erfolg bei Aufnahmeprüfungen.</span></li>
+<li><a href="../../shrines/hakone-jinja.html">Hakone Jinja</a><span class="note">Schutzschrein der Region Kanto. Das Heiwa no Torii im Ashi-See ist sein bekanntester Anblick, und Minamoto no Yoritomo war ein ergebener Verehrer.</span></li>
+<li><a href="../map.html?shrine=静岡|三嶋大社#mock-app">Mishima Taisha</a><span class="note">Der Ichinomiya der Provinz Izu und ein ehemaliger kaiserlicher Schrein. Minamoto no Yoritomo betete hier während seines Exils in Izu um die Wiederbelebung seines Clans und verehrte ihn auch nach der Aufstellung seines Heeres zutiefst.</span></li>
+</ul>
+</div>
+</div>
+</section>
+</div>
+<div class="share-row" data-share=""><span class="share-label">Diese Seite teilen</span><button class="share-btn" data-goatcounter-click="share" data-share-native="" hidden="" type="button">Teilen</button><button class="share-btn" data-done="Kopiert" data-goatcounter-click="share" data-share-copy="" type="button">Link kopieren</button><a class="share-btn" data-goatcounter-click="share" data-share-pin="" href="https://www.pinterest.com/pin/create/button/?url=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fde%2Fareas%2Ftokyo.html&amp;media=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fassets%2Fog%2Ftokyo.jpg&amp;description=Schreine%20in%20Tokio%20%E2%80%94%20Chiyo%20no%20Mori" rel="noopener noreferrer" target="_blank">Auf Pinterest speichern</a></div><div class="content">
+<p class="map-cta"><a href="../map.html#mock-app">Alle diese auf der Karte ansehen →</a></p>
+</div>
+<div class="page-footer">
+<div>Chiyo no Mori — Schreine Japans</div>
+<div class="footer-privacy" style="margin-top:8px;">Keine Cookies. Nur anonyme Besuchszählung. <a href="../privacy.html" style="color:var(--tan-text-2);text-decoration:underline;">Datenschutz</a></div></div>
+<script>
+(function(){
+  function applyLang(lang){
+    document.querySelectorAll('[data-en]').forEach(function(el){
+      if (el.dataset.jaCache === undefined) el.dataset.jaCache = el.textContent;
+      el.textContent = lang === 'en' ? el.getAttribute('data-en') : el.dataset.jaCache;
+    });
+    document.querySelectorAll('img[data-alt-en]').forEach(function(el){
+      if (el.dataset.altJaCache === undefined) el.dataset.altJaCache = el.getAttribute('alt') || '';
+      el.setAttribute('alt', lang === 'en' ? el.getAttribute('data-alt-en') : el.dataset.altJaCache);
+    });
+    document.querySelectorAll('.lang-btn').forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-lang') === lang);
+    });
+    document.documentElement.lang = lang;
+  }
+  var toggle = document.getElementById('lang-toggle');
+  if (toggle) {
+    toggle.addEventListener('click', function(e){
+      var btn = e.target.closest('.lang-btn');
+      if (btn) {
+        applyLang(btn.getAttribute('data-lang'));
+        try { localStorage.setItem('siteLang', btn.getAttribute('data-lang')); } catch(err){}
+      }
+    });
+  }
+  // 本人指摘（2026-09-19）：ENで切り替えても別ページに移動すると日本語に戻る不具合。
+  // localStorageに保存した言語選択を、ページを開いた時点で復元する
+  try {
+  } catch(err){}
+})();
+
+// 依頼BB（2026-10-10）：3段の横スクロール。手で動かす（スナップ／PCは矢印／キーボードの左右）。
+// 自動で流す日のための作り＝段ごとに独立。data-autoscroll="on"にした段だけ流れる
+// （data-speed＝px/秒、data-dir＝1で右へ・-1で左へ。3段を同じ速さ・向きにすると目が疲れるので、
+// 自動にする時は段ごとに変える）。prefers-reduced-motionでは何があっても自動にしない
+(function(){
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('.lv-row').forEach(function(row){
+    var sc = row.querySelector('.lv-scroller');
+    var prev = row.querySelector('.lv-prev'), next = row.querySelector('.lv-next');
+    if (!sc) return;
+    function step(){
+      var c = sc.querySelector('.lv-card');
+      return c ? c.getBoundingClientRect().width + 14 : 220;
+    }
+    function update(){
+      var max = sc.scrollWidth - sc.clientWidth, x = sc.scrollLeft;
+      row.classList.toggle('can-left', x > 2);
+      row.classList.toggle('can-right', x < max - 2);
+      if (prev) prev.disabled = x <= 2;
+      if (next) next.disabled = x >= max - 2;
+    }
+    function go(dir, page){
+      var d = page ? Math.max(step(), sc.clientWidth - step()) : step();
+      sc.scrollBy({ left: dir * d, behavior: reduced ? 'auto' : 'smooth' });
+    }
+    if (prev) prev.addEventListener('click', function(){ go(-1, true); });
+    if (next) next.addEventListener('click', function(){ go(1, true); });
+    sc.addEventListener('keydown', function(e){
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(1, false); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1, false); }
+    });
+    sc.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+
+    // 自動で流す（既定はoff）
+    var running = false, paused = false, last = null;
+    function tick(t){
+      if (sc.dataset.autoscroll !== 'on' || reduced) { running = false; last = null; return; }
+      if (last !== null && !paused) {
+        var dir = Number(sc.dataset.dir) || 1, speed = Number(sc.dataset.speed) || 20;
+        var max = sc.scrollWidth - sc.clientWidth;
+        var x = sc.scrollLeft + dir * speed * (t - last) / 1000;
+        if (x >= max) { x = max; sc.dataset.dir = '-1'; } else if (x <= 0) { x = 0; sc.dataset.dir = '1'; }
+        sc.scrollLeft = x;
+      }
+      last = t;
+      requestAnimationFrame(tick);
+    }
+    function maybeStart(){ if (!running && !reduced && sc.dataset.autoscroll === 'on') { running = true; last = null; requestAnimationFrame(tick); } }
+    ['mouseenter', 'focusin', 'touchstart'].forEach(function(ev){ sc.addEventListener(ev, function(){ paused = true; }, { passive: true }); });
+    ['mouseleave', 'focusout', 'touchend'].forEach(function(ev){ sc.addEventListener(ev, function(){ paused = false; }, { passive: true }); });
+    new MutationObserver(maybeStart).observe(sc, { attributes: true, attributeFilter: ['data-autoscroll'] });
+    maybeStart();
+  });
+})();
+</script>
+<script async="" data-goatcounter="https://chiyonomori.goatcounter.com/count" src="//gc.zgo.at/count.js"></script><script>
+(function(){
+  var root = document.querySelector('[data-share]'); if (!root) return;
+  var canon = document.querySelector('link[rel="canonical"]');
+  var url = canon ? canon.href : location.href, title = document.title;
+  var nat = root.querySelector('[data-share-native]');
+  if (nat && navigator.share) {
+    nat.hidden = false;
+    nat.addEventListener('click', function(){ navigator.share({ title: title, url: url }).catch(function(){}); });
+  }
+  var cp = root.querySelector('[data-share-copy]');
+  if (cp) cp.addEventListener('click', function(){
+    var label = cp.textContent, done = cp.getAttribute('data-done');
+    function ok(){ cp.textContent = done; setTimeout(function(){ cp.textContent = label; }, 1500); }
+    function fallback(){
+      var t = document.createElement('textarea'); t.value = url; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(t); ok();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, fallback); else fallback();
+  });
+})();
+</script>
+</body>
+</html>
