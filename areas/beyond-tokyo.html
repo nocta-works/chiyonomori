@@ -279,6 +279,9 @@
   .article-title, .area-name { text-wrap: balance; }
 
   .area-tagline { font-size: 16px; }
+  /* 見出し部分は固定の高さをやめ、文字が収まらない時は伸ばす（小さい画面で帯に重ならないように） */
+  .area-hero { height: auto; min-height: max(380px, 60vh); padding-top: 124px; box-sizing: border-box; }
+  @media (max-width: 640px) { .area-hero { min-height: max(380px, 54vh); } }
   .section-lead { font-size: 14px; }
   .section-title { font-size: 14px; }
   .lv-desc .section-title, .shrine-card-tag, .lv-card-sub, .shrine-card-en, .layer-num, .lv-card-place, .lv-group-name { font-size: 12px; }
