@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>神社の一年——月ごとの祭りと行事｜千代の杜</title>
+<link href="../../assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+<style>
+  /* design-lab/articles/shrine-festivals-by-month.html — 依頼CS-1（2026-12-08）。原稿＝記事原稿_年中行事.md（文はそのまま写す）。
+     年ごとの日付はページに書かない（毎年同じ日のものだけ日付を書く） */
+  /* design-lab/articles/torii-and-grounds.html — 実装キュー依頼N-3：
+     記事9本を4本に合併したうちの1本。旧9枚のうち、この記事に統合された
+     元記事の見出しはh2のまま節として残し（元がh2だった格式内部の小見出しは
+     h3へ1段階下げてある）、接続部に.article-bridgeで橋渡しの1文を入れている。 */
+  :root {
+    --bg-body: #1a1209;
+    --gold: #f5d08a;
+    --gold-glow-rgb: 245,180,60;
+    --gold-muted: #907040;
+    --border-4: #6a5030;
+    --tan-text: #ddd0a0;
+    --tan-text-2: #c9b98a;   /* 依頼BT-1（2026-10-18）：未定義のままだとKo-fiリンクとプライバシーの行が親の色（#6a5030・コントラスト約2.5:1）になり読めなかった。定義のあるページ（川勾神社など）と同じ値（約9.5:1） */
+    --dur-base: .3s;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg-body); color: var(--tan-text);
+    font-family: -apple-system, 'Hiragino Kaku Gothic ProN', sans-serif;
+    line-height: 1.6;
+  }
+  a { color: var(--gold); }
+
+  .back-link {
+    position: fixed; top: 16px; left: 16px; z-index: 10;
+    font-size: 12px; color: var(--tan-text); text-decoration: none;
+    background: rgba(0,0,0,0.4); padding: 6px 12px; border-radius: 20px;
+    border: 1px solid var(--border-4);
+  }
+  .lang-toggle { position: fixed; top: 16px; right: 16px; z-index: 10; display: flex; gap: 4px; }
+  .lang-btn {
+    font-size: 11px; letter-spacing: 0.05em; padding: 6px 12px; border-radius: 20px;
+    border: 1px solid var(--border-4); background: rgba(0,0,0,0.4); color: var(--tan-text);
+    cursor: pointer; font-family: inherit;
+  }
+  .lang-btn.active { background: rgba(var(--gold-glow-rgb),0.22); border-color: var(--gold); color: var(--gold); }
+
+  .article-hero {
+    padding: 110px 6vw 48px; max-width: 760px; margin: 0 auto;
+  }
+
+  .article-eyebrow { display: block; font-size: 12px; letter-spacing: 0.2em; color: var(--gold); opacity: 0.8; margin-bottom: 10px; text-transform: uppercase; }
+  .article-title {
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+    font-size: clamp(24px, 4vw, 34px); color: var(--gold); margin: 0 0 18px; line-height: 1.5;
+  }
+  .article-lead { font-size: 14px; line-height: 2; color: var(--tan-text); opacity: 0.92; margin: 0; }
+
+  .article-body { max-width: 700px; margin: 0 auto; padding: 0 24px 20px; font-size: 14px; }
+  .article-body h2 {
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+    font-size: 19px; color: var(--gold); margin: 48px 0 14px; letter-spacing: 0.02em;
+    border-left: 3px solid rgba(var(--gold-glow-rgb),0.55); padding-left: 12px;
+  }
+  .article-body h3 { font-size: 14px; color: var(--gold); opacity: 0.9; margin: 30px 0 10px; letter-spacing: 0.05em; }
+  .article-body p { line-height: 2.05; opacity: 0.9; margin: 0 0 16px; }
+  .article-body ul, .article-body ol { margin: 0 0 16px; padding-left: 1.3em; }
+  .article-body li { line-height: 1.95; opacity: 0.9; margin-bottom: 12px; }
+  .article-body strong { color: var(--tan-text); opacity: 1; font-weight: 700; }
+  .article-body code { background: rgba(255,255,255,0.08); padding: 1px 5px; border-radius: 3px; font-size: 0.92em; }
+  .article-note { font-size: 12px; line-height: 1.9; color: var(--tan-text); opacity: 0.6; border-top: 1px solid var(--border-4); padding-top: 10px; margin: 0 0 20px; }
+  .article-bridge { font-size: 13px; line-height: 1.9; color: var(--gold-muted); font-style: italic; margin: 8px 0 32px; }
+
+  .table-wrap { overflow-x: auto; margin: 0 0 8px; }
+  .article-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .article-table th, .article-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border-4); vertical-align: top; line-height: 1.7; }
+  .article-table th { color: var(--gold); font-weight: 600; opacity: 0.85; white-space: nowrap; }
+  .article-table td:first-child { white-space: nowrap; color: var(--gold); opacity: 0.9; }
+
+  .article-nav {
+    max-width: 700px; margin: 40px auto 0; padding: 0 24px;
+    display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .article-nav a {
+    flex: 1; min-width: 220px; text-decoration: none; font-size: 12px; line-height: 1.8;
+    border: 1px solid var(--border-4); border-radius: 3px; padding: 14px 16px;
+    background: rgba(255,255,255,0.02); color: var(--tan-text); opacity: 0.85;
+    transition: background var(--dur-base) ease;
+  }
+  .article-nav a:hover { background: rgba(var(--gold-glow-rgb),0.06); }
+  .article-nav-next { text-align: right; }
+  .article-nav-label { display: block; font-size: 10px; letter-spacing: 0.12em; color: var(--gold); opacity: 0.75; margin-bottom: 6px; }
+
+  .page-footer { text-align: center; padding: 56px 24px 44px; margin-top: 20px; font-size: 11px; color: var(--border-4); }
+  /* 依頼💰収益-8 C（2026-10-19）：フッターの「支援する理由の1文」とプライバシーの行が`.page-footer`の色（#6a5030・約2.5:1）で読めなかった。
+     #a89c78（約6.8:1）に。リンクは明るい色（#c9b98a・約9.5:1）＋下線で、文と見分ける。サイト名の行は控えめなまま */
+  .footer-privacy { color: #a89c78; }
+  .tip-glyph { width: 1.1em; height: 1.1em; vertical-align: -0.15em; margin-right: 0.15em; }
+
+
+  html { scroll-padding-top: 70px; }
+  .article-body h3 { margin-top: 30px; }
+  .article-body a { text-underline-offset: 2px; text-decoration-color: rgba(245,208,138,0.45); }
+  .article-body a:hover { text-decoration-color: var(--gold); }
+  .article-eyebrow a { color: inherit; text-decoration: none; }
+  .article-eyebrow a:hover { text-decoration: underline; }
+
+  /* 依頼CC・CD（2026-10-24）：基礎の先の記事。基礎4本の固定の一覧は置かない（4本は「基礎」の鎖。ここは鎖の外） */
+  .article-hero { padding-top: 100px; }
+  .article-table td:first-child { white-space: normal; }
+  .article-table td .cell-label { display: none; }
+  .table-wrap { margin-bottom: 18px; }
+
+  /* 狭い画面（375px）：横にはみ出す表は、1行を1枚のカードにして縦に積む。見出しは各セルの上に小さく出す */
+  @media (max-width: 600px) {
+    .article-hero { padding: 84px 6vw 28px; }
+    .stack-table, .stack-table tbody, .stack-table tr, .stack-table td { display: block; width: 100%; }
+    .stack-table thead { display: none; }
+    .stack-table tr { border: 1px solid var(--border-4); border-radius: 4px; padding: 6px 12px 8px; margin: 0 0 10px; background: rgba(255,255,255,0.02); }
+    .stack-table td { border: none; padding: 5px 0 2px; }
+    .stack-table td:first-child { color: var(--gold); font-weight: 600; font-size: 14px; padding-bottom: 4px; border-bottom: 1px solid rgba(106,80,48,0.6); margin-bottom: 4px; }
+    .stack-table td .cell-label { display: block; font-size: 10.5px; letter-spacing: 0.08em; color: var(--gold-muted); margin-bottom: 1px; text-transform: none; }
+    .article-table th { white-space: normal; }
+  }
+
+  .mistakes { border: 1px solid var(--border-4); border-left: 3px solid rgba(var(--gold-glow-rgb),0.55); border-radius: 3px; background: rgba(255,255,255,0.02); padding: 14px 20px 4px; margin: 0 0 24px; }
+  .mistakes ul { padding-left: 1.1em; margin: 0; }
+  .mistakes li { margin-bottom: 10px; }
+
+  .article-deeper { margin: 6px 0 26px; font-size: 13.5px; }
+
+  .diagram { margin: 28px 0 34px; }
+  .diagram-title { font-size: 13.5px; letter-spacing: 0.08em; color: var(--gold-muted); margin: 0 0 14px; text-align: center; }
+  .diagram-svg-wrap { display: flex; justify-content: center; }
+  .diagram-svg-wrap svg { width: 100%; max-width: 540px; height: auto; display: block; }
+  .diagram-note { font-size: 12.5px; color: var(--gold-muted); text-align: center; margin: 12px 0 0; line-height: 1.7; }
+
+  /* 図の中の色（文字は <text data-en> に置き、言語を切り替える。画像には焼き込まない） */
+  .dg-box { fill: rgba(245,208,138,0.05); stroke: #6a5030; stroke-width: 1.2; }
+  .dg-box-strong { fill: rgba(245,208,138,0.30); stroke: #f5d08a; stroke-width: 1.4; }
+  .dg-outer { fill: rgba(245,208,138,0.04); stroke: #907040; stroke-width: 1.4; }
+  .dg-t { fill: #f5d08a; font-size: 12px; font-weight: 700; }
+  .dg-tm { fill: #f5d08a; font-size: 11px; font-weight: 700; }
+  .dg-s { fill: #ddd0a0; font-size: 9.5px; opacity: 0.85; }
+  .dg-n { fill: #c9b98a; font-size: 10.5px; }
+  .dg-axis { stroke: #907040; stroke-width: 1; fill: none; }
+  .dg-tick { fill: #c9b98a; font-size: 9.5px; }
+  .dg-bar { fill: rgba(245,208,138,0.30); stroke: #f5d08a; stroke-width: 1.2; }
+  .dg-bar-open { fill: rgba(245,208,138,0.10); stroke: #f5d08a; stroke-width: 1.2; stroke-dasharray: 3 2.5; }
+  .dg-line { stroke: #f5d08a; stroke-width: 1.6; }
+  .dg-dot { fill: #f5d08a; stroke: #1a1209; stroke-width: 1.5; }
+  .dg-dot-none { fill: #1a1209; stroke: #f5d08a; stroke-width: 1.6; }
+  .dg-hikawa { fill: #ddd0a0; font-size: 10.5px; }
+  .dg-hikawa-none { fill: #c9b98a; font-size: 10.5px; font-style: italic; }
+
+  /* 地図の一宮の図（東京のまわり） */
+  .ichi-map { margin: 22px 0 26px; }
+  .ichi-map svg { width: 100%; max-width: 540px; height: auto; display: block; margin: 0 auto; }
+  .im-land { fill: #2a1f12; stroke: #907040; stroke-width: 0.9; stroke-linejoin: round; }
+  .im-pref { fill: none; stroke: #6a5030; stroke-width: 0.7; stroke-linejoin: round; }
+  .im-label { fill: #c9b98a; font-size: 9.5px; }
+  .im-tokyo { fill: #f5d08a; font-size: 9.5px; font-weight: 700; }
+
+  .fest-list { list-style: none; margin: 0; padding: 0; }
+  .article-body .fest-list li { margin: 0 0 8px; }
+  .article-body .fest-list li:last-child { margin-bottom: 0; }
+  .fest-photo { margin: 28px 0 36px; text-align: center; }
+  .fest-photo img { display: block; width: 100%; height: auto; }
+  .fest-photo p { font-size: 13px; color: var(--gold-muted); margin: 10px 0 0; line-height: 1.7; }
+  @media (max-width: 600px) { .stack-table td.is-none { display: none; } }
+</style>
+<link href="https://nocta-works.github.io/chiyonomori/ja/articles/shrine-festivals-by-month.html" rel="canonical"/><link href="https://nocta-works.github.io/chiyonomori/articles/shrine-festivals-by-month.html" hreflang="en" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/ja/articles/shrine-festivals-by-month.html" hreflang="ja" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/articles/shrine-festivals-by-month.html" hreflang="x-default" rel="alternate"/><meta content="初詣、節分、茅の輪、例祭、酉の市。神社の行事を月の順に並べ、東京とその周りの社で何が見られるかを示す。日付が毎年同じものと、年によって動くものを分けて書く。" name="description"/><meta content="article" property="og:type"/><meta content="Chiyo no Mori" property="og:site_name"/><meta content="神社の一年——月ごとの祭りと行事｜千代の杜" property="og:title"/><meta content="初詣、節分、茅の輪、例祭、酉の市。神社の行事を月の順に並べ、東京とその周りの社で何が見られるかを示す。日付が毎年同じものと、年によって動くものを分けて書く。" property="og:description"/><meta content="https://nocta-works.github.io/chiyonomori/ja/articles/shrine-festivals-by-month.html" property="og:url"/><meta content="https://nocta-works.github.io/chiyonomori/assets/og/shrine-festivals-by-month.jpg" property="og:image"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta content="神社の一年——月ごとの祭りと行事｜千代の杜" property="og:image:alt"/><meta content="ja_JP" property="og:locale"/><meta content="en_US" property="og:locale:alternate"/><meta content="summary_large_image" name="twitter:card"/><meta content="神社の一年——月ごとの祭りと行事｜千代の杜" name="twitter:title"/><meta content="初詣、節分、茅の輪、例祭、酉の市。神社の行事を月の順に並べ、東京とその周りの社で何が見られるかを示す。日付が毎年同じものと、年によって動くものを分けて書く。" name="twitter:description"/><meta content="https://nocta-works.github.io/chiyonomori/assets/og/shrine-festivals-by-month.jpg" name="twitter:image"/><style>
+  /* 依頼BP-2：共有のボタン（外部の部品は使わない） */
+  .share-row { max-width: 860px; margin: 56px auto 0; padding: 0 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .share-label { font-size: 11px; letter-spacing: 0.14em; color: var(--gold); opacity: 0.75; margin-right: 6px; }
+  .share-btn { font: inherit; font-size: 12px; letter-spacing: 0.04em; padding: 8px 16px; border-radius: 20px;
+    border: 1px solid var(--border-4); background: transparent; color: var(--tan-text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+  .share-btn:hover, .share-btn:focus-visible { border-color: var(--gold); color: var(--gold); outline: none; }
+  .share-btn[hidden] { display: none; }
+  /* 💰収益-9：共有の行の直後の「理由の文＋Ko-fiのボタン」。形・大きさは共有ボタンと同じ。文字色は金（塗りつぶしにしない）。スマホは高さ44px以上 */
+  .kofi-row { max-width: 860px; margin: 14px auto 0; padding: 0 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+  .kofi-reason { flex: 1 1 260px; margin: 0; font-size: 13px; line-height: 1.7; color: var(--tan-text); }
+  .kofi-row .kofi-btn { color: var(--gold); border-color: rgba(245,208,138,0.55); font-size: 12.5px; }
+  .kofi-row .kofi-btn:hover, .kofi-row .kofi-btn:focus-visible { border-color: var(--gold); background: rgba(245,208,138,0.08); }
+  .kofi-row .tip-glyph { width: 1.1em; height: 1.1em; margin-right: 0.45em; flex-shrink: 0; }
+  @media (max-width: 640px), (pointer: coarse) { .kofi-row .kofi-btn { min-height: 44px; box-sizing: border-box; } }   /* スマホは縦も横も（横向きは幅が640pxを超えるので、タッチの端末でも） */
+</style><style>
+  .site-bar { position: fixed; top: 10px; left: 12px; z-index: 11; display: flex; align-items: stretch; gap: 4px; max-width: calc(100% - 24px); }
+  .site-bar a, .site-bar span { min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; padding: 4px 14px;
+    border: 1px solid var(--border-4); border-radius: 24px; background: rgba(0,0,0,0.55); color: var(--tan-text); font-size: 13px; line-height: 1.2; text-decoration: none; text-align: center; white-space: nowrap; }
+  .site-bar a:hover, .site-bar a:focus-visible { border-color: var(--gold); color: var(--gold); }
+  .site-bar .site-bar-area { white-space: normal; min-width: 0; }
+  .site-bar .is-current { background: rgba(60,42,10,0.88); border-color: var(--gold); color: var(--gold); }
+  .lang-toggle { top: 10px; right: 12px; }
+  .lang-toggle .lang-btn { min-height: 44px; min-width: 44px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; text-decoration: none; }
+  @media (max-width: 640px) {
+    .site-bar { left: 8px; max-width: calc(100% - 16px); }
+    .site-bar a, .site-bar span { padding: 4px 11px; font-size: 12.5px; }
+    .lang-toggle { position: absolute; top: 62px; right: 8px; }   /* 狭い幅では帯と1行に収まらないので、言語ボタンは帯の下に置き、ページと一緒に流す */
+  }
+  .share-label, .page-footer { font-size: 12px; }
+  .article-title, .area-name { text-wrap: balance; }
+
+  .article-body, .article-lead { font-size: 16px; }
+  .article-body h3 { font-size: 17px; }
+  .article-nav-label, .article-index-item::before, .beyond-label, .torii-legend-num, .type-family, .rank-count { font-size: 12px; }
+  .article-body .beyond-basics a::before, .stack-table td .cell-label { font-size: 12px; }
+  .article-note, .diagram-note, .tt-feat, .emblem-shrines, .rank-name, .flow-branch { font-size: 13px; }
+  .article-body .beyond-basics a, .article-body .flow-outs li, .article-bridge, .article-table, .article-deeper, .beyond-desc, .flow-step, .torii-legend-row, .tt-name { font-size: 14px; }
+  .stack-table td:first-child { font-size: 15px; }
+  .article-hero { padding-top: 96px; }
+  @media (max-width: 640px) { .article-hero { padding-top: 118px; } }
+</style><noscript><style>.section,.photo-block{opacity:1!important;transform:none!important}</style></noscript><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "千代の杜", "item": "https://nocta-works.github.io/chiyonomori/ja/"}, {"@type": "ListItem", "position": 2, "name": "神社の一年——いつ、どこで、何が行われるか", "item": "https://nocta-works.github.io/chiyonomori/ja/articles/shrine-festivals-by-month.html"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "神社の一年——いつ、どこで、何が行われるか", "description": "初詣、節分、茅の輪、例祭、酉の市。神社の行事を月の順に並べ、東京とその周りの社で何が見られるかを示す。日付が毎年同じものと、年によって動くものを分けて書く。", "image": "https://nocta-works.github.io/chiyonomori/assets/og/shrine-festivals-by-month.jpg", "inLanguage": "ja", "url": "https://nocta-works.github.io/chiyonomori/ja/articles/shrine-festivals-by-month.html", "mainEntityOfPage": "https://nocta-works.github.io/chiyonomori/ja/articles/shrine-festivals-by-month.html", "publisher": {"@type": "Organization", "name": "Chiyo no Mori", "url": "https://nocta-works.github.io/chiyonomori/ja/"}}</script></head>
+<body>
+<nav aria-label="サイト内の移動" class="site-bar"><a class="site-bar-home" data-goatcounter-click="nav-home" href="../index.html">千代の杜</a><a class="site-bar-area" data-goatcounter-click="nav-area" href="../areas/tokyo.html">東京</a><a class="site-bar-map" data-goatcounter-click="nav-map" href="../map.html#mock-app" id="back-link">地図</a></nav>
+<div class="lang-toggle"><a class="lang-btn" data-goatcounter-click="lang-en" href="https://nocta-works.github.io/chiyonomori/articles/shrine-festivals-by-month.html">EN</a><a class="lang-btn active" data-goatcounter-click="lang-ja" href="https://nocta-works.github.io/chiyonomori/ja/articles/shrine-festivals-by-month.html">日本語</a></div>
+<div class="article-hero">
+<span class="article-eyebrow"><a href="beyond-the-basics.html">基礎の先に</a><span>・3</span></span>
+<h1 class="article-title">神社の一年——いつ、どこで、何が行われるか</h1>
+<p class="article-lead"><span>神社では、一年を通して祭りが行われている。大きな社では年に100回を超える（富士山本宮浅間大社は159回、諏訪大社は200回あまりと、それぞれ公式に書いている）。</span></p>
+</div>
+<div class="article-body">
+<p><span>そのほとんどは、神職だけで静かに行う。参拝者の目に入るのは、そのうちの一部——神輿が町に出る日、境内に店が並ぶ日、輪をくぐる日である。</span></p>
+<p><span>この記事は、それを月の順に並べる。日付が毎年同じものは日付を書いた。年によって動くものは、時期と決まりだけを書いた。</span><strong><span>出かける前に、その年の日付を各社の公式サイトで確かめてほしい。</span></strong></p>
+<h2 id="two-layers">祭りは2つの層に分かれる</h2>
+<p><strong><span>1つは、どの社にもある行事。</span></strong><span> 2月に実りを祈り（祈年祭）、11月に収穫を感謝し（新嘗祭）、6月と12月の末に半年分の穢れを祓う（大祓）。日付は全国でほぼ揃っている。</span></p>
+<p><strong><span>もう1つは、その社だけの祭り。</span></strong><span> 中心は例祭（れいさい）で、その社に由緒のある日に、年に一度行う。社が一年で最も重く扱う祭りである。神輿や山車が出る「祭り」として知られているものの多くは、この例祭か、それに続く行事にあたる。</span></p>
+<h2 id="month-by-month">月ごとの表</h2>
+<div class="table-wrap"><table class="article-table stack-table fest-table">
+<thead><tr><th><span>月</span></th><th><span>どの社でも</span></th><th><span>この社で</span></th></tr></thead>
+<tbody>
+<tr><td><span>1月</span></td><td><span class="cell-label">どの社でも</span><ul class="fest-list"><li><strong><span>初詣</span></strong><span>——年の最初の参拝。1〜3日が最も混む</span></li></ul></td><td><span class="cell-label">この社で</span><ul class="fest-list"><li><a href="../shrines/meiji-jingu.html">明治神宮</a><span>：初詣に例年、多くの参拝者が訪れる</span></li><li><a href="../shrines/toranomon-kotohira.html">虎ノ門金刀比羅宮</a><span>：10日に初こんぴら祭</span></li></ul></td></tr>
+<tr><td><span>2月</span></td><td><span class="cell-label">どの社でも</span><ul class="fest-list"><li><strong><span>節分</span></strong><span>（3日ごろ）——豆をまいて鬼を追う</span></li><li><strong><span>祈年祭</span></strong><span>（17日）——その年の実りを祈る</span></li></ul></td><td><span class="cell-label">この社で</span><ul class="fest-list"><li><a href="../shrines/hakone-jinja.html">箱根神社</a><span>：節分祭。芦ノ湖の上で鬼を追う</span></li><li><a href="../shrines/suwa-taisha.html">諏訪大社</a><span>（下社）：1日、神を秋宮から春宮へ遷す</span></li></ul></td></tr>
+<tr><td><span>3月</span></td><td class="is-none">—</td><td><span class="cell-label">この社で</span><ul class="fest-list"><li><a href="../shrines/kashima-jingu.html">鹿島神宮</a><span>：9日に祭頭祭。実りを祈る春の祭り</span></li></ul></td></tr>
+<tr><td><span>4月</span></td><td class="is-none">—</td><td><span class="cell-label">この社で</span><ul class="fest-list"><li><a href="../shrines/katori-jingu.html">香取神宮</a><span>：第1土曜と翌日に御田植祭、14日に例祭、15日に神幸祭</span></li><li><a href="../shrines/suwa-taisha.html">諏訪大社</a><span>（上社）：15日に御頭祭</span></li><li><a href="../shrines/okunitama-jinja.html">大国魂神社</a><span>：30日からくらやみ祭</span></li></ul></td></tr>
+<tr><td><span>5月</span></td><td class="is-none">—</td><td><span class="cell-label">この社で</span><ul class="fest-list"><li><a href="../shrines/okunitama-jinja.html">大国魂神社</a><span>：くらやみ祭（6日まで）。5日の夜、8基の神輿が出る</span></li><li><a href="../shrines/kanda-myojin.html">神田神社</a><span>：神田祭（</span><a href="#not-every-year">下の「毎年ではない祭り」へ</a><span>）</span></li><li><a href="../shrines/meiji-jingu.html">明治神宮</a><span>：3日に春の大祭</span></li><li><a href="../shrines/samukawa-jinja.html">寒川神社</a><span>・</span><a href="../shrines/kawawa-jinja.html">川勾神社</a><span>・</span><a href="../shrines/hibita-jinja.html">比々多神社</a><span>・</span><a href="../shrines/sakitori-jinja.html">前鳥神社</a><span>：5日に国府祭</span></li><li><a href="../shrines/fujisan-hongu-sengen-taisha.html">富士山本宮浅間大社</a><span>：4〜6日に流鏑馬祭</span></li><li><a href="../shrines/hanazono-jinja.html">花園神社</a><span>：下旬に例大祭</span></li></ul></td></tr>
+<tr><td><span>6月</span></td><td><span class="cell-label">どの社でも</span><ul class="fest-list"><li><strong><span>夏越の大祓</span></strong><span>（30日）——半年分の穢れを祓う。草で編んだ大きな輪（茅の輪）をくぐる</span></li></ul></td><td><span class="cell-label">この社で</span><ul class="fest-list"><li><a href="../shrines/atsuta-jingu.html">熱田神宮</a><span>：5日に例祭（熱田まつり）</span></li><li><a href="../shrines/hie-jinja.html">日枝神社</a><span>：7〜17日に山王祭（</span><a href="#not-every-year">下の「毎年ではない祭り」へ</a><span>）</span></li><li><a href="../shrines/atago-jinja.html">愛宕神社</a><span>：23〜24日に千日詣り。茅の輪をくぐる</span></li></ul></td></tr>
+<tr><td><span>7月</span></td><td class="is-none">—</td><td><span class="cell-label">この社で</span><ul class="fest-list"><li><a href="../shrines/fujisan-hongu-sengen-taisha.html">富士山本宮浅間大社</a><span>：10日に富士山の開山祭</span></li><li><a href="../shrines/samukawa-jinja.html">寒川神社</a><span>：海の日に浜降祭。約40基の神輿が茅ヶ崎の浜に集まる</span></li><li><a href="../shrines/oyama-afuri-jinja.html">大山阿夫利神社</a><span>：27日に例大祭。夏の大祭が始まる</span></li><li><a href="../shrines/hakone-jinja.html">箱根神社</a><span>：31日に湖水祭</span></li></ul></td></tr>
+<tr><td><span>8月</span></td><td class="is-none">—</td><td><span class="cell-label">この社で</span><ul class="fest-list"><li><a href="../shrines/hakone-jinja.html">箱根神社</a><span>：1日に例大祭</span></li><li><a href="../shrines/musashi-hikawa-jinja.html">武蔵一宮氷川神社</a><span>：1日に例祭、2日に神幸祭</span></li><li><a href="../shrines/suwa-taisha.html">諏訪大社</a><span>（下社）：1日にお舟祭。神を春宮から秋宮へ戻す</span></li><li><a href="../shrines/kitaguchi-hongu-fuji-sengen-jinja.html">北口本宮冨士浅間神社</a><span>：26〜27日に吉田の火祭り。高さ約3メートルの松明を通りに並べて焚く</span></li><li><a href="../shrines/oyama-afuri-jinja.html">大山阿夫利神社</a><span>：27〜29日に秋の例大祭</span></li></ul></td></tr>
+<tr><td><span>9月</span></td><td class="is-none">—</td><td><span class="cell-label">この社で</span><ul class="fest-list"><li><a href="../shrines/kashima-jingu.html">鹿島神宮</a><span>：1日に例祭</span></li><li><a href="../shrines/tsurugaoka-hachimangu.html">鶴岡八幡宮</a><span>：14〜16日に例大祭。16日に流鏑馬</span></li><li><a href="../shrines/samukawa-jinja.html">寒川神社</a><span>：19日に流鏑馬、20日に例祭</span></li><li><a href="../shrines/yoyogi-hachimangu.html">代々木八幡宮</a><span>：22〜23日に例大祭</span></li><li><a href="../shrines/atago-jinja.html">愛宕神社</a><span>：出世の石段祭（</span><a href="#not-every-year">下の「毎年ではない祭り」へ</a><span>）</span></li></ul></td></tr>
+<tr><td><span>10月</span></td><td class="is-none">—</td><td><span class="cell-label">この社で</span><ul class="fest-list"><li><a href="../shrines/sakurayama-hachimangu.html">桜山八幡宮</a><span>：9日に例大祭（秋の高山祭）。屋台11台が境内と参道に出る。10日に行列</span></li><li><a href="../shrines/toranomon-kotohira.html">虎ノ門金刀比羅宮</a><span>：10日に大祭</span></li><li><a href="../shrines/ise-jingu.html">伊勢神宮</a><span>：15〜25日に神嘗祭</span></li></ul></td></tr>
+<tr><td><span>11月</span></td><td><span class="cell-label">どの社でも</span><ul class="fest-list"><li><strong><span>七五三</span></strong><span>（15日ごろ）——3歳・5歳・7歳の子の成長を祝う参拝</span></li><li><strong><span>新嘗祭</span></strong><span>（23日）——収穫を感謝する</span></li></ul></td><td><span class="cell-label">この社で</span><ul class="fest-list"><li><a href="../shrines/meiji-jingu.html">明治神宮</a><span>：1〜3日に秋の大祭。3日が例祭</span></li><li><a href="../shrines/fujisan-hongu-sengen-taisha.html">富士山本宮浅間大社</a><span>：3〜5日に例祭。町に山車が出る</span></li><li><a href="../shrines/hanazono-jinja.html">花園神社</a><span>：酉の日に酉の市（前夜祭と本祭）。熊手を売る店など約260の店が並ぶ</span></li></ul></td></tr>
+<tr><td><span>12月</span></td><td><span class="cell-label">どの社でも</span><ul class="fest-list"><li><strong><span>年越の大祓</span></strong><span>（31日）——半年分の穢れを祓う</span></li></ul></td><td><span class="cell-label">この社で</span><ul class="fest-list"><li><a href="../shrines/musashi-hikawa-jinja.html">武蔵一宮氷川神社</a><span>：10日に大湯祭（十日市）。熊手などを売る店が約350軒並ぶ</span></li></ul></td></tr>
+</tbody>
+</table></div>
+<div class="fest-photo"><img alt="下社の社殿と茅の輪" height="900" src="../../assets/afuri-geisha.jpg" width="1600"/><p>下社の社殿。茅の輪が置かれている。奥に本社のある山が控える。</p></div>
+<h2 id="not-every-year">毎年ではない祭り</h2>
+<p><span>大きな行列は、毎年出るとはかぎらない。行く年を選ぶ祭りがある。</span></p>
+<ul>
+<li><strong><span>神田祭（</span><a href="../shrines/kanda-myojin.html">神田神社</a><span>）</span></strong><span>——2年に一度。行列（神幸祭）と神輿の宮入りは、本祭の年にだけ行われる。本祭は西暦の奇数年にあたり、2025年は5月10日と11日だった（例大祭は15日）。2026年は陰祭（かげまつり）で、行列と宮入りは行われなかった。</span></li>
+<li><strong><span>山王祭（</span><a href="../shrines/hie-jinja.html">日枝神社</a><span>）</span></strong><span>——祭りそのものは毎年6月7〜17日。行列（神幸祭）は2年に一度で、西暦の偶数年にあたる（2024年、2026年に行われた）。</span></li>
+<li><span>神田祭と山王祭は、江戸時代から交互に行われてきた。奇数年は神田、偶数年は山王と覚えればよい。</span></li>
+<li><strong><span>出世の石段祭（</span><a href="../shrines/atago-jinja.html">愛宕神社</a><span>）</span></strong><span>——2年に一度、9月。神輿が急な石段を上り下りする。2022年と2026年に行われた。</span></li>
+<li><strong><span>御柱祭（</span><a href="../shrines/suwa-taisha.html">諏訪大社</a><span>）</span></strong><span>——寅と申の年。社の四隅に立つ柱を建て替える。次は2028年。</span></li>
+<li><strong><span>御船祭（</span><a href="../shrines/kashima-jingu.html">鹿島神宮</a><span>）と式年神幸祭（</span><a href="../shrines/katori-jingu.html">香取神宮</a><span>）</span></strong><span>——12年に一度、午の年。2026年に行われた。次の午の年は2038年。</span></li>
+</ul>
+<div class="fest-photo"><img alt="春宮の御柱" decoding="async" height="1200" loading="lazy" src="../../assets/suwa-haru-onbashira.jpg" width="675"/><p>春宮の境内に立つ御柱。札に「春宮二之御柱」とある。</p></div>
+<h2 id="words">言葉</h2>
+<div class="table-wrap"><table class="article-table stack-table">
+<thead><tr><th><span>言葉</span></th><th><span>意味</span></th></tr></thead>
+<tbody>
+<tr><td><span>例祭**（れいさい）</span></td><td><span>その社が年に一度行う、最も重い祭り。例大祭とも呼ぶ</span></td></tr>
+<tr><td><span>神幸祭**（しんこうさい）</span></td><td><span>神を神輿に遷し、氏子の町を巡る行列</span></td></tr>
+<tr><td><span>神輿**（みこし）</span></td><td><span>神が乗る輿。担いで運ぶ</span></td></tr>
+<tr><td><span>山車・屋台**（だし・やたい）</span></td><td><span>祭りで曳く飾りの車。高山では屋台と呼ぶ</span></td></tr>
+<tr><td><span>宵宮**（よいみや）</span></td><td><span>祭りの前の夜に行う行事</span></td></tr>
+<tr><td><span>茅の輪**（ちのわ）</span></td><td><span>草で編んだ大きな輪。くぐって穢れを祓う</span></td></tr>
+<tr><td><span>流鏑馬**（やぶさめ）</span></td><td><span>走る馬の上から的を射る神事</span></td></tr>
+<tr><td><span>本祭・陰祭**（ほんまつり・かげまつり）</span></td><td><span>行列が出る年と、出ない年</span></td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-go">出かける前に</h2>
+<ul>
+<li><strong><span>その年の日付と時刻は、公式サイトで確かめる。</span></strong><span> 週末に合わせて動く祭りがあり、天気で縮むこともある。</span></li>
+<li><strong><span>祭りの日は、ふだんと勝手が違う。</span></strong><span> 祭りの間、拝殿の前に入れない時間がある社がある。車の規制や、駐車場の閉鎖もある。</span></li>
+<li><strong><span>静かに参拝したいなら、祭りの日を外す。</span></strong><span> 表は、避ける日を知るのにも使える。</span></li>
+</ul>
+</div>
+<div class="share-row" data-share=""><span class="share-label">このページを共有</span><button class="share-btn" data-goatcounter-click="share" data-share-native="" hidden="" type="button">共有</button><button class="share-btn" data-done="コピーしました" data-goatcounter-click="share" data-share-copy="" type="button">リンクをコピー</button><a class="share-btn" data-goatcounter-click="share" data-share-pin="" href="https://www.pinterest.com/pin/create/button/?url=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fja%2Farticles%2Fshrine-festivals-by-month.html&amp;media=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fassets%2Fog%2Fshrine-festivals-by-month.jpg&amp;description=%E7%A5%9E%E7%A4%BE%E3%81%AE%E4%B8%80%E5%B9%B4%E2%80%94%E2%80%94%E6%9C%88%E3%81%94%E3%81%A8%E3%81%AE%E7%A5%AD%E3%82%8A%E3%81%A8%E8%A1%8C%E4%BA%8B%EF%BD%9C%E5%8D%83%E4%BB%A3%E3%81%AE%E6%9D%9C" rel="noopener noreferrer" target="_blank">Pinterestに保存</a></div><div class="kofi-row"><p class="kofi-reason">千代の杜は広告のない独立したガイドです。旅の計画に役立ったら、チップを送ることができます。</p><a class="share-btn kofi-btn" data-goatcounter-click="kofi-share" href="https://ko-fi.com/chiyonomori" rel="noopener noreferrer" target="_blank"><svg aria-hidden="true" class="tip-glyph" fill="none" stroke="currentColor" stroke-linecap="round" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M2 5.6 Q12 7.92 22 5.6" stroke-width="2"></path><path d="M3.9 9.74 H20.1" stroke-width="1.9"></path><path d="M6.16 7.3 L5.5 18.5" stroke-width="2.3"></path><path d="M17.84 7.3 L18.5 18.5" stroke-width="2.3"></path></svg>Ko-fiでチップを送る ↗</a></div><div class="article-nav">
+<a class="article-nav-prev" href="ichinomiya-near-tokyo.html"><span class="article-nav-label">← 前の記事</span><span>東京から行ける一宮</span></a>
+<a class="article-nav-next" href="../map.html#mock-app"><span class="article-nav-label">地図で見る →</span><span>地図を開く</span></a>
+</div>
+<div class="page-footer">
+<div>千代の杜</div>
+<div class="footer-privacy" style="margin-top:8px;">Cookieは使用していません。匿名の訪問数のみ集計します。 <a href="../privacy.html" style="color:var(--tan-text-2);text-decoration:underline;">プライバシー</a></div></div>
+<script>
+(function(){
+  var tags = new URLSearchParams(location.search).get('tags');
+  var back = document.getElementById('back-link');
+  if (back && tags) {
+    back.setAttribute('href', '../map.html?tags=' + encodeURIComponent(tags) + '#mock-app');
+  }
+  function applyLang(lang){
+    document.querySelectorAll('[data-en]').forEach(function(el){
+      if (el.dataset.jaCache === undefined) el.dataset.jaCache = el.textContent;
+      el.textContent = lang === 'en' ? el.getAttribute('data-en') : el.dataset.jaCache;
+    });
+    document.querySelectorAll('img[data-alt-en]').forEach(function(el){
+      if (el.dataset.altJaCache === undefined) el.dataset.altJaCache = el.getAttribute('alt') || '';
+      el.setAttribute('alt', lang === 'en' ? el.getAttribute('data-alt-en') : el.dataset.altJaCache);
+    });
+    document.querySelectorAll('.lang-btn').forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-lang') === lang);
+    });
+    document.documentElement.lang = lang;
+  }
+  var toggle = document.getElementById('lang-toggle');
+  if (toggle) {
+    toggle.addEventListener('click', function(e){
+      var btn = e.target.closest('.lang-btn');
+      if (btn) {
+        applyLang(btn.getAttribute('data-lang'));
+        try { localStorage.setItem('siteLang', btn.getAttribute('data-lang')); } catch(err){}
+      }
+    });
+  }
+  // 本人指摘（2026-09-19）：ENで切り替えても別ページに移動すると日本語に戻る不具合。
+  // localStorageに保存した言語選択を、ページを開いた時点で復元する
+  try {
+  } catch(err){}
+})();
+</script>
+<script async="" data-goatcounter="https://chiyonomori.goatcounter.com/count" src="//gc.zgo.at/count.js"></script><script>
+(function(){
+  var root = document.querySelector('[data-share]'); if (!root) return;
+  var canon = document.querySelector('link[rel="canonical"]');
+  var url = canon ? canon.href : location.href, title = document.title;
+  var nat = root.querySelector('[data-share-native]');
+  if (nat && navigator.share) {
+    nat.hidden = false;
+    nat.addEventListener('click', function(){ navigator.share({ title: title, url: url }).catch(function(){}); });
+  }
+  var cp = root.querySelector('[data-share-copy]');
+  if (cp) cp.addEventListener('click', function(){
+    var label = cp.textContent, done = cp.getAttribute('data-done');
+    function ok(){ cp.textContent = done; setTimeout(function(){ cp.textContent = label; }, 1500); }
+    function fallback(){
+      var t = document.createElement('textarea'); t.value = url; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(t); ok();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, fallback); else fallback();
+  });
+})();
+</script>
+</body>
+</html>

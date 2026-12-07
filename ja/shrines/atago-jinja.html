@@ -93,6 +93,14 @@
     .getting-there-label { padding-top: 0; }
   }
 
+  .quick-facts {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px 24px;
+    max-width: 760px; margin: 0 auto 56px; padding: 20px 24px;
+    border: 1px solid var(--border-4); border-radius: 4px; background: rgba(255,255,255,0.02);
+  }
+  .quick-fact-label { display: block; font-size: 10px; letter-spacing: 0.14em; color: var(--gold); opacity: 0.75; text-transform: uppercase; margin-bottom: 4px; }
+  .quick-fact-value { font-size: 13.5px; color: var(--tan-text); line-height: 1.6; }
+
   .shrine-links { display: flex; gap: 8px; margin-top: 20px; max-width: 360px; }
   .shrine-link {
     display: flex; align-items: center; justify-content: center; gap: 5px; flex: 1;
@@ -199,6 +207,8 @@
   .next-shrines-lead { font-size: 14px; }
   .grounds-map figcaption, .gm-key { font-size: 13px; }
   #grounds-map { scroll-margin-top: 64px; }
+  .quick-facts .qf-festivals { grid-column: 1 / -1; }
+  .qf-more { display: block; margin-top: 6px; font-size: 13px; }
 </style><noscript><style>.section,.photo-block{opacity:1!important;transform:none!important}</style></noscript><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "千代の杜", "item": "https://nocta-works.github.io/chiyonomori/ja/"}, {"@type": "ListItem", "position": 2, "name": "東京", "item": "https://nocta-works.github.io/chiyonomori/ja/areas/tokyo.html"}, {"@type": "ListItem", "position": 3, "name": "愛宕神社", "item": "https://nocta-works.github.io/chiyonomori/ja/shrines/atago-jinja.html"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TouristAttraction", "name": "愛宕神社", "description": "愛宕神社（東京都港区）。名社。慶長8年（1603年）、徳川家康が江戸の防火の神として創建。標高25.7mの愛宕山は23区で最も高い天然の山。", "url": "https://nocta-works.github.io/chiyonomori/ja/shrines/atago-jinja.html", "image": "https://nocta-works.github.io/chiyonomori/assets/og/atago-jinja.jpg", "address": {"@type": "PostalAddress", "addressCountry": "JP", "addressRegion": "東京都", "addressLocality": "港区"}, "geo": {"@type": "GeoCoordinates", "latitude": 35.66497, "longitude": 139.74869}}</script></head>
 <body>
 <nav aria-label="サイト内の移動" class="site-bar"><a class="site-bar-home" data-goatcounter-click="nav-home" href="../index.html">千代の杜</a><a class="site-bar-area" data-goatcounter-click="nav-area" href="../areas/tokyo.html">東京</a><a class="site-bar-map" data-goatcounter-click="nav-map" href="../map.html#mock-app">地図</a></nav>
@@ -222,6 +232,9 @@
 </div>
 </div>
 <div class="content">
+<div class="quick-facts">
+<div class="qf-festivals"><span class="quick-fact-label">主な祭り</span><span class="quick-fact-value">千日詣り——6月23〜24日／出世の石段祭——9月、2年に一度</span><a class="qf-more" href="../articles/shrine-festivals-by-month.html">月ごとの祭りを見る →</a></div>
+</div>
 <div class="getting-there">
 <span class="getting-there-title">行き方</span>
 <div class="getting-there-row"><span class="getting-there-label">駅から</span><span class="getting-there-value">日比谷線 神谷町駅・虎ノ門ヒルズ駅から徒歩5分／銀座線 虎ノ門駅・都営三田線 御成門駅から徒歩8分（神社の公式サイトによる）</span></div>

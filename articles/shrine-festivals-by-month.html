@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Shrine Festivals by Month: A Year at Japan's Shrines — Chiyo no Mori</title>
+<link href="../assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+<style>
+  /* design-lab/articles/shrine-festivals-by-month.html — 依頼CS-1（2026-12-08）。原稿＝記事原稿_年中行事.md（文はそのまま写す）。
+     年ごとの日付はページに書かない（毎年同じ日のものだけ日付を書く） */
+  /* design-lab/articles/torii-and-grounds.html — 実装キュー依頼N-3：
+     記事9本を4本に合併したうちの1本。旧9枚のうち、この記事に統合された
+     元記事の見出しはh2のまま節として残し（元がh2だった格式内部の小見出しは
+     h3へ1段階下げてある）、接続部に.article-bridgeで橋渡しの1文を入れている。 */
+  :root {
+    --bg-body: #1a1209;
+    --gold: #f5d08a;
+    --gold-glow-rgb: 245,180,60;
+    --gold-muted: #907040;
+    --border-4: #6a5030;
+    --tan-text: #ddd0a0;
+    --tan-text-2: #c9b98a;   /* 依頼BT-1（2026-10-18）：未定義のままだとKo-fiリンクとプライバシーの行が親の色（#6a5030・コントラスト約2.5:1）になり読めなかった。定義のあるページ（川勾神社など）と同じ値（約9.5:1） */
+    --dur-base: .3s;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg-body); color: var(--tan-text);
+    font-family: -apple-system, 'Hiragino Kaku Gothic ProN', sans-serif;
+    line-height: 1.6;
+  }
+  a { color: var(--gold); }
+
+  .back-link {
+    position: fixed; top: 16px; left: 16px; z-index: 10;
+    font-size: 12px; color: var(--tan-text); text-decoration: none;
+    background: rgba(0,0,0,0.4); padding: 6px 12px; border-radius: 20px;
+    border: 1px solid var(--border-4);
+  }
+  .lang-toggle { position: fixed; top: 16px; right: 16px; z-index: 10; display: flex; gap: 4px; }
+  .lang-btn {
+    font-size: 11px; letter-spacing: 0.05em; padding: 6px 12px; border-radius: 20px;
+    border: 1px solid var(--border-4); background: rgba(0,0,0,0.4); color: var(--tan-text);
+    cursor: pointer; font-family: inherit;
+  }
+  .lang-btn.active { background: rgba(var(--gold-glow-rgb),0.22); border-color: var(--gold); color: var(--gold); }
+
+  .article-hero {
+    padding: 110px 6vw 48px; max-width: 760px; margin: 0 auto;
+  }
+
+  .article-eyebrow { display: block; font-size: 12px; letter-spacing: 0.2em; color: var(--gold); opacity: 0.8; margin-bottom: 10px; text-transform: uppercase; }
+  .article-title {
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+    font-size: clamp(24px, 4vw, 34px); color: var(--gold); margin: 0 0 18px; line-height: 1.5;
+  }
+  .article-lead { font-size: 14px; line-height: 2; color: var(--tan-text); opacity: 0.92; margin: 0; }
+
+  .article-body { max-width: 700px; margin: 0 auto; padding: 0 24px 20px; font-size: 14px; }
+  .article-body h2 {
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+    font-size: 19px; color: var(--gold); margin: 48px 0 14px; letter-spacing: 0.02em;
+    border-left: 3px solid rgba(var(--gold-glow-rgb),0.55); padding-left: 12px;
+  }
+  .article-body h3 { font-size: 14px; color: var(--gold); opacity: 0.9; margin: 30px 0 10px; letter-spacing: 0.05em; }
+  .article-body p { line-height: 2.05; opacity: 0.9; margin: 0 0 16px; }
+  .article-body ul, .article-body ol { margin: 0 0 16px; padding-left: 1.3em; }
+  .article-body li { line-height: 1.95; opacity: 0.9; margin-bottom: 12px; }
+  .article-body strong { color: var(--tan-text); opacity: 1; font-weight: 700; }
+  .article-body code { background: rgba(255,255,255,0.08); padding: 1px 5px; border-radius: 3px; font-size: 0.92em; }
+  .article-note { font-size: 12px; line-height: 1.9; color: var(--tan-text); opacity: 0.6; border-top: 1px solid var(--border-4); padding-top: 10px; margin: 0 0 20px; }
+  .article-bridge { font-size: 13px; line-height: 1.9; color: var(--gold-muted); font-style: italic; margin: 8px 0 32px; }
+
+  .table-wrap { overflow-x: auto; margin: 0 0 8px; }
+  .article-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .article-table th, .article-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border-4); vertical-align: top; line-height: 1.7; }
+  .article-table th { color: var(--gold); font-weight: 600; opacity: 0.85; white-space: nowrap; }
+  .article-table td:first-child { white-space: nowrap; color: var(--gold); opacity: 0.9; }
+
+  .article-nav {
+    max-width: 700px; margin: 40px auto 0; padding: 0 24px;
+    display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .article-nav a {
+    flex: 1; min-width: 220px; text-decoration: none; font-size: 12px; line-height: 1.8;
+    border: 1px solid var(--border-4); border-radius: 3px; padding: 14px 16px;
+    background: rgba(255,255,255,0.02); color: var(--tan-text); opacity: 0.85;
+    transition: background var(--dur-base) ease;
+  }
+  .article-nav a:hover { background: rgba(var(--gold-glow-rgb),0.06); }
+  .article-nav-next { text-align: right; }
+  .article-nav-label { display: block; font-size: 10px; letter-spacing: 0.12em; color: var(--gold); opacity: 0.75; margin-bottom: 6px; }
+
+  .page-footer { text-align: center; padding: 56px 24px 44px; margin-top: 20px; font-size: 11px; color: var(--border-4); }
+  /* 依頼💰収益-8 C（2026-10-19）：フッターの「支援する理由の1文」とプライバシーの行が`.page-footer`の色（#6a5030・約2.5:1）で読めなかった。
+     #a89c78（約6.8:1）に。リンクは明るい色（#c9b98a・約9.5:1）＋下線で、文と見分ける。サイト名の行は控えめなまま */
+  .footer-privacy { color: #a89c78; }
+  .tip-glyph { width: 1.1em; height: 1.1em; vertical-align: -0.15em; margin-right: 0.15em; }
+
+
+  html { scroll-padding-top: 70px; }
+  .article-body h3 { margin-top: 30px; }
+  .article-body a { text-underline-offset: 2px; text-decoration-color: rgba(245,208,138,0.45); }
+  .article-body a:hover { text-decoration-color: var(--gold); }
+  .article-eyebrow a { color: inherit; text-decoration: none; }
+  .article-eyebrow a:hover { text-decoration: underline; }
+
+  /* 依頼CC・CD（2026-10-24）：基礎の先の記事。基礎4本の固定の一覧は置かない（4本は「基礎」の鎖。ここは鎖の外） */
+  .article-hero { padding-top: 100px; }
+  .article-table td:first-child { white-space: normal; }
+  .article-table td .cell-label { display: none; }
+  .table-wrap { margin-bottom: 18px; }
+
+  /* 狭い画面（375px）：横にはみ出す表は、1行を1枚のカードにして縦に積む。見出しは各セルの上に小さく出す */
+  @media (max-width: 600px) {
+    .article-hero { padding: 84px 6vw 28px; }
+    .stack-table, .stack-table tbody, .stack-table tr, .stack-table td { display: block; width: 100%; }
+    .stack-table thead { display: none; }
+    .stack-table tr { border: 1px solid var(--border-4); border-radius: 4px; padding: 6px 12px 8px; margin: 0 0 10px; background: rgba(255,255,255,0.02); }
+    .stack-table td { border: none; padding: 5px 0 2px; }
+    .stack-table td:first-child { color: var(--gold); font-weight: 600; font-size: 14px; padding-bottom: 4px; border-bottom: 1px solid rgba(106,80,48,0.6); margin-bottom: 4px; }
+    .stack-table td .cell-label { display: block; font-size: 10.5px; letter-spacing: 0.08em; color: var(--gold-muted); margin-bottom: 1px; text-transform: none; }
+    .article-table th { white-space: normal; }
+  }
+
+  .mistakes { border: 1px solid var(--border-4); border-left: 3px solid rgba(var(--gold-glow-rgb),0.55); border-radius: 3px; background: rgba(255,255,255,0.02); padding: 14px 20px 4px; margin: 0 0 24px; }
+  .mistakes ul { padding-left: 1.1em; margin: 0; }
+  .mistakes li { margin-bottom: 10px; }
+
+  .article-deeper { margin: 6px 0 26px; font-size: 13.5px; }
+
+  .diagram { margin: 28px 0 34px; }
+  .diagram-title { font-size: 13.5px; letter-spacing: 0.08em; color: var(--gold-muted); margin: 0 0 14px; text-align: center; }
+  .diagram-svg-wrap { display: flex; justify-content: center; }
+  .diagram-svg-wrap svg { width: 100%; max-width: 540px; height: auto; display: block; }
+  .diagram-note { font-size: 12.5px; color: var(--gold-muted); text-align: center; margin: 12px 0 0; line-height: 1.7; }
+
+  /* 図の中の色（文字は <text data-en> に置き、言語を切り替える。画像には焼き込まない） */
+  .dg-box { fill: rgba(245,208,138,0.05); stroke: #6a5030; stroke-width: 1.2; }
+  .dg-box-strong { fill: rgba(245,208,138,0.30); stroke: #f5d08a; stroke-width: 1.4; }
+  .dg-outer { fill: rgba(245,208,138,0.04); stroke: #907040; stroke-width: 1.4; }
+  .dg-t { fill: #f5d08a; font-size: 12px; font-weight: 700; }
+  .dg-tm { fill: #f5d08a; font-size: 11px; font-weight: 700; }
+  .dg-s { fill: #ddd0a0; font-size: 9.5px; opacity: 0.85; }
+  .dg-n { fill: #c9b98a; font-size: 10.5px; }
+  .dg-axis { stroke: #907040; stroke-width: 1; fill: none; }
+  .dg-tick { fill: #c9b98a; font-size: 9.5px; }
+  .dg-bar { fill: rgba(245,208,138,0.30); stroke: #f5d08a; stroke-width: 1.2; }
+  .dg-bar-open { fill: rgba(245,208,138,0.10); stroke: #f5d08a; stroke-width: 1.2; stroke-dasharray: 3 2.5; }
+  .dg-line { stroke: #f5d08a; stroke-width: 1.6; }
+  .dg-dot { fill: #f5d08a; stroke: #1a1209; stroke-width: 1.5; }
+  .dg-dot-none { fill: #1a1209; stroke: #f5d08a; stroke-width: 1.6; }
+  .dg-hikawa { fill: #ddd0a0; font-size: 10.5px; }
+  .dg-hikawa-none { fill: #c9b98a; font-size: 10.5px; font-style: italic; }
+
+  /* 地図の一宮の図（東京のまわり） */
+  .ichi-map { margin: 22px 0 26px; }
+  .ichi-map svg { width: 100%; max-width: 540px; height: auto; display: block; margin: 0 auto; }
+  .im-land { fill: #2a1f12; stroke: #907040; stroke-width: 0.9; stroke-linejoin: round; }
+  .im-pref { fill: none; stroke: #6a5030; stroke-width: 0.7; stroke-linejoin: round; }
+  .im-label { fill: #c9b98a; font-size: 9.5px; }
+  .im-tokyo { fill: #f5d08a; font-size: 9.5px; font-weight: 700; }
+
+  .fest-list { list-style: none; margin: 0; padding: 0; }
+  .article-body .fest-list li { margin: 0 0 8px; }
+  .article-body .fest-list li:last-child { margin-bottom: 0; }
+  .fest-photo { margin: 28px 0 36px; text-align: center; }
+  .fest-photo img { display: block; width: 100%; height: auto; }
+  .fest-photo p { font-size: 13px; color: var(--gold-muted); margin: 10px 0 0; line-height: 1.7; }
+  @media (max-width: 600px) { .stack-table td.is-none { display: none; } }
+</style>
+<link href="https://nocta-works.github.io/chiyonomori/articles/shrine-festivals-by-month.html" rel="canonical"/><link href="https://nocta-works.github.io/chiyonomori/articles/shrine-festivals-by-month.html" hreflang="en" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/ja/articles/shrine-festivals-by-month.html" hreflang="ja" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/articles/shrine-festivals-by-month.html" hreflang="x-default" rel="alternate"/><meta content="Hatsumode, Setsubun, the chinowa ring, reisai and Tori-no-Ichi: shrine festivals month by month, at shrines in and around Tokyo." name="description"/><meta content="article" property="og:type"/><meta content="Chiyo no Mori" property="og:site_name"/><meta content="Shrine Festivals by Month: A Year at Japan's Shrines — Chiyo no Mori" property="og:title"/><meta content="Hatsumode, Setsubun, the chinowa ring, reisai and Tori-no-Ichi: shrine festivals month by month, at shrines in and around Tokyo." property="og:description"/><meta content="https://nocta-works.github.io/chiyonomori/articles/shrine-festivals-by-month.html" property="og:url"/><meta content="https://nocta-works.github.io/chiyonomori/assets/og/shrine-festivals-by-month.jpg" property="og:image"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta content="Shrine Festivals by Month: A Year at Japan's Shrines — Chiyo no Mori" property="og:image:alt"/><meta content="en_US" property="og:locale"/><meta content="ja_JP" property="og:locale:alternate"/><meta content="summary_large_image" name="twitter:card"/><meta content="Shrine Festivals by Month: A Year at Japan's Shrines — Chiyo no Mori" name="twitter:title"/><meta content="Hatsumode, Setsubun, the chinowa ring, reisai and Tori-no-Ichi: shrine festivals month by month, at shrines in and around Tokyo." name="twitter:description"/><meta content="https://nocta-works.github.io/chiyonomori/assets/og/shrine-festivals-by-month.jpg" name="twitter:image"/><style>
+  /* 依頼BP-2：共有のボタン（外部の部品は使わない） */
+  .share-row { max-width: 860px; margin: 56px auto 0; padding: 0 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .share-label { font-size: 11px; letter-spacing: 0.14em; color: var(--gold); opacity: 0.75; margin-right: 6px; }
+  .share-btn { font: inherit; font-size: 12px; letter-spacing: 0.04em; padding: 8px 16px; border-radius: 20px;
+    border: 1px solid var(--border-4); background: transparent; color: var(--tan-text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+  .share-btn:hover, .share-btn:focus-visible { border-color: var(--gold); color: var(--gold); outline: none; }
+  .share-btn[hidden] { display: none; }
+  /* 💰収益-9：共有の行の直後の「理由の文＋Ko-fiのボタン」。形・大きさは共有ボタンと同じ。文字色は金（塗りつぶしにしない）。スマホは高さ44px以上 */
+  .kofi-row { max-width: 860px; margin: 14px auto 0; padding: 0 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+  .kofi-reason { flex: 1 1 260px; margin: 0; font-size: 13px; line-height: 1.7; color: var(--tan-text); }
+  .kofi-row .kofi-btn { color: var(--gold); border-color: rgba(245,208,138,0.55); font-size: 12.5px; }
+  .kofi-row .kofi-btn:hover, .kofi-row .kofi-btn:focus-visible { border-color: var(--gold); background: rgba(245,208,138,0.08); }
+  .kofi-row .tip-glyph { width: 1.1em; height: 1.1em; margin-right: 0.45em; flex-shrink: 0; }
+  @media (max-width: 640px), (pointer: coarse) { .kofi-row .kofi-btn { min-height: 44px; box-sizing: border-box; } }   /* スマホは縦も横も（横向きは幅が640pxを超えるので、タッチの端末でも） */
+</style><style>
+  .site-bar { position: fixed; top: 10px; left: 12px; z-index: 11; display: flex; align-items: stretch; gap: 4px; max-width: calc(100% - 24px); }
+  .site-bar a, .site-bar span { min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; padding: 4px 14px;
+    border: 1px solid var(--border-4); border-radius: 24px; background: rgba(0,0,0,0.55); color: var(--tan-text); font-size: 13px; line-height: 1.2; text-decoration: none; text-align: center; white-space: nowrap; }
+  .site-bar a:hover, .site-bar a:focus-visible { border-color: var(--gold); color: var(--gold); }
+  .site-bar .site-bar-area { white-space: normal; min-width: 0; }
+  .site-bar .is-current { background: rgba(60,42,10,0.88); border-color: var(--gold); color: var(--gold); }
+  .lang-toggle { top: 10px; right: 12px; }
+  .lang-toggle .lang-btn { min-height: 44px; min-width: 44px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; text-decoration: none; }
+  @media (max-width: 640px) {
+    .site-bar { left: 8px; max-width: calc(100% - 16px); }
+    .site-bar a, .site-bar span { padding: 4px 11px; font-size: 12.5px; }
+    .lang-toggle { position: absolute; top: 62px; right: 8px; }   /* 狭い幅では帯と1行に収まらないので、言語ボタンは帯の下に置き、ページと一緒に流す */
+  }
+  .share-label, .page-footer { font-size: 12px; }
+  .article-title, .area-name { text-wrap: balance; }
+
+  .article-body, .article-lead { font-size: 16px; }
+  .article-body h3 { font-size: 17px; }
+  .article-nav-label, .article-index-item::before, .beyond-label, .torii-legend-num, .type-family, .rank-count { font-size: 12px; }
+  .article-body .beyond-basics a::before, .stack-table td .cell-label { font-size: 12px; }
+  .article-note, .diagram-note, .tt-feat, .emblem-shrines, .rank-name, .flow-branch { font-size: 13px; }
+  .article-body .beyond-basics a, .article-body .flow-outs li, .article-bridge, .article-table, .article-deeper, .beyond-desc, .flow-step, .torii-legend-row, .tt-name { font-size: 14px; }
+  .stack-table td:first-child { font-size: 15px; }
+  .article-hero { padding-top: 96px; }
+  @media (max-width: 640px) { .article-hero { padding-top: 118px; } }
+</style><noscript><style>.section,.photo-block{opacity:1!important;transform:none!important}</style></noscript><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Chiyo no Mori", "item": "https://nocta-works.github.io/chiyonomori/"}, {"@type": "ListItem", "position": 2, "name": "A year at the shrine — when, where and what", "item": "https://nocta-works.github.io/chiyonomori/articles/shrine-festivals-by-month.html"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "A year at the shrine — when, where and what", "description": "Hatsumode, Setsubun, the chinowa ring, reisai and Tori-no-Ichi: shrine festivals month by month, at shrines in and around Tokyo.", "image": "https://nocta-works.github.io/chiyonomori/assets/og/shrine-festivals-by-month.jpg", "inLanguage": "en", "url": "https://nocta-works.github.io/chiyonomori/articles/shrine-festivals-by-month.html", "mainEntityOfPage": "https://nocta-works.github.io/chiyonomori/articles/shrine-festivals-by-month.html", "publisher": {"@type": "Organization", "name": "Chiyo no Mori", "url": "https://nocta-works.github.io/chiyonomori/"}}</script></head>
+<body>
+<nav aria-label="Site" class="site-bar"><a class="site-bar-home" data-goatcounter-click="nav-home" href="../index.html">Chiyo no Mori</a><a class="site-bar-area" data-goatcounter-click="nav-area" href="../areas/tokyo.html">Tokyo</a><a class="site-bar-map" data-goatcounter-click="nav-map" href="../map.html#mock-app" id="back-link">Map</a></nav>
+<div class="lang-toggle"><a class="lang-btn active" data-goatcounter-click="lang-en" href="https://nocta-works.github.io/chiyonomori/articles/shrine-festivals-by-month.html">EN</a><a class="lang-btn" data-goatcounter-click="lang-ja" href="https://nocta-works.github.io/chiyonomori/ja/articles/shrine-festivals-by-month.html">日本語</a></div>
+<div class="article-hero">
+<span class="article-eyebrow"><a href="beyond-the-basics.html">Beyond the basics</a><span> · 3</span></span>
+<h1 class="article-title">A year at the shrine — when, where and what</h1>
+<p class="article-lead"><span>Rites are held at shrines all year round. At a large shrine there are more than a hundred a year: Fujisan Hongu Sengen Taisha counts 159, and Suwa Taisha more than 200 (according to each shrine).</span></p>
+</div>
+<div class="article-body">
+<p><span>Most are performed quietly by the priests alone. What a visitor sees is a small part of them: the day the mikoshi go out into the town, the day stalls fill the grounds, the day people walk through a ring of grass.</span></p>
+<p><span>This page lists them in order of the months. Where the date is the same every year, the date is given. Where it moves from year to year, only the season and the rule are given. </span><strong><span>Before you go, check that year's dates on the shrine's official website.</span></strong></p>
+<h2 id="two-layers">Two layers of festivals</h2>
+<p><strong><span>One layer is found at every shrine.</span></strong><span> In February shrines pray for the year's harvest (Kinensai). In November they give thanks for it (Niinamesai). At the end of June and of December they hold a purification for the past half year (Oharae). The dates are almost the same across the country.</span></p>
+<p><strong><span>The other layer belongs to one shrine alone.</span></strong><span> At its centre is the reisai, held once a year on a day tied to that shrine's history. It is the rite the shrine treats as its most important. Most of the events known as "festivals", with mikoshi and floats, are this reisai or the events that follow it.</span></p>
+<h2 id="month-by-month">Month by month</h2>
+<div class="table-wrap"><table class="article-table stack-table fest-table">
+<thead><tr><th><span>Month</span></th><th><span>At every shrine</span></th><th><span>At these shrines</span></th></tr></thead>
+<tbody>
+<tr><td><span>January</span></td><td><span class="cell-label">At every shrine</span><ul class="fest-list"><li><strong><span>Hatsumode</span></strong><span> — the first visit of the year. 1–3 January are the most crowded days</span></li></ul></td><td><span class="cell-label">At these shrines</span><ul class="fest-list"><li><a href="../shrines/meiji-jingu.html">Meiji Jingu</a><span>: many worshippers visit at New Year every year</span></li><li><a href="../shrines/toranomon-kotohira.html">Toranomon Kotohira-gu</a><span>: Hatsu-Konpira on 10 January</span></li></ul></td></tr>
+<tr><td><span>February</span></td><td><span class="cell-label">At every shrine</span><ul class="fest-list"><li><strong><span>Setsubun</span></strong><span> (around 3 February) — beans are thrown to drive out demons</span></li><li><strong><span>Kinensai</span></strong><span> (17 February) — a prayer for the year's harvest</span></li></ul></td><td><span class="cell-label">At these shrines</span><ul class="fest-list"><li><a href="../shrines/hakone-jinja.html">Hakone Jinja</a><span>: Setsubun rite, with demons chased across Lake Ashi</span></li><li><a href="../shrines/suwa-taisha.html">Suwa Taisha</a><span> (Shimosha): on 1 February the deity is moved from Akimiya to Harumiya</span></li></ul></td></tr>
+<tr><td><span>March</span></td><td class="is-none">—</td><td><span class="cell-label">At these shrines</span><ul class="fest-list"><li><a href="../shrines/kashima-jingu.html">Kashima Jingu</a><span>: Saitosai on 9 March, a spring rite praying for the harvest</span></li></ul></td></tr>
+<tr><td><span>April</span></td><td class="is-none">—</td><td><span class="cell-label">At these shrines</span><ul class="fest-list"><li><a href="../shrines/katori-jingu.html">Katori Jingu</a><span>: rice-planting festival on the first Saturday and the following Sunday, reisai on 14 April, procession (shinkosai) on 15 April</span></li><li><a href="../shrines/suwa-taisha.html">Suwa Taisha</a><span> (Kamisha): Ontosai on 15 April</span></li><li><a href="../shrines/okunitama-jinja.html">Okunitama Jinja</a><span>: the Kurayami Matsuri begins on 30 April</span></li></ul></td></tr>
+<tr><td><span>May</span></td><td class="is-none">—</td><td><span class="cell-label">At these shrines</span><ul class="fest-list"><li><a href="../shrines/okunitama-jinja.html">Okunitama Jinja</a><span>: Kurayami Matsuri (until 6 May). Eight mikoshi go out on the evening of 5 May</span></li><li><a href="../shrines/kanda-myojin.html">Kanda Jinja</a><span>: Kanda Matsuri (</span><a href="#not-every-year">see "Festivals not held every year" below</a><span>)</span></li><li><a href="../shrines/meiji-jingu.html">Meiji Jingu</a><span>: Spring Grand Festival on 3 May</span></li><li><a href="../shrines/samukawa-jinja.html">Samukawa Jinja</a><span>, </span><a href="../shrines/kawawa-jinja.html">Kawawa Jinja</a><span>, </span><a href="../shrines/hibita-jinja.html">Hibita Jinja</a><span> and </span><a href="../shrines/sakitori-jinja.html">Sakitori Jinja</a><span>: Kokufu Matsuri on 5 May</span></li><li><a href="../shrines/fujisan-hongu-sengen-taisha.html">Fujisan Hongu Sengen Taisha</a><span>: Yabusame Festival on 4–6 May</span></li><li><a href="../shrines/hanazono-jinja.html">Hanazono Jinja</a><span>: reisai in late May</span></li></ul></td></tr>
+<tr><td><span>June</span></td><td><span class="cell-label">At every shrine</span><ul class="fest-list"><li><strong><span>Nagoshi no Oharae</span></strong><span> (30 June) — purification for the past half year. People walk through a large ring woven of grass (chinowa)</span></li></ul></td><td><span class="cell-label">At these shrines</span><ul class="fest-list"><li><a href="../shrines/atsuta-jingu.html">Atsuta Jingu</a><span>: reisai (Atsuta Matsuri) on 5 June</span></li><li><a href="../shrines/hie-jinja.html">Hie Jinja</a><span>: Sanno Matsuri on 7–17 June (</span><a href="#not-every-year">see "Festivals not held every year" below</a><span>)</span></li><li><a href="../shrines/atago-jinja.html">Atago Jinja</a><span>: Sennichi-mairi on 23–24 June, with a chinowa ring</span></li></ul></td></tr>
+<tr><td><span>July</span></td><td class="is-none">—</td><td><span class="cell-label">At these shrines</span><ul class="fest-list"><li><a href="../shrines/fujisan-hongu-sengen-taisha.html">Fujisan Hongu Sengen Taisha</a><span>: opening of the Mt Fuji climbing season on 10 July</span></li><li><a href="../shrines/samukawa-jinja.html">Samukawa Jinja</a><span>: Hamaori-sai on Marine Day (the third Monday of July). About 40 mikoshi gather on the beach at Chigasaki</span></li><li><a href="../shrines/oyama-afuri-jinja.html">Oyama Afuri Jinja</a><span>: reisai on 27 July, the start of the summer festival</span></li><li><a href="../shrines/hakone-jinja.html">Hakone Jinja</a><span>: Kosui-sai (lake festival) on 31 July</span></li></ul></td></tr>
+<tr><td><span>August</span></td><td class="is-none">—</td><td><span class="cell-label">At these shrines</span><ul class="fest-list"><li><a href="../shrines/hakone-jinja.html">Hakone Jinja</a><span>: reisai on 1 August</span></li><li><a href="../shrines/musashi-hikawa-jinja.html">Musashi Ichinomiya Hikawa Jinja</a><span>: reisai on 1 August, procession on 2 August</span></li><li><a href="../shrines/suwa-taisha.html">Suwa Taisha</a><span> (Shimosha): Ofune Matsuri on 1 August, when the deity is moved back from Harumiya to Akimiya</span></li><li><a href="../shrines/kitaguchi-hongu-fuji-sengen-jinja.html">Kitaguchi Hongu Fuji Sengen Jinja</a><span>: Yoshida Fire Festival on 26–27 August. Torches about 3 metres tall are set along the street and lit</span></li><li><a href="../shrines/oyama-afuri-jinja.html">Oyama Afuri Jinja</a><span>: autumn reisai on 27–29 August</span></li></ul></td></tr>
+<tr><td><span>September</span></td><td class="is-none">—</td><td><span class="cell-label">At these shrines</span><ul class="fest-list"><li><a href="../shrines/kashima-jingu.html">Kashima Jingu</a><span>: reisai on 1 September</span></li><li><a href="../shrines/tsurugaoka-hachimangu.html">Tsurugaoka Hachimangu</a><span>: reisai on 14–16 September, with yabusame on 16 September</span></li><li><a href="../shrines/samukawa-jinja.html">Samukawa Jinja</a><span>: yabusame on 19 September, reisai on 20 September</span></li><li><a href="../shrines/yoyogi-hachimangu.html">Yoyogi Hachimangu</a><span>: reisai on 22–23 September</span></li><li><a href="../shrines/atago-jinja.html">Atago Jinja</a><span>: Shusse no Ishidan Matsuri (</span><a href="#not-every-year">see "Festivals not held every year" below</a><span>)</span></li></ul></td></tr>
+<tr><td><span>October</span></td><td class="is-none">—</td><td><span class="cell-label">At these shrines</span><ul class="fest-list"><li><a href="../shrines/sakurayama-hachimangu.html">Sakurayama Hachimangu</a><span>: reisai (the autumn Takayama Festival) on 9 October. Eleven festival floats are drawn out into the grounds and the approach. Procession on 10 October</span></li><li><a href="../shrines/toranomon-kotohira.html">Toranomon Kotohira-gu</a><span>: grand festival on 10 October</span></li><li><a href="../shrines/ise-jingu.html">Ise Jingu</a><span>: Kannamesai on 15–25 October</span></li></ul></td></tr>
+<tr><td><span>November</span></td><td><span class="cell-label">At every shrine</span><ul class="fest-list"><li><strong><span>Shichi-Go-San</span></strong><span> (around 15 November) — a visit to mark the growth of children aged three, five and seven</span></li><li><strong><span>Niinamesai</span></strong><span> (23 November) — thanks for the harvest</span></li></ul></td><td><span class="cell-label">At these shrines</span><ul class="fest-list"><li><a href="../shrines/meiji-jingu.html">Meiji Jingu</a><span>: Autumn Grand Festival on 1–3 November; the reisai is on 3 November</span></li><li><a href="../shrines/fujisan-hongu-sengen-taisha.html">Fujisan Hongu Sengen Taisha</a><span>: reisai on 3–5 November. Floats go out in the town</span></li><li><a href="../shrines/hanazono-jinja.html">Hanazono Jinja</a><span>: Tori-no-Ichi fair on the days of the Rooster (an eve and a main day each). About 260 stalls, many selling decorated rakes (kumade)</span></li></ul></td></tr>
+<tr><td><span>December</span></td><td><span class="cell-label">At every shrine</span><ul class="fest-list"><li><strong><span>Year-end Oharae</span></strong><span> (31 December) — purification for the past half year</span></li></ul></td><td><span class="cell-label">At these shrines</span><ul class="fest-list"><li><a href="../shrines/musashi-hikawa-jinja.html">Musashi Ichinomiya Hikawa Jinja</a><span>: Daito-sai (Toka-machi) on 10 December. About 350 stalls, selling rakes and more</span></li></ul></td></tr>
+</tbody>
+</table></div>
+<div class="fest-photo"><img alt="Lower shrine building and chinowa ring" height="900" src="../assets/afuri-geisha.jpg" width="1600"/><p>The lower shrine building. A chinowa ring stands in front. The mountain carrying the upper shrine rises behind it.</p></div>
+<h2 id="not-every-year">Festivals not held every year</h2>
+<p><span>The large processions do not go out every year. For some festivals, the year matters.</span></p>
+<ul>
+<li><strong><span>Kanda Matsuri (</span><a href="../shrines/kanda-myojin.html">Kanda Jinja</a><span>)</span></strong><span> — once every two years. The procession (shinkosai) and the entry of the mikoshi into the shrine are held only in a main-festival year. These fall in odd-numbered years; in 2025 they were on 10 and 11 May, with the reisai on 15 May. 2026 was an off year (kagematsuri), with no procession and no mikoshi entry.</span></li>
+<li><strong><span>Sanno Matsuri (</span><a href="../shrines/hie-jinja.html">Hie Jinja</a><span>)</span></strong><span> — the festival itself is held every year on 7–17 June. The procession (shinkosai) is held once every two years, in even-numbered years (it was held in 2024 and 2026).</span></li>
+<li><span>The Kanda Matsuri and the Sanno Matsuri have alternated since the Edo period. Odd years are Kanda's, even years are Sanno's.</span></li>
+<li><strong><span>Shusse no Ishidan Matsuri (</span><a href="../shrines/atago-jinja.html">Atago Jinja</a><span>)</span></strong><span> — once every two years, in September. A mikoshi is carried up and down the steep Stone Steps of Success. It was held in 2022 and 2026.</span></li>
+<li><strong><span>Onbashira (</span><a href="../shrines/suwa-taisha.html">Suwa Taisha</a><span>)</span></strong><span> — in the years of the Tiger and the Monkey. The pillars standing at the four corners of each shrine are replaced. The next is in 2028.</span></li>
+<li><strong><span>Mifune Matsuri (</span><a href="../shrines/kashima-jingu.html">Kashima Jingu</a><span>) and Shikinen Shinkosai (</span><a href="../shrines/katori-jingu.html">Katori Jingu</a><span>)</span></strong><span> — once every twelve years, in the year of the Horse. Both were held in 2026. The next year of the Horse is 2038.</span></li>
+</ul>
+<div class="fest-photo"><img alt="An onbashira at Harumiya" decoding="async" height="1200" loading="lazy" src="../assets/suwa-haru-onbashira.jpg" width="675"/><p>An onbashira standing in the grounds of Harumiya. Its plaque reads “Harumiya Ni-no-Onbashira”.</p></div>
+<h2 id="words">Words</h2>
+<div class="table-wrap"><table class="article-table stack-table">
+<thead><tr><th><span>Word</span></th><th><span>Meaning</span></th></tr></thead>
+<tbody>
+<tr><td><span>reisai</span></td><td><span>The most important rite a shrine holds, once a year. Also called reitaisai</span></td></tr>
+<tr><td><span>shinkosai</span></td><td><span>A procession in which the deity is moved into a mikoshi and carried round the parish</span></td></tr>
+<tr><td><span>mikoshi</span></td><td><span>A portable shrine in which the deity rides, carried on the shoulders</span></td></tr>
+<tr><td><span>dashi / yatai</span></td><td><span>Decorated floats pulled through the streets. In Takayama they are called yatai</span></td></tr>
+<tr><td><span>yoimiya</span></td><td><span>Events held on the eve of a festival</span></td></tr>
+<tr><td><span>chinowa</span></td><td><span>A large ring woven of grass. Walking through it is a purification</span></td></tr>
+<tr><td><span>yabusame</span></td><td><span>A rite in which archers shoot at targets from galloping horses</span></td></tr>
+<tr><td><span>honmatsuri / kagematsuri</span></td><td><span>A year when the procession goes out, and a year when it does not</span></td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-go">Before you go</h2>
+<ul>
+<li><strong><span>Check that year's dates and times on the official website.</span></strong><span> Some festivals move to fit the weekend, and some are cut short by the weather.</span></li>
+<li><strong><span>A festival day is not an ordinary day.</span></strong><span> At some shrines you cannot go up to the worship hall while the rite is under way. Roads may be closed, and car parks too.</span></li>
+<li><strong><span>If you want a quiet visit, avoid the festival days.</span></strong><span> The table also tells you which days to stay away.</span></li>
+</ul>
+</div>
+<div class="share-row" data-share=""><span class="share-label">Share this page</span><button class="share-btn" data-goatcounter-click="share" data-share-native="" hidden="" type="button">Share</button><button class="share-btn" data-done="Copied" data-goatcounter-click="share" data-share-copy="" type="button">Copy link</button><a class="share-btn" data-goatcounter-click="share" data-share-pin="" href="https://www.pinterest.com/pin/create/button/?url=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Farticles%2Fshrine-festivals-by-month.html&amp;media=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fassets%2Fog%2Fshrine-festivals-by-month.jpg&amp;description=Shrine%20Festivals%20by%20Month%3A%20A%20Year%20at%20Japan%27s%20Shrines%20%E2%80%94%20Chiyo%20no%20Mori" rel="noopener noreferrer" target="_blank">Save to Pinterest</a></div><div class="kofi-row"><p class="kofi-reason">Chiyo no Mori is independent and ad-free. If this page helped you plan your visit, you can leave a small tip.</p><a class="share-btn kofi-btn" data-goatcounter-click="kofi-share" href="https://ko-fi.com/chiyonomori" rel="noopener noreferrer" target="_blank"><svg aria-hidden="true" class="tip-glyph" fill="none" stroke="currentColor" stroke-linecap="round" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M2 5.6 Q12 7.92 22 5.6" stroke-width="2"></path><path d="M3.9 9.74 H20.1" stroke-width="1.9"></path><path d="M6.16 7.3 L5.5 18.5" stroke-width="2.3"></path><path d="M17.84 7.3 L18.5 18.5" stroke-width="2.3"></path></svg>Leave a tip on Ko-fi ↗</a></div><div class="article-nav">
+<a class="article-nav-prev" href="ichinomiya-near-tokyo.html"><span class="article-nav-label">← Previous article</span><span>Ichinomiya near Tokyo</span></a>
+<a class="article-nav-next" href="../map.html#mock-app"><span class="article-nav-label">On the map →</span><span>Open the map</span></a>
+</div>
+<div class="page-footer">
+<div>Chiyo no Mori — Shrines of Japan</div>
+<div class="footer-privacy" style="margin-top:8px;">No cookies. Anonymous visit counts only. <a href="../privacy.html" style="color:var(--tan-text-2);text-decoration:underline;">Privacy</a></div></div>
+<script>
+(function(){
+  var tags = new URLSearchParams(location.search).get('tags');
+  var back = document.getElementById('back-link');
+  if (back && tags) {
+    back.setAttribute('href', '../map.html?tags=' + encodeURIComponent(tags) + '#mock-app');
+  }
+  function applyLang(lang){
+    document.querySelectorAll('[data-en]').forEach(function(el){
+      if (el.dataset.jaCache === undefined) el.dataset.jaCache = el.textContent;
+      el.textContent = lang === 'en' ? el.getAttribute('data-en') : el.dataset.jaCache;
+    });
+    document.querySelectorAll('img[data-alt-en]').forEach(function(el){
+      if (el.dataset.altJaCache === undefined) el.dataset.altJaCache = el.getAttribute('alt') || '';
+      el.setAttribute('alt', lang === 'en' ? el.getAttribute('data-alt-en') : el.dataset.altJaCache);
+    });
+    document.querySelectorAll('.lang-btn').forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-lang') === lang);
+    });
+    document.documentElement.lang = lang;
+  }
+  var toggle = document.getElementById('lang-toggle');
+  if (toggle) {
+    toggle.addEventListener('click', function(e){
+      var btn = e.target.closest('.lang-btn');
+      if (btn) {
+        applyLang(btn.getAttribute('data-lang'));
+        try { localStorage.setItem('siteLang', btn.getAttribute('data-lang')); } catch(err){}
+      }
+    });
+  }
+  // 本人指摘（2026-09-19）：ENで切り替えても別ページに移動すると日本語に戻る不具合。
+  // localStorageに保存した言語選択を、ページを開いた時点で復元する
+  try {
+  } catch(err){}
+})();
+</script>
+<script async="" data-goatcounter="https://chiyonomori.goatcounter.com/count" src="//gc.zgo.at/count.js"></script><script>
+(function(){
+  var root = document.querySelector('[data-share]'); if (!root) return;
+  var canon = document.querySelector('link[rel="canonical"]');
+  var url = canon ? canon.href : location.href, title = document.title;
+  var nat = root.querySelector('[data-share-native]');
+  if (nat && navigator.share) {
+    nat.hidden = false;
+    nat.addEventListener('click', function(){ navigator.share({ title: title, url: url }).catch(function(){}); });
+  }
+  var cp = root.querySelector('[data-share-copy]');
+  if (cp) cp.addEventListener('click', function(){
+    var label = cp.textContent, done = cp.getAttribute('data-done');
+    function ok(){ cp.textContent = done; setTimeout(function(){ cp.textContent = label; }, 1500); }
+    function fallback(){
+      var t = document.createElement('textarea'); t.value = url; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(t); ok();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, fallback); else fallback();
+  });
+})();
+</script>
+</body>
+</html>

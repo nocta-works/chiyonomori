@@ -71,6 +71,14 @@
   .shrine-meta { display: flex; gap: 24px; margin-top: 18px; flex-wrap: wrap; font-size: 12px; color: var(--tan-text); opacity: 0.85; }
   .shrine-meta span b { color: var(--gold); font-weight: normal; display: block; font-size: 10px; letter-spacing: 0.1em; opacity: 0.7; margin-bottom: 2px; }
 
+  .quick-facts {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px 24px;
+    max-width: 760px; margin: 0 auto 56px; padding: 20px 24px;
+    border: 1px solid var(--border-4); border-radius: 4px; background: rgba(255,255,255,0.02);
+  }
+  .quick-fact-label { display: block; font-size: 10px; letter-spacing: 0.14em; color: var(--gold); opacity: 0.75; text-transform: uppercase; margin-bottom: 4px; }
+  .quick-fact-value { font-size: 13.5px; color: var(--tan-text); line-height: 1.6; }
+
   .shrine-links { display: flex; gap: 8px; margin-top: 20px; max-width: 360px; }
   .shrine-link {
     display: flex; align-items: center; justify-content: center; gap: 5px; flex: 1;
@@ -177,6 +185,8 @@
   .next-shrines-lead { font-size: 14px; }
   .grounds-map figcaption, .gm-key { font-size: 13px; }
   #grounds-map { scroll-margin-top: 64px; }
+  .quick-facts .qf-festivals { grid-column: 1 / -1; }
+  .qf-more { display: block; margin-top: 6px; font-size: 13px; }
 </style><noscript><style>.section,.photo-block{opacity:1!important;transform:none!important}</style></noscript><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "千代の杜", "item": "https://nocta-works.github.io/chiyonomori/ja/"}, {"@type": "ListItem", "position": 2, "name": "東京", "item": "https://nocta-works.github.io/chiyonomori/ja/areas/tokyo.html"}, {"@type": "ListItem", "position": 3, "name": "箱根神社", "item": "https://nocta-works.github.io/chiyonomori/ja/shrines/hakone-jinja.html"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TouristAttraction", "name": "箱根神社", "description": "箱根神社（神奈川県箱根町）。名社。祭神は瓊瓊杵尊・木花咲耶姫命・彦火火出見尊の三柱で、総称して箱根大神と呼ばれる。奈良時代の天平宝字元年（757年）、万巻上人が芦ノ湖のほとりに社殿を開いたと伝わる。", "url": "https://nocta-works.github.io/chiyonomori/ja/shrines/hakone-jinja.html", "image": "https://nocta-works.github.io/chiyonomori/assets/og/hakone-jinja.jpg", "address": {"@type": "PostalAddress", "addressCountry": "JP", "addressRegion": "神奈川県", "addressLocality": "箱根町"}, "geo": {"@type": "GeoCoordinates", "latitude": 35.20389, "longitude": 139.02556}}</script></head>
 <body>
 <nav aria-label="サイト内の移動" class="site-bar"><a class="site-bar-home" data-goatcounter-click="nav-home" href="../index.html">千代の杜</a><a class="site-bar-area" data-goatcounter-click="nav-area" href="../areas/tokyo.html">東京</a><a class="site-bar-map" data-goatcounter-click="nav-map" href="../map.html#mock-app">地図</a></nav>
@@ -200,6 +210,9 @@
 </div>
 </div>
 <div class="content">
+<div class="quick-facts">
+<div class="qf-festivals"><span class="quick-fact-label">主な祭り</span><span class="quick-fact-value">湖水祭——7月31日／例大祭——8月1日</span><a class="qf-more" href="../articles/shrine-festivals-by-month.html">月ごとの祭りを見る →</a></div>
+</div>
 <div class="section">
 <span class="section-label">History</span>
 <h2 class="section-title">由緒・創建</h2>
