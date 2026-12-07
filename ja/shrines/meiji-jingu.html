@@ -80,6 +80,24 @@
   .quick-fact-value { font-size: 13.5px; color: var(--tan-text); line-height: 1.6; }
 
   /* ── 発射リンク（本体地図のポップアップと同じ3リンク構成を流用） ── */
+  /* 依頼CO（2026-11-10）：Quick Factsの直後に置く「行き方／Getting there」の欄。枠・文字・余白はQuick Factsと同じ。
+     行は「駅から／目印／段差」。広い画面はラベルと文を横に並べ、狭い画面（520px以下）は縦に積む（文が長くても横スクロールを出さない） */
+  .getting-there {
+    max-width: 760px; margin: 0 auto 56px; padding: 20px 24px;
+    border: 1px solid var(--border-4); border-radius: 4px; background: rgba(255,255,255,0.02);
+  }
+  .quick-facts + .getting-there { margin-top: -32px; }
+  .getting-there-title { display: block; font-size: 10px; letter-spacing: 0.14em; color: var(--gold); opacity: 0.75; text-transform: uppercase; margin-bottom: 12px; }
+  .getting-there-row { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 0 16px; padding: 10px 0; border-top: 1px solid var(--border-4); }
+  .getting-there-title + .getting-there-row { border-top: 0; padding-top: 0; }
+  .getting-there-row:last-child { padding-bottom: 0; }
+  .getting-there-label { font-size: 10px; letter-spacing: 0.14em; color: var(--gold); opacity: 0.75; text-transform: uppercase; padding-top: 3px; }
+  .getting-there-value { font-size: 13.5px; color: var(--tan-text); line-height: 1.7; overflow-wrap: anywhere; }
+  @media (max-width: 520px) {
+    .getting-there-row { grid-template-columns: minmax(0, 1fr); gap: 4px 0; }
+    .getting-there-label { padding-top: 0; }
+  }
+
   .shrine-links { display: flex; gap: 8px; margin-top: 20px; max-width: 360px; }
   .shrine-link {
     display: flex; align-items: center; justify-content: center; gap: 5px; flex: 1;
@@ -247,6 +265,14 @@
 <div><span class="quick-fact-label">創建</span><span class="quick-fact-value">1920年</span></div>
 <div><span class="quick-fact-label">最寄駅</span><span class="quick-fact-value">JR原宿・地下鉄明治神宮前</span></div>
 </div>
+<div class="getting-there">
+<span class="getting-there-title">行き方</span>
+<div class="getting-there-row"><span class="getting-there-label">駅から</span><span class="getting-there-value">南参道へ＝JR原宿駅・東京メトロ明治神宮前〈原宿〉駅／北参道へ＝JR代々木駅・東京メトロ北参道駅／西参道へ＝小田急 参宮橋駅</span></div>
+<div class="getting-there-row"><span class="getting-there-label">本殿まで</span><span class="getting-there-value">どの入口からも徒歩で約10分（公式）</span></div>
+<div class="getting-there-row"><span class="getting-there-label">目印</span><span class="getting-there-value">原宿から＝森の中の広い砂利の参道に、大きな木の鳥居。途中に奉納のワイン樽の棚と酒樽の壁。大鳥居をくぐり、門を抜けると、本殿の前の広場に大きな楠が2本</span></div>
+<div class="getting-there-row"><span class="getting-there-label">段差</span><span class="getting-there-value">参道は砂利で、石段は無い。車いすは入口で借りられる（公式）</span></div>
+<div class="getting-there-row"><span class="getting-there-label">地図</span><span class="getting-there-value"><a href="#grounds-map">境内の地図を見る ↓</a></span></div>
+</div>
 <div class="section">
 <span class="section-label">History</span>
 <h2 class="section-title">由緒・創建</h2>
@@ -270,7 +296,7 @@
 <span class="section-label">Highlights</span>
 <h2 class="section-title">見どころ</h2>
 <h3 id="great-torii">大鳥居と参道</h3>
-<p>JR原宿駅からすぐ。第一鳥居をくぐり、南参道を進む。南参道と北参道が合わさる所に、台湾産ヒノキ材の高さ約12mの大鳥居が立ち、その先に南神門・本殿がある。</p>
+<p>第一鳥居をくぐり、南参道を進む。南参道と北参道が合わさる所に、台湾産ヒノキ材の高さ約12mの大鳥居が立ち、その先に南神門・本殿がある。</p>
 <h3 id="grounds-map">境内の地図</h3>
 <p>境内には3本の参道がつながる。南参道と北参道は大鳥居で合わさり、そこから本殿へ続く正参道が始まる。</p>
 <figure class="grounds-map">
@@ -332,7 +358,7 @@
 <span class="section-label">Visiting Tips</span>
 <h2 class="section-title">参拝のポイント</h2>
 <p>初詣には例年、多くの参拝者が訪れる。都心にありながら鎮守の森に包まれ、原宿・渋谷の喧騒から一歩入るだけで静寂な空間に変わる。週末は境内で神前式の花嫁行列に出会えることも多い。</p>
-<p>JR「原宿駅」または東京メトロ「明治神宮前〈原宿〉駅」から徒歩約1分。参道は本殿まで片道約10分あり、御苑（清正井）に立ち寄る場合は別途拝観料が必要。</p>
+<p>参道は本殿まで片道約10分あり、御苑（清正井）に立ち寄る場合は別途拝観料が必要。</p>
 </div>
 <div class="photo-block portrait">
 <img alt="夫婦楠" decoding="async" height="1200" loading="lazy" src="../../assets/meiji-meotokusu.jpg" width="972"/>

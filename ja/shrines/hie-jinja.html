@@ -79,6 +79,24 @@
   .quick-fact-label { display: block; font-size: 10px; letter-spacing: 0.14em; color: var(--gold); opacity: 0.75; text-transform: uppercase; margin-bottom: 4px; }
   .quick-fact-value { font-size: 13.5px; color: var(--tan-text); line-height: 1.6; }
 
+  /* 依頼CO（2026-11-10）：Quick Factsの直後に置く「行き方／Getting there」の欄。枠・文字・余白はQuick Factsと同じ。
+     行は「駅から／目印／段差」。広い画面はラベルと文を横に並べ、狭い画面（520px以下）は縦に積む（文が長くても横スクロールを出さない） */
+  .getting-there {
+    max-width: 760px; margin: 0 auto 56px; padding: 20px 24px;
+    border: 1px solid var(--border-4); border-radius: 4px; background: rgba(255,255,255,0.02);
+  }
+  .quick-facts + .getting-there { margin-top: -32px; }
+  .getting-there-title { display: block; font-size: 10px; letter-spacing: 0.14em; color: var(--gold); opacity: 0.75; text-transform: uppercase; margin-bottom: 12px; }
+  .getting-there-row { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 0 16px; padding: 10px 0; border-top: 1px solid var(--border-4); }
+  .getting-there-title + .getting-there-row { border-top: 0; padding-top: 0; }
+  .getting-there-row:last-child { padding-bottom: 0; }
+  .getting-there-label { font-size: 10px; letter-spacing: 0.14em; color: var(--gold); opacity: 0.75; text-transform: uppercase; padding-top: 3px; }
+  .getting-there-value { font-size: 13.5px; color: var(--tan-text); line-height: 1.7; overflow-wrap: anywhere; }
+  @media (max-width: 520px) {
+    .getting-there-row { grid-template-columns: minmax(0, 1fr); gap: 4px 0; }
+    .getting-there-label { padding-top: 0; }
+  }
+
   .shrine-links { display: flex; gap: 8px; margin-top: 20px; max-width: 360px; }
   .shrine-link {
     display: flex; align-items: center; justify-content: center; gap: 5px; flex: 1;
@@ -213,6 +231,12 @@
 <div><span class="quick-fact-label">ご利益</span><span class="quick-fact-value">仕事運・厄除・安産</span></div>
 <div><span class="quick-fact-label">創建</span><span class="quick-fact-value">文明10年（1478）に江戸城内へ勧請</span></div>
 <div><span class="quick-fact-label">最寄駅</span><span class="quick-fact-value">地下鉄赤坂・溜池山王</span></div>
+</div>
+<div class="getting-there">
+<span class="getting-there-title">行き方</span>
+<div class="getting-there-row"><span class="getting-there-label">駅から</span><span class="getting-there-value">千代田線 赤坂駅（2番出口）・南北線/銀座線 溜池山王駅（7番出口）から徒歩3分／千代田線 国会議事堂前駅（5番出口）から徒歩5分／銀座線・丸ノ内線 赤坂見附駅（11番出口）から徒歩8分（神社の公式サイトによる）</span></div>
+<div class="getting-there-row"><span class="getting-there-label">目印</span><span class="getting-there-value"><span>赤坂見附駅から来ると、長い石段の横にエスカレーターのある入口に着く。通りに面した別の入口には、笠木の上に三角の屋根が乗った大きな鳥居（</span><a href="../articles/torii-and-grounds.html#sanno-torii">山王鳥居</a><span>）が立つ</span></span></div>
+<div class="getting-there-row"><span class="getting-there-label">段差</span><span class="getting-there-value">社は丘の上。入口はどちらも石段で、赤坂見附の側は石段の横にエスカレーターが並ぶ</span></div>
 </div>
 <div class="section">
 <span class="section-label">History</span>
