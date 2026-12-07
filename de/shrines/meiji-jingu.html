@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+
+<html lang="de">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Meiji-Schrein (Meiji Jingu): Plan, Wald, Gaien — Chiyo no Mori</title>
+<link href="../../assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+<style>
+  /* design-lab/shrines/meiji-jingu.html — 伊勢神宮.html と同一テンプレート・内容差し替え版 */
+  :root {
+    --bg-body: #1a1209;
+    --bg-header-1: #2c1810;
+    --gold: #f5d08a;
+    --gold-glow-rgb: 245,180,60;
+    --gold-muted: #907040;
+    --border-4: #6a5030;
+    --tan-text: #ddd0a0;
+    --tan-text-2: #c9b98a;   /* 依頼BT-1（2026-10-18）：未定義のままだとKo-fiリンクとプライバシーの行が親の色（#6a5030・コントラスト約2.5:1）になり読めなかった。定義のあるページ（川勾神社など）と同じ値（約9.5:1） */
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg-body); color: var(--tan-text);
+    font-family: -apple-system, 'Hiragino Kaku Gothic ProN', sans-serif;
+    line-height: 1.6;
+  }
+  a { color: var(--gold); }
+
+  .back-link {
+    position: fixed; top: 16px; left: 16px; z-index: 10;
+    font-size: 12px; color: var(--tan-text); text-decoration: none;
+    background: rgba(0,0,0,0.4); padding: 6px 12px; border-radius: 20px;
+    border: 1px solid var(--border-4);
+  }
+
+  /* 言語切替（本人指定・2026-09-09：地図の言語切替と同じ考え方をこのページにも導入） */
+  .lang-toggle { position: fixed; top: 16px; right: 16px; z-index: 10; display: flex; gap: 4px; }
+  .lang-btn {
+    font-size: 11px; letter-spacing: 0.05em; padding: 6px 12px; border-radius: 20px;
+    border: 1px solid var(--border-4); background: rgba(0,0,0,0.4); color: var(--tan-text);
+    cursor: pointer; font-family: inherit;
+  }
+  .lang-btn.active { background: rgba(var(--gold-glow-rgb),0.22); border-color: var(--gold); color: var(--gold); }
+
+  .shrine-hero {
+    position: relative; height: 78vh; min-height: 460px;
+    display: flex; align-items: flex-end;
+  }
+  .shrine-hero img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    filter: saturate(0.92) contrast(1.05);
+  }
+  .shrine-hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.75), rgba(0,0,0,0.1) 55%, rgba(0,0,0,0.25));
+  }
+  .shrine-hero-content { position: relative; padding: 0 var(--pad-x, 6vw) 48px; width: 100%; }
+  .shrine-badge {
+    display: inline-block; font-size: 11px; letter-spacing: 0.15em; color: var(--gold);
+    border: 1px solid rgba(var(--gold-glow-rgb),0.5); border-radius: 20px; padding: 4px 14px;
+    margin-bottom: 16px; text-transform: uppercase;
+  }
+  .shrine-name-en { display: block; font-size: 13px; letter-spacing: 0.2em; color: var(--gold-muted); margin-bottom: 6px; text-transform: uppercase; }
+  .shrine-name-ja {
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+    font-size: clamp(32px, 6vw, 56px); color: var(--gold); margin: 0; letter-spacing: 0.04em;
+    text-shadow: 0 4px 24px rgba(0,0,0,0.6);
+  }
+  .shrine-meta { display: flex; gap: 24px; margin-top: 18px; flex-wrap: wrap; font-size: 12px; color: var(--tan-text); opacity: 0.85; }
+  .shrine-meta span b { color: var(--gold); font-weight: normal; display: block; font-size: 10px; letter-spacing: 0.1em; opacity: 0.7; margin-bottom: 2px; }
+
+  /* 依頼W-5①（2026-09-13）：詳細ページ冒頭のQuick Facts（祭神／ご利益／創建／最寄駅）。
+     読まずに分かる層を足す（ベンチマーク調査の共通点＝概要を先に、本文はその後） */
+  .quick-facts {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px 24px;
+    max-width: 760px; margin: 0 auto 56px; padding: 20px 24px;
+    border: 1px solid var(--border-4); border-radius: 4px; background: rgba(255,255,255,0.02);
+  }
+  .quick-fact-label { display: block; font-size: 10px; letter-spacing: 0.14em; color: var(--gold); opacity: 0.75; text-transform: uppercase; margin-bottom: 4px; }
+  .quick-fact-value { font-size: 13.5px; color: var(--tan-text); line-height: 1.6; }
+
+  /* ── 発射リンク（本体地図のポップアップと同じ3リンク構成を流用） ── */
+  /* 依頼CO（2026-11-10）：Quick Factsの直後に置く「行き方／Getting there」の欄。枠・文字・余白はQuick Factsと同じ。
+     行は「駅から／目印／段差」。広い画面はラベルと文を横に並べ、狭い画面（520px以下）は縦に積む（文が長くても横スクロールを出さない） */
+  .getting-there {
+    max-width: 760px; margin: 0 auto 56px; padding: 20px 24px;
+    border: 1px solid var(--border-4); border-radius: 4px; background: rgba(255,255,255,0.02);
+  }
+  .quick-facts + .getting-there { margin-top: -32px; }
+  .getting-there-title { display: block; font-size: 10px; letter-spacing: 0.14em; color: var(--gold); opacity: 0.75; text-transform: uppercase; margin-bottom: 12px; }
+  .getting-there-row { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 0 16px; padding: 10px 0; border-top: 1px solid var(--border-4); }
+  .getting-there-title + .getting-there-row { border-top: 0; padding-top: 0; }
+  .getting-there-row:last-child { padding-bottom: 0; }
+  .getting-there-label { font-size: 10px; letter-spacing: 0.14em; color: var(--gold); opacity: 0.75; text-transform: uppercase; padding-top: 3px; }
+  .getting-there-value { font-size: 13.5px; color: var(--tan-text); line-height: 1.7; overflow-wrap: anywhere; }
+  @media (max-width: 520px) {
+    .getting-there-row { grid-template-columns: minmax(0, 1fr); gap: 4px 0; }
+    .getting-there-label { padding-top: 0; }
+  }
+
+  .shrine-links { display: flex; gap: 8px; margin-top: 20px; max-width: 360px; }
+  .shrine-link {
+    display: flex; align-items: center; justify-content: center; gap: 5px; flex: 1;
+    padding: 8px 10px; border-radius: 8px; font-size: 12px; text-decoration: none;
+    letter-spacing: 0.03em; white-space: nowrap; transition: background 0.15s ease, color 0.15s ease;
+  }
+  .shrine-link.gmaps { background: rgba(66,133,244,0.16); border: 1px solid rgba(66,133,244,0.4); color: #7eb8ff; }
+  .shrine-link.gmaps:hover { background: rgba(66,133,244,0.3); color: #aad4ff; }
+  .shrine-link.official { background: rgba(var(--gold-glow-rgb),0.16); border: 1px solid rgba(var(--gold-glow-rgb),0.4); color: var(--gold); }
+  .shrine-link.official:hover { background: rgba(var(--gold-glow-rgb),0.3); }
+  /* 依頼BT-3（2026-10-18）：公式サイトを確かめていない社は、名前を「Search official site／公式サイトを検索」に変えた（行き先は従来どおりGoogle検索）。
+     長い名前は2行に折り返してよい（3つのボタンが狭い幅に並ぶため） */
+  .shrine-link.official.search { white-space: normal; text-align: center; line-height: 1.25; }
+  .shrine-link.wiki { background: rgba(150,150,165,0.16); border: 1px solid rgba(150,150,165,0.4); color: #b8b8c8; }
+  .shrine-link.wiki:hover { background: rgba(150,150,165,0.3); color: #d8d8e8; }
+
+  .content { max-width: 760px; margin: 0 auto; padding: 70px var(--pad-x, 6vw); }
+  .section { margin-bottom: 64px; opacity: 0; transform: translateY(30px); transition: opacity 1.1s ease, transform 1.1s ease; }
+  .section.revealed { opacity: 1; transform: translateY(0); }
+  .section-label {
+    font-size: 11px; letter-spacing: 0.2em; color: var(--gold-muted);
+    text-transform: uppercase; display: block; margin-bottom: 10px;
+  }
+  .section-title {
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+    font-size: 22px; color: var(--gold); margin: 0 0 18px; letter-spacing: 0.03em;
+  }
+  .section p { font-size: 14.5px; color: var(--tan-text); opacity: 0.92; margin: 0 0 12px; }
+  /* 依頼CB（2026-10-23）：見どころの中の物ごとの小見出し */
+  .section h3 { font-size: 15px; font-weight: 600; color: var(--gold); opacity: 0.95; margin: 22px 0 6px; letter-spacing: 0.04em; scroll-margin-top: 80px; }
+
+  /* ── 差し込み写真（本人指定・2026-09-09）：サムネイル選択式ギャラリーを廃止し、
+     National Geographicの記事のように本文の合間に写真を差し込む構成に変更。
+     さらに本人指摘（同日）で全幅表示をやめた——元写真は全幅表示を想定して
+     撮影されていないため、横長の枠に無理に当てはめると引き伸ばされてボケる
+     （特に縦型写真：787〜900px幅の素材を100vw幅の枠に収めるのは大幅な拡大に
+     なる）。原案（NatGeo）に倣い、縦型はそのまま縦長で、横型も全幅にはせず
+     元解像度を超えて拡大しない範囲で表示する。 ── */
+  .photo-block { margin: 0 auto 64px; text-align: center; opacity: 0; transform: translateY(30px); transition: opacity 1.1s ease, transform 1.1s ease; }
+  .photo-block.revealed { opacity: 1; transform: translateY(0); }
+  .photo-block img { display: block; margin: 0 auto; width: 100%; height: auto; filter: saturate(0.92) contrast(1.05); }
+  /* 横型：本文カラム(760px)より少し広い程度に留め、元解像度（1400〜1600px幅）を超えて拡大しない。
+     centeringはmargin-leftで行い、transformは.revealedのY方向スライド専用にする */
+  .photo-block.landscape { position: relative; left: 50%; width: min(1100px, 92vw); margin-left: calc(min(1100px, 92vw) / -2); }
+  /* 縦型：本文カラムの中に収まる幅で、縦長のまま見せる */
+  .photo-block.portrait { max-width: 420px; }
+  .photo-block-caption {
+    max-width: 620px; margin: 16px auto 0; padding: 0 6vw;
+    font-size: 12.5px; color: var(--gold-muted); text-align: center; line-height: 1.7; letter-spacing: 0.02em;
+  }
+
+  /* ── 次の一社（出口）：読み終わった直後が行き止まりにならないようにする。
+     レベル1（地域が主役）なので、同じ東京の別の社へ横移動させる ── */
+  .next-shrines { max-width: 860px; margin: 72px auto 0; padding: 0 24px; }
+  .next-shrines-title { font-size: 13px; letter-spacing: 0.18em; color: var(--gold); opacity: 0.8; margin-bottom: 6px; }
+  .next-shrines-lead { font-size: 13px; line-height: 1.9; color: var(--tan-text); opacity: 0.7; margin: 0 0 22px; }
+  .next-shrine-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .next-shrine-card {
+    display: block; padding: 20px 22px; text-decoration: none;
+    background: rgba(255,255,255,0.03); border: 1px solid var(--border-4); border-radius: 3px;
+    transition: background var(--dur-base, .3s) ease, border-color var(--dur-base, .3s) ease;
+  }
+  .next-shrine-card:hover { background: rgba(var(--gold-glow-rgb),0.07); border-color: rgba(var(--gold-glow-rgb),0.45); }
+  .next-shrine-set { font-size: 10px; letter-spacing: 0.14em; color: var(--gold); opacity: 0.75; }
+  .next-shrine-name { display: block; font-size: 17px; color: var(--tan-text); margin: 8px 0 2px; }
+  .next-shrine-en { display: block; font-size: 11px; letter-spacing: 0.08em; color: var(--tan-text); opacity: 0.5; }
+  .next-shrine-why { font-size: 12px; line-height: 1.85; color: var(--tan-text); opacity: 0.72; margin: 12px 0 0; }
+  .next-shrines .shrine-links { margin: 34px auto 0; }
+  .page-footer { text-align: center; padding: 40px; font-size: 11px; color: var(--border-4); }
+  /* 依頼💰収益-8 C（2026-10-19）：フッターの「支援する理由の1文」とプライバシーの行が`.page-footer`の色（#6a5030・約2.5:1）で読めなかった。
+     #a89c78（約6.8:1）に。リンクは明るい色（#c9b98a・約9.5:1）＋下線で、文と見分ける。サイト名の行は控えめなまま */
+  .footer-privacy { color: #a89c78; }
+  .tip-glyph { width: 1.1em; height: 1.1em; vertical-align: -0.15em; margin-right: 0.15em; }
+
+  /* 依頼CH（2026-10-29）：境内の地図（目安の図）。文字は画像に焼かず、図には番号と記号の札だけを描き、名前は下の凡例（HTML）に置く */
+  .section-title[id], .section h3[id] { scroll-margin-top: 80px; }
+  .grounds-map { margin: 18px auto 0; max-width: 440px; }
+  .grounds-map svg { display: block; width: 100%; height: auto; }
+  .grounds-map figcaption { font-size: 12px; color: var(--gold-muted); text-align: center; line-height: 1.7; margin-top: 10px; }
+  .gm-forest { fill: rgba(110,150,80,0.15); stroke: rgba(130,165,95,0.32); stroke-width: 1.5; }
+  .gm-gyoen { fill: rgba(120,170,90,0.14); stroke: rgba(150,185,110,0.55); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .gm-precinct { fill: rgba(245,208,138,0.06); stroke: #907040; stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .gm-pond { fill: rgba(110,165,205,0.42); stroke: rgba(140,190,225,0.7); stroke-width: 1.2; }
+  .gm-road { fill: none; stroke: #d9b86a; stroke-linecap: round; stroke-linejoin: round; }
+  .gm-road.wide { stroke-width: 8; opacity: 0.9; }
+  .gm-road.main { stroke-width: 5; opacity: 0.9; }
+  .gm-place { fill: rgba(245,208,138,0.28); stroke: #f5d08a; stroke-width: 1.5; }
+  .gm-torii { stroke: #f5d08a; stroke-width: 4; stroke-linecap: round; fill: none; }
+  .gm-torii-post { fill: #f5d08a; }
+  .gm-badge circle, .gm-badge rect { fill: #1a1209; stroke: #f5d08a; stroke-width: 1.8; }
+  .gm-badge text { fill: #f5d08a; font: 700 17px -apple-system, 'Hiragino Kaku Gothic ProN', sans-serif; text-anchor: middle; dominant-baseline: central; }
+  .gm-north { stroke: rgba(221,208,160,0.6); stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .gm-legend { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px 22px; }
+  .gm-legend li { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; line-height: 1.55; color: var(--tan-text); }
+  .gm-key { flex: none; width: 22px; height: 22px; box-sizing: border-box; border: 1.5px solid var(--gold); border-radius: 50%; color: var(--gold); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; line-height: 1; margin-top: 1px; }
+  .gm-key.road { border-radius: 6px; }
+  .gm-text { min-width: 0; }
+  .gm-legend + p { margin-top: 18px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .section, .photo-block { opacity: 1 !important; transform: none !important; transition: none !important; }
+  }
+</style>
+<link href="https://nocta-works.github.io/chiyonomori/de/shrines/meiji-jingu.html" rel="canonical"/><link href="https://nocta-works.github.io/chiyonomori/shrines/meiji-jingu.html" hreflang="en" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/ja/shrines/meiji-jingu.html" hreflang="ja" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/de/shrines/meiji-jingu.html" hreflang="de" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/shrines/meiji-jingu.html" hreflang="x-default" rel="alternate"/><meta content="Meiji Jingu in Tokio: ein einfacher Plan des Geländes mit drei Wegen, der gepflanzte Wald aus rund 100.000 gestifteten Bäumen und der äußere Garten Gaien." name="description"/><meta content="article" property="og:type"/><meta content="Chiyo no Mori" property="og:site_name"/><meta content="Meiji-Schrein (Meiji Jingu): Plan, Wald, Gaien — Chiyo no Mori" property="og:title"/><meta content="Meiji Jingu in Tokio: ein einfacher Plan des Geländes mit drei Wegen, der gepflanzte Wald aus rund 100.000 gestifteten Bäumen und der äußere Garten Gaien." property="og:description"/><meta content="https://nocta-works.github.io/chiyonomori/de/shrines/meiji-jingu.html" property="og:url"/><meta content="https://nocta-works.github.io/chiyonomori/assets/og/meiji-jingu.jpg" property="og:image"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta content="Meiji-Schrein (Meiji Jingu): Plan, Wald, Gaien — Chiyo no Mori" property="og:image:alt"/><meta content="de_DE" property="og:locale"/><meta content="en_US" property="og:locale:alternate"/><meta content="summary_large_image" name="twitter:card"/><meta content="Meiji-Schrein (Meiji Jingu): Plan, Wald, Gaien — Chiyo no Mori" name="twitter:title"/><meta content="Meiji Jingu in Tokio: ein einfacher Plan des Geländes mit drei Wegen, der gepflanzte Wald aus rund 100.000 gestifteten Bäumen und der äußere Garten Gaien." name="twitter:description"/><meta content="https://nocta-works.github.io/chiyonomori/assets/og/meiji-jingu.jpg" name="twitter:image"/><style>
+  /* 依頼BP-2：共有のボタン（外部の部品は使わない） */
+  .share-row { max-width: 860px; margin: 56px auto 0; padding: 0 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .share-label { font-size: 11px; letter-spacing: 0.14em; color: var(--gold); opacity: 0.75; margin-right: 6px; }
+  .share-btn { font: inherit; font-size: 12px; letter-spacing: 0.04em; padding: 8px 16px; border-radius: 20px;
+    border: 1px solid var(--border-4); background: transparent; color: var(--tan-text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+  .share-btn:hover, .share-btn:focus-visible { border-color: var(--gold); color: var(--gold); outline: none; }
+  .share-btn[hidden] { display: none; }
+  /* 💰収益-9：共有の行の直後の「理由の文＋Ko-fiのボタン」。形・大きさは共有ボタンと同じ。文字色は金（塗りつぶしにしない）。スマホは高さ44px以上 */
+  .kofi-row { max-width: 860px; margin: 14px auto 0; padding: 0 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+  .kofi-reason { flex: 1 1 260px; margin: 0; font-size: 13px; line-height: 1.7; color: var(--tan-text); }
+  .kofi-row .kofi-btn { color: var(--gold); border-color: rgba(245,208,138,0.55); font-size: 12.5px; }
+  .kofi-row .kofi-btn:hover, .kofi-row .kofi-btn:focus-visible { border-color: var(--gold); background: rgba(245,208,138,0.08); }
+  .kofi-row .tip-glyph { width: 1.1em; height: 1.1em; margin-right: 0.45em; flex-shrink: 0; }
+  @media (max-width: 640px), (pointer: coarse) { .kofi-row .kofi-btn { min-height: 44px; box-sizing: border-box; } }   /* スマホは縦も横も（横向きは幅が640pxを超えるので、タッチの端末でも） */
+</style><style>
+  .site-bar { position: fixed; top: 10px; left: 12px; z-index: 11; display: flex; align-items: stretch; gap: 4px; max-width: calc(100% - 24px); }
+  .site-bar a, .site-bar span { min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; padding: 4px 14px;
+    border: 1px solid var(--border-4); border-radius: 24px; background: rgba(0,0,0,0.55); color: var(--tan-text); font-size: 13px; line-height: 1.2; text-decoration: none; text-align: center; white-space: nowrap; }
+  .site-bar a:hover, .site-bar a:focus-visible { border-color: var(--gold); color: var(--gold); }
+  .site-bar .site-bar-area { white-space: normal; min-width: 0; }
+  .site-bar .is-current { background: rgba(60,42,10,0.88); border-color: var(--gold); color: var(--gold); }
+  .lang-toggle { top: 10px; right: 12px; }
+  .lang-toggle .lang-btn { min-height: 44px; min-width: 44px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; text-decoration: none; }
+  @media (max-width: 640px) {
+    .site-bar { left: 8px; max-width: calc(100% - 16px); }
+    .site-bar a, .site-bar span { padding: 4px 11px; font-size: 12.5px; }
+    .lang-toggle { position: absolute; top: 62px; right: 8px; }   /* 狭い幅では帯と1行に収まらないので、言語ボタンは帯の下に置き、ページと一緒に流す */
+  }
+  .share-label, .page-footer { font-size: 12px; }
+  .article-title, .area-name { text-wrap: balance; }
+
+  .shrine-hero { height: auto; min-height: max(460px, 78vh); padding-top: 116px; box-sizing: border-box; }   /* 社名が長い時は伸ばす（帯に重ならないように） */
+  .section p { font-size: 16px; line-height: 1.75; }
+  .section h3 { font-size: 17px; }
+  .section-label, .shrine-badge, .shrine-meta span b, .quick-fact-label, .getting-there-title, .getting-there-label, .next-shrine-set, .next-shrine-en { font-size: 12px; }
+  .shrine-meta, .photo-block-caption, .next-shrine-why { font-size: 13px; }
+  .quick-fact-value, .getting-there-value, .gm-legend li { font-size: 14px; }
+  .next-shrines-lead { font-size: 14px; }
+  .grounds-map figcaption, .gm-key { font-size: 13px; }
+  #grounds-map { scroll-margin-top: 64px; }
+  .quick-facts .qf-festivals { grid-column: 1 / -1; }
+  .qf-more { display: block; margin-top: 6px; font-size: 13px; }
+
+  .shrine-links { flex-wrap: wrap; }
+</style><noscript><style>.section,.photo-block{opacity:1!important;transform:none!important}</style></noscript><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Chiyo no Mori", "item": "https://nocta-works.github.io/chiyonomori/de/"}, {"@type": "ListItem", "position": 2, "name": "Tokio", "item": "https://nocta-works.github.io/chiyonomori/de/areas/tokyo.html"}, {"@type": "ListItem", "position": 3, "name": "Meiji Jingu", "item": "https://nocta-works.github.io/chiyonomori/de/shrines/meiji-jingu.html"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TouristAttraction", "name": "Meiji Jingu", "description": "Meiji Jingu in Tokio: ein einfacher Plan des Geländes mit drei Wegen, der gepflanzte Wald aus rund 100.000 gestifteten Bäumen und der äußere Garten Gaien.", "url": "https://nocta-works.github.io/chiyonomori/de/shrines/meiji-jingu.html", "image": "https://nocta-works.github.io/chiyonomori/assets/og/meiji-jingu.jpg", "alternateName": "明治神宮", "address": {"@type": "PostalAddress", "addressCountry": "JP", "addressRegion": "Tokio", "addressLocality": "Shibuya"}, "geo": {"@type": "GeoCoordinates", "latitude": 35.67611, "longitude": 139.69917}, "sameAs": "https://www.meijijingu.or.jp/"}</script><style>html[lang="de"] { -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 7 3 3; overflow-wrap: break-word; }</style></head>
+<body>
+<nav aria-label="Navigation" class="site-bar"><a class="site-bar-home" data-goatcounter-click="nav-home" href="../index.html">Chiyo no Mori</a><a class="site-bar-area" data-goatcounter-click="nav-area" href="../areas/tokyo.html">Tokio</a><a class="site-bar-map" data-goatcounter-click="nav-map" href="../map.html#mock-app">Karte</a></nav>
+<div class="lang-toggle"><a class="lang-btn" data-goatcounter-click="lang-en" href="https://nocta-works.github.io/chiyonomori/shrines/meiji-jingu.html">EN</a><a class="lang-btn" data-goatcounter-click="lang-ja" href="https://nocta-works.github.io/chiyonomori/ja/shrines/meiji-jingu.html">日本語</a><a class="lang-btn active" data-goatcounter-click="lang-de" href="https://nocta-works.github.io/chiyonomori/de/shrines/meiji-jingu.html">DE</a></div>
+<div class="shrine-hero">
+<img alt="Das Tor Minami-shinmon des Meiji Jingu" fetchpriority="high" height="900" src="../../assets/meiji-hero.jpg" width="1600"/>
+<div class="shrine-hero-overlay"></div>
+<div class="shrine-hero-content">
+<span class="shrine-badge">Jingu</span>
+<span class="shrine-name-en">明治神宮</span>
+<h1 class="shrine-name-ja">Meiji Jingu</h1>
+<div class="shrine-meta">
+<span><b>Verehrte Kami</b><span>Kaiser Meiji und Kaiserin Shoken</span></span>
+<span><b>Lage</b><span>Shibuya, Tokio</span></span>
+</div>
+</div>
+</div>
+<div class="content">
+<div class="quick-facts">
+<div><span class="quick-fact-label">Gottheiten</span><span class="quick-fact-value">Kaiser Meiji und Kaiserin Shoken</span></div>
+<div><span class="quick-fact-label">Gebetsanliegen</span><span class="quick-fact-value">Eintracht in der Familie, Beziehungen</span></div>
+<div><span class="quick-fact-label">Gegründet</span><span class="quick-fact-value">1920</span></div>
+<div><span class="quick-fact-label">Nächster Bahnhof</span><span class="quick-fact-value">JR Harajuku / U-Bahnhof Meiji-jingumae</span></div>
+<div class="qf-festivals"><span class="quick-fact-label">Wichtigste Feste</span><span class="quick-fact-value">Großes Herbstfest – 1.–3. November (Reisai, das jährliche Hauptfest, am 3. November) / Großes Frühlingsfest – 3. Mai</span><a class="qf-more" href="../../articles/shrine-festivals-by-month.html">Feste im Jahreslauf (auf Englisch) →</a></div>
+</div><p class="shrine-provenance" style="max-width:760px;margin:-40px auto 44px;font-size:11.5px;letter-spacing:0.06em;color:var(--gold-muted);text-align:center;">Selbst besucht · Eigene Fotos</p>
+<div class="getting-there">
+<span class="getting-there-title">Anreise</span>
+<div class="getting-there-row"><span class="getting-there-label">Mit der Bahn</span><span class="getting-there-value">Südeingang: JR-Bahnhof Harajuku oder Bahnhof Meiji-jingumae ⟨Harajuku⟩ (Tokyo Metro). Nordeingang: JR-Bahnhof Yoyogi oder Bahnhof Kita-sando (Tokyo Metro). Westeingang: Bahnhof Sangubashi (Odakyu-Linie).</span></div>
+<div class="getting-there-row"><span class="getting-there-label">Zur Haupthalle</span><span class="getting-there-value">Von jedem Eingang aus etwa 10 Minuten zu Fuß, so der Schrein.</span></div>
+<div class="getting-there-row"><span class="getting-there-label">Woran man ihn erkennt</span><span class="getting-there-value">Von Harajuku kommend: ein breiter Kiesweg durch den Wald und ein großes hölzernes Torii. Unterwegs ein Gestell mit gestifteten Weinfässern und eine Wand aus Sakefässern. Wenn man das große Torii und das Tor durchschritten hat, stehen im Hof vor der Haupthalle zwei große Kampferbäume.</span></div>
+<div class="getting-there-row"><span class="getting-there-label">Stufen</span><span class="getting-there-value">Der Weg zum Schrein ist gekiest und hat keine Steinstufen. Laut Schrein kann man am Eingang Rollstühle ausleihen.</span></div>
+<div class="getting-there-row"><span class="getting-there-label">Karte</span><span class="getting-there-value"><a href="#grounds-map">Zum Geländeplan ↓</a></span></div>
+</div>
+<div class="section">
+<span class="section-label">History</span>
+<h2 class="section-title">Geschichte und Gründung</h2>
+<p>Der Schrein wurde 1920 gegründet, um Kaiser Meiji und Kaiserin Shoken zu verehren. Er steht auf einem Gelände, das einst kaum mehr als Brachland war und heute von einem von Menschen gepflanzten Wald umgeben ist.</p>
+<p><span>Die Geschichte dieses Waldes steht weiter unten unter </span><a href="#planted-forest">Ein von Menschen gepflanzter Wald</a><span> .</span></p>
+</div>
+<!-- 以下、写真は撮影順（＝実際に参拝した順）に配置。本人指定・2026-09-09 -->
+<div class="photo-block portrait">
+<img alt="Ein Torii nahe dem Südeingang des Meiji Jingu" decoding="async" height="1200" loading="lazy" src="../../assets/meiji-torii.jpg" width="675"/>
+<p class="photo-block-caption">Ein Torii nahe dem Südeingang, auf dem Weg von Harajuku herein.</p>
+</div>
+<div class="photo-block landscape">
+<img alt="Dem Schrein gestiftete Weinfässer" decoding="async" height="675" loading="lazy" src="../../assets/meiji-wine.jpg" width="1200"/>
+<p class="photo-block-caption">Aus Burgund in Frankreich gestiftete Weinfässer, aufgereiht auf dem Gelände – eine lebendige Erinnerung an Kaiser Meijis Leitgedanken wakon-yosai, „japanischer Geist, westliches Wissen“.</p>
+</div>
+<div class="photo-block landscape">
+<img alt="Das große Torii, an dem sich der nördliche und der südliche Zugangsweg treffen" decoding="async" height="675" loading="lazy" src="../../assets/meiji-torii2.jpg" width="1200"/>
+<p class="photo-block-caption">Das große Torii, an dem sich der nördliche und der südliche Weg zum Schrein treffen. Es ist aus taiwanischer Zypresse gebaut und etwa 12 Meter hoch – der Strom der Besucher darunter lässt seine Größe erahnen.</p>
+</div>
+<div class="section">
+<span class="section-label">Highlights</span>
+<h2 class="section-title">Höhepunkte</h2>
+<h3 id="great-torii">Das große Torii und der Weg zum Schrein</h3>
+<p>Man durchschreitet das erste Torii und folgt dem südlichen Weg. Wo er auf den nördlichen trifft, steht das etwa 12 Meter hohe Torii aus taiwanischer Zypresse; dahinter liegen das Tor Minami-shinmon und die Haupthalle.</p>
+<h3 id="grounds-map">Geländeplan</h3>
+<p>Drei Wege führen auf das Gelände. Der südliche und der nördliche treffen sich am großen Torii, wo der Hauptweg zum Schrein beginnt.</p>
+<figure class="grounds-map">
+<svg aria-labelledby="gm-cap" role="img" viewbox="20 8 470 652" xmlns="http://www.w3.org/2000/svg">
+<path class="gm-forest" d="M40,100 C80,50 200,25 300,30 C380,35 430,60 438,130 L440,330 C448,380 455,430 445,500 C440,550 420,600 380,622 C300,640 220,620 170,560 C130,510 160,470 140,420 C110,370 130,330 90,280 C60,230 30,160 40,100 Z"></path>
+<rect class="gm-gyoen" height="136" rx="30" width="152" x="188" y="384"></rect>
+<ellipse class="gm-pond" cx="300" cy="498" rx="30" ry="14"></ellipse>
+<ellipse class="gm-pond" cx="306" cy="100" rx="30" ry="13"></ellipse>
+<rect class="gm-precinct" height="134" rx="14" width="182" x="190" y="196"></rect>
+<rect class="gm-place" height="30" rx="3" width="46" x="218" y="214"></rect>
+<rect class="gm-place" height="30" rx="3" width="42" x="322" y="216"></rect>
+<rect class="gm-place" height="34" rx="3" width="44" x="408" y="334"></rect>
+<rect class="gm-place" height="32" rx="3" width="54" x="412" y="462"></rect>
+<path class="gm-road wide" d="M396,622 C392,560 388,490 386,430 C385,395 388,375 385,360"></path>
+<path class="gm-road wide" d="M402,38 C406,100 408,180 404,250 C400,310 392,340 385,360"></path>
+<path class="gm-road wide" d="M46,172 C78,214 120,254 158,298 C186,330 215,342 252,340"></path>
+<path class="gm-road main" d="M385,360 C340,366 295,362 255,338"></path>
+<path class="gm-torii" d="M366,342 L366,386"></path>
+<circle class="gm-torii-post" cx="366" cy="342" r="4.5"></circle><circle class="gm-torii-post" cx="366" cy="386" r="4.5"></circle>
+<path class="gm-north" d="M64,86 L64,40 M64,40 L56,52 M64,40 L72,52"></path>
+<g class="gm-badge"><rect height="26" rx="7" width="26" x="383" y="623"></rect><text x="396" y="637">S</text></g><g class="gm-badge"><rect height="26" rx="7" width="26" x="389" y="9"></rect><text x="402" y="23">N</text></g><g class="gm-badge"><rect height="26" rx="7" width="26" x="21" y="151"></rect><text x="34" y="165">W</text></g>
+<g class="gm-badge"><circle cx="350" cy="412" r="14"></circle><text x="350" y="413">1</text></g>
+<g class="gm-badge"><circle cx="241" cy="229" r="14"></circle><text x="241" y="230">2</text></g><g class="gm-badge"><circle cx="343" cy="231" r="14"></circle><text x="343" y="232">3</text></g><g class="gm-badge"><circle cx="430" cy="351" r="14"></circle><text x="430" y="352">4</text></g><g class="gm-badge"><circle cx="439" cy="478" r="14"></circle><text x="439" y="479">5</text></g>
+<g class="gm-badge"><circle cx="258" cy="442" r="14"></circle><text x="258" y="443">6</text></g><g class="gm-badge"><circle cx="200" cy="398" r="14"></circle><text x="200" y="399">7</text></g><g class="gm-badge"><circle cx="300" cy="498" r="14"></circle><text x="300" y="499">8</text></g><g class="gm-badge"><circle cx="306" cy="100" r="14"></circle><text x="306" y="101">9</text></g>
+</svg>
+<figcaption id="gm-cap">Eine grobe Übersicht über das Gelände, Norden ist oben. Nicht maßstabsgetreu; die Lagen sind vereinfacht.</figcaption>
+</figure>
+<ul class="gm-legend">
+<li><span aria-hidden="true" class="gm-key road">S</span><span class="gm-text"><span>Südlicher Weg (Minami-sando): die Seite von Harajuku und Meiji-jingumae</span></span></li>
+<li><span aria-hidden="true" class="gm-key road">N</span><span class="gm-text"><span>Nördlicher Weg (Kita-sando): die Seite von Yoyogi und Kita-sando</span></span></li>
+<li><span aria-hidden="true" class="gm-key road">W</span><span class="gm-text"><span>Westlicher Weg (Nishi-sando): die Seite von Sangubashi</span></span></li>
+<li><span aria-hidden="true" class="gm-key">1</span><span class="gm-text"><a href="#great-torii">Großes Torii</a><span>: wo sich der nördliche und der südliche Weg treffen, am Beginn des Hauptwegs (Sei-sando) zum Schrein</span></span></li>
+<li><span aria-hidden="true" class="gm-key">2</span><span class="gm-text"><span>Honden (Haupthalle)</span></span></li>
+<li><span aria-hidden="true" class="gm-key">3</span><span class="gm-text"><span>Kaguraden (Halle für den Kagura-Tanz)</span></span></li>
+<li><span aria-hidden="true" class="gm-key">4</span><span class="gm-text"><span>Sanshuden (Empfangshalle)</span></span></li>
+<li><span aria-hidden="true" class="gm-key">5</span><span class="gm-text"><span>Meiji-Jingu-Museum</span></span></li>
+<li><span aria-hidden="true" class="gm-key">6</span><span class="gm-text"><span>Innerer Garten (Gyoen)</span></span></li>
+<li><span aria-hidden="true" class="gm-key">7</span><span class="gm-text"><a href="#kiyomasas-well">Kiyomasa-Brunnen</a></span></li>
+<li><span aria-hidden="true" class="gm-key">8</span><span class="gm-text"><span>Südteich (Minami-ike)</span></span></li>
+<li><span aria-hidden="true" class="gm-key">9</span><span class="gm-text"><span>Nordteich (Kita-ike)</span></span></li>
+</ul>
+<p>Der südliche Weg ist der kürzeste Zugang von den Bahnhöfen Harajuku und Meiji-jingumae.</p>
+<h3 id="kiyomasas-well">Kiyomasa-Brunnen</h3>
+<p>Im Inneren Garten des Meiji Jingu liegt der Kiyomasa-Brunnen, der als Ort für Glück in der Liebe bekannt ist.</p>
+</div>
+<div class="photo-block portrait">
+<img alt="Ein Torii, zwischen den Zweigen erspäht" decoding="async" height="1200" loading="lazy" src="../../assets/meiji-branch.jpg" width="675"/>
+<p class="photo-block-caption">Hinter einem weit ausladenden Ast erscheint in der Ferne klein ein Torii am Weg zum Schrein.</p>
+</div>
+<div class="photo-block landscape">
+<img alt="Der Platz vor der Haupthalle mit den Meoto Kusu" decoding="async" height="675" loading="lazy" src="../../assets/meiji-plaza.jpg" width="1200"/>
+<p class="photo-block-caption">Hinter dem Tor Minami-shinmon kommt die Haupthalle in Sicht – hier an den Meoto Kusu (Ehepaar-Kampferbäumen) vorbei gesehen, über den offensten Platz des Geländes.</p>
+</div>
+<div class="photo-block landscape">
+<img alt="Schreingebäude, an einem mächtigen Baumstamm vorbei gesehen" decoding="async" height="675" loading="lazy" src="../../assets/meiji-annex.jpg" width="1200"/>
+<p class="photo-block-caption">Schreingebäude, an einem mächtigen Baumstamm vorbei gesehen, im Vordergrund eine barrierefreie Rampe, dahinter steigt der Wald auf.</p>
+</div>
+<div class="section">
+<span class="section-label">Visiting Tips</span>
+<h2 class="section-title">Tipps für den Besuch</h2>
+<p>Zum Neujahrsbesuch (Hatsumode) kommen jedes Jahr sehr viele Menschen in den Meiji Jingu. Obwohl er mitten in der Stadt liegt, umgibt ihn ein schützender Wald – nur einen Schritt weg vom Trubel in Harajuku und Shibuya wird es vollkommen still. An Wochenenden sieht man oft einen Shinto-Hochzeitszug das Gelände überqueren.</p>
+<p>Der Weg zur Haupthalle dauert je Richtung etwa 10 Minuten; für den Inneren Garten (Kiyomasa-Brunnen) wird ein eigener Eintritt verlangt.</p>
+</div>
+<div class="photo-block portrait">
+<img alt="Die Meoto Kusu, ein verbundenes Paar von Kampferbäumen" decoding="async" height="1200" loading="lazy" src="../../assets/meiji-meotokusu.jpg" width="972"/>
+<p class="photo-block-caption">Die Meoto Kusu, zwei durch ein heiliges Shimenawa-Seil verbundene Kampferbäume – beliebt als Sinnbild der Verbundenheit von Eheleuten.</p>
+</div>
+<div class="section">
+<span class="section-label">Forest</span>
+<h2 class="section-title" id="planted-forest">Ein von Menschen gepflanzter Wald</h2>
+<p>Der Wald wurde von Menschen geplant und gepflanzt, und er hat heute weniger Bäume als damals, als er neu war. Gerade so wurde er zu einem Wald: Nach fast einem Jahrhundert natürlicher Ausdünnung ist jeder verbliebene Baum groß geworden.</p>
+<p><span>Bei seiner Anlage hatte der Wald </span><strong>365 Arten und etwa 120.000 Bäume</strong><span>. Eine Untersuchung zum 100-jährigen Bestehen des Schreins (Bericht 2013 veröffentlicht) zählte </span><strong>234 Arten und etwa 36.000 Bäume</strong><span>. Dieselbe Untersuchung erfasste rund 3.000 Arten von Lebewesen, darunter neu entdeckte und gefährdete.</span></p>
+<p>Heute ist er von einem natürlichen Wald kaum zu unterscheiden, ein herausragendes Beispiel für Wald in der Stadt, bekannt als Yoyogi-Wald. Das Gelände umfasst etwa 700.000 Quadratmeter.</p>
+<p>Die meisten Bäume, etwa 100.000, wurden aus ganz Japan gestiftet. Jugendverbände leisteten insgesamt 110.000 Personentage freiwilliger Arbeit, pflanzten Bäume und legten die Wege an.</p>
+<p>Den Plan entwarfen Forstfachleute, darunter Seiroku Honda, Takanori Hongo und Keiji Uehara. Sie sahen in der Taisho-Zeit, wie in Tokio die großen alten Bäume abstarben, und dachten hundert Jahre voraus: Der Wald sollte vor allem aus immergrünen Laubbäumen wie Shii, Kashi (immergrünen Eichen) und Kampferbäumen bestehen. Das ist der „ewige Wald“.</p>
+<p>Bei den Luftangriffen im April 1945 brannten die meisten Schreingebäude nieder. Der Wald dagegen wurde zu einem Zufluchtsort und nahm keinen größeren Schaden.</p>
+</div>
+<div class="photo-block landscape">
+<img alt="Das Kronendach des Waldes im Meiji Jingu" decoding="async" height="675" loading="lazy" src="../../assets/meiji-canopy.jpg" width="1200"/>
+<p class="photo-block-caption">Das Kronendach eines in einem Jahrhundert gewachsenen Waldes filtert das Licht ganz anders als in der Stadt ringsum.</p>
+</div>
+<div class="photo-block landscape">
+<img alt="Blick durch die Bäume am Weg zum Schrein nach oben" decoding="async" height="675" loading="lazy" src="../../assets/meiji-treetops.jpg" width="1200"/>
+<p class="photo-block-caption">Ein Blick senkrecht nach oben durch die Bäume am Weg zum Schrein; durch die Lücken im Kronendach fällt Licht.</p>
+</div>
+<div class="section">
+<span class="section-label">Background</span>
+<h2 class="section-title">Kultureller Hintergrund</h2>
+<p>Der Meiji Jingu ist ein prägendes Beispiel für den modernen Schrein als „heiligen Wald in der Stadt“. Da er einen Kaiser der Neuzeit verehrt, unterscheidet sich sein Ursprung von Schreinen wie dem Ise Jingu, die Gottheiten der alten Mythen verehren – er ist gewissermaßen ein Jingu, der die Meiji-Zeit selbst verkörpert.</p>
+</div>
+<div class="photo-block landscape">
+<img alt="Dem Schrein gestiftete Sakefässer" decoding="async" height="675" loading="lazy" src="../../assets/meiji-barrels.jpg" width="1200"/>
+<p class="photo-block-caption">Von Brauereien aus ganz Japan gestiftete Sakefässer, am Weg zum Schrein gestapelt – ein Anblick, der den Meiji Jingu auszeichnet.</p>
+</div>
+<div class="photo-block landscape">
+<img alt="Ein Gebäude, vermutlich die Empfangshalle Sanshuden" decoding="async" height="675" loading="lazy" src="../../assets/meiji-sanshuden.jpg" width="1200"/>
+<p class="photo-block-caption">Ein Gebäude, vermutlich die Empfangshalle Sanshuden, mit dem Schreinbanner an einem Mast über einem gepflegten Vorplatz.</p>
+</div>
+<div class="section">
+<span class="section-label">Gaien</span>
+<h2 class="section-title" id="naien-and-gaien">Naien und Gaien: der Schrein und sein äußerer Garten</h2>
+<p><span>Der Meiji Jingu besteht aus zwei Orten: dem </span><strong>Naien</strong><span>, dem inneren Bezirk mit der Haupthalle und dem Wald (alles oben Beschriebene), und dem </span><strong>Gaien</strong><span>, dem äußeren Garten, der an anderer Stelle liegt.</span></p>
+<p>Der Gaien wurde auf dem Gelände des früheren Exerzierplatzes Aoyama angelegt, mit gestifteten Mitteln und Bäumen aus ganz Japan und der Arbeit der Jugendverbände. Im Oktober 1926 wurde er dem Meiji Jingu übergeben.</p>
+<p>In seiner Mitte steht die Gedächtnis-Gemäldegalerie Seitoku. Zum Gaien gehören auch ein Leichtathletikstadion (das heutige Nationalstadion) und das Jingu-Stadion.</p>
+<p>Die Ginkgoallee führt in vier Baumreihen vom Eingang an der Aoyama-dori zum Platz vor der Gemäldegalerie, die am Ende der Allee zu sehen ist. Im Herbst färben sich die Blätter gelb.</p>
+<p><span>Der Gaien wird als eigener Ort besucht, getrennt vom Schrein. Zur Anreise siehe die </span><a href="https://www.meijijingugaien.jp/" rel="noopener noreferrer" target="_blank">offizielle Website des Meiji Jingu Gaien</a><span>.</span></p>
+</div>
+</div>
+<div class="share-row" data-share=""><span class="share-label">Diese Seite teilen</span><button class="share-btn" data-goatcounter-click="share" data-share-native="" hidden="" type="button">Teilen</button><button class="share-btn" data-done="Kopiert" data-goatcounter-click="share" data-share-copy="" type="button">Link kopieren</button><a class="share-btn" data-goatcounter-click="share" data-share-pin="" href="https://www.pinterest.com/pin/create/button/?url=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fde%2Fshrines%2Fmeiji-jingu.html&amp;media=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fassets%2Fog%2Fmeiji-jingu.jpg&amp;description=Meiji-Schrein%20%28Meiji%20Jingu%29%3A%20Plan%2C%20Wald%2C%20Gaien%20%E2%80%94%20Chiyo%20no%20Mori" rel="noopener noreferrer" target="_blank">Auf Pinterest speichern</a></div><div class="next-shrines">
+<div class="next-shrines-title">WOHIN ALS NÄCHSTES</div>
+<p class="next-shrines-lead">Ein sehenswerter Schrein, den man am selben Tag besuchen kann, und ein Jingu, für den man einen halben Tag braucht.</p>
+<div class="next-shrine-grid">
+<a class="next-shrine-card" href="kanda-myojin.html">
+<span class="next-shrine-set">UNSERE AUSWAHL</span>
+<span class="next-shrine-name">Kanda Myojin</span>
+<span class="next-shrine-en">Kanda Myojin</span>
+<p class="next-shrine-why">Der Schutzschrein des alten Edo, vom Shogunat verehrt. Neben zwei alten Kami wird hier Taira no Masakado verehrt – und heute kommen Besucher, die für Erfolg in Technik und Geschäft beten.</p>
+</a>
+<a class="next-shrine-card" data-goatcounter-click="lv-up" href="../../shrines/kashima-jingu.html">
+<span class="next-shrine-set">JINGU</span>
+<span class="next-shrine-name">Kashima Jingu</span>
+<span class="next-shrine-en">Kashima Jingu</span>
+<p class="next-shrine-why">Ebenfalls ein Jingu – neben Meiji und Katori einer von nur drei Schreinen nahe Tokio auf dieser Karte, die diesen Titel tragen. Halbtagesausflug.</p>
+</a>
+</div>
+<a class="next-shrine-card" href="../areas/tokyo.html" style="margin-top:14px">
+<span class="next-shrine-set">DIE STADT</span>
+<span class="next-shrine-name">Schreine in Tokio</span>
+<span class="next-shrine-en">Shrines in Tokyo</span>
+<p class="next-shrine-why">Die drei Schreine der Stadt und ein Tagesausflug eine Stunde nach Süden.</p>
+</a>
+<div class="shrine-links">
+<a class="shrine-link gmaps" href="https://www.google.com/maps/search/明治神宮" rel="noopener" target="_blank">📍 Karte</a>
+<a class="shrine-link official" href="https://www.meijijingu.or.jp/" rel="noopener" target="_blank">🌐 Offizielle Website</a>
+<a class="shrine-link wiki" href="https://ja.wikipedia.org/wiki/明治神宮" rel="noopener" target="_blank">📖 Wiki</a>
+</div>
+</div>
+<div class="page-footer">
+<div>Chiyo no Mori — Schreine Japans</div>
+<div class="footer-privacy" style="margin-top:8px;">Keine Cookies. Nur anonyme Besuchszählung. <a href="../privacy.html" style="color:var(--tan-text-2);text-decoration:underline;">Datenschutz</a></div></div>
+<script>
+(function(){
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var items = document.querySelectorAll('.section, .photo-block');
+  if (reduced || !('IntersectionObserver' in window)) {
+    items.forEach(function(el){ el.classList.add('revealed'); });
+    return;
+  }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if (entry.isIntersecting) { entry.target.classList.add('revealed'); io.unobserve(entry.target); }
+    });
+  }, { threshold: 0.15, rootMargin: '0px 0px -60px 0px' });
+  items.forEach(function(el){ io.observe(el); });
+})();
+
+// 言語切替（本人指定・2026-09-09）：地図と同じJA/EN切替をこのページにも導入。
+// data-en属性を持つ要素だけを対象に、初回切替時に元のテキスト（日本語）を
+// キャッシュしてから入れ替える。alt属性はdata-alt-enで別途対応。
+(function(){
+  function applyLang(lang){
+    document.querySelectorAll('[data-en]').forEach(function(el){
+      if (el.dataset.jaCache === undefined) el.dataset.jaCache = el.textContent;
+      el.textContent = lang === 'en' ? el.getAttribute('data-en') : el.dataset.jaCache;
+    });
+    document.querySelectorAll('img[data-alt-en]').forEach(function(el){
+      if (el.dataset.altJaCache === undefined) el.dataset.altJaCache = el.getAttribute('alt') || '';
+      el.setAttribute('alt', lang === 'en' ? el.getAttribute('data-alt-en') : el.dataset.altJaCache);
+    });
+    document.querySelectorAll('.lang-btn').forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-lang') === lang);
+    });
+  }
+  var toggle = document.getElementById('lang-toggle');
+  if (toggle) {
+    toggle.addEventListener('click', function(e){
+      var btn = e.target.closest('.lang-btn');
+      if (btn) {
+        applyLang(btn.getAttribute('data-lang'));
+        try { localStorage.setItem('siteLang', btn.getAttribute('data-lang')); } catch(err){}
+      }
+    });
+  }
+  // 本人指摘（2026-09-19）：ENで切り替えても別ページに移動すると日本語に戻る不具合。
+  // localStorageに保存した言語選択を、ページを開いた時点で復元する
+  try {
+  } catch(err){}
+})();
+</script>
+<script async="" data-goatcounter="https://chiyonomori.goatcounter.com/count" src="//gc.zgo.at/count.js"></script><script>
+(function(){
+  var root = document.querySelector('[data-share]'); if (!root) return;
+  var canon = document.querySelector('link[rel="canonical"]');
+  var url = canon ? canon.href : location.href, title = document.title;
+  var nat = root.querySelector('[data-share-native]');
+  if (nat && navigator.share) {
+    nat.hidden = false;
+    nat.addEventListener('click', function(){ navigator.share({ title: title, url: url }).catch(function(){}); });
+  }
+  var cp = root.querySelector('[data-share-copy]');
+  if (cp) cp.addEventListener('click', function(){
+    var label = cp.textContent, done = cp.getAttribute('data-done');
+    function ok(){ cp.textContent = done; setTimeout(function(){ cp.textContent = label; }, 1500); }
+    function fallback(){
+      var t = document.createElement('textarea'); t.value = url; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(t); ok();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, fallback); else fallback();
+  });
+})();
+</script>
+</body>
+</html>
