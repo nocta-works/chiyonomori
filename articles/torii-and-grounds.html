@@ -181,12 +181,9 @@
   .article-nav-label { display: block; font-size: 10px; letter-spacing: 0.12em; color: var(--gold); opacity: 0.75; margin-bottom: 6px; }
 
   .page-footer { text-align: center; padding: 56px 24px 44px; margin-top: 20px; font-size: 11px; color: var(--border-4); }
-  .footer-support { margin-top: 8px; }
   /* 依頼💰収益-8 C（2026-10-19）：フッターの「支援する理由の1文」とプライバシーの行が`.page-footer`の色（#6a5030・約2.5:1）で読めなかった。
      #a89c78（約6.8:1）に。リンクは明るい色（#c9b98a・約9.5:1）＋下線で、文と見分ける。サイト名の行は控えめなまま */
-  .footer-support, .footer-privacy { color: #a89c78; }
-  .footer-support a { color: var(--tan-text-2); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: rgba(201,185,138,0.55); }
-  .footer-support a:hover { color: var(--gold); }
+  .footer-privacy { color: #a89c78; }
   .tip-glyph { width: 1.1em; height: 1.1em; vertical-align: -0.15em; margin-right: 0.15em; }
 
   @media (max-width: 600px) {
@@ -262,6 +259,13 @@
     border: 1px solid var(--border-4); background: transparent; color: var(--tan-text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
   .share-btn:hover, .share-btn:focus-visible { border-color: var(--gold); color: var(--gold); outline: none; }
   .share-btn[hidden] { display: none; }
+  /* 💰収益-9：共有の行の直後の「理由の文＋Ko-fiのボタン」。形・大きさは共有ボタンと同じ。文字色は金（塗りつぶしにしない）。スマホは高さ44px以上 */
+  .kofi-row { max-width: 860px; margin: 14px auto 0; padding: 0 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+  .kofi-reason { flex: 1 1 260px; margin: 0; font-size: 13px; line-height: 1.7; color: var(--tan-text); }
+  .kofi-row .kofi-btn { color: var(--gold); border-color: rgba(245,208,138,0.55); font-size: 12.5px; }
+  .kofi-row .kofi-btn:hover, .kofi-row .kofi-btn:focus-visible { border-color: var(--gold); background: rgba(245,208,138,0.08); }
+  .kofi-row .tip-glyph { width: 1.1em; height: 1.1em; margin-right: 0.45em; flex-shrink: 0; }
+  @media (max-width: 640px), (pointer: coarse) { .kofi-row .kofi-btn { min-height: 44px; box-sizing: border-box; } }   /* スマホは縦も横も（横向きは幅が640pxを超えるので、タッチの端末でも） */
 </style></head>
 <body>
 <a class="back-link" href="../map.html#mock-app" id="back-link">← Back to map</a>
@@ -300,7 +304,7 @@
 <div class="diagram-compare diagram-compare-torii">
 <div class="diagram-compare-col">
 <div class="diagram-torii-frame">
-<img alt="Shinmei-style torii" class="diagram-illust" src="../assets/illustrations/12-torii-shinmei.png"/>
+<img alt="Shinmei-style torii" class="diagram-illust" height="800" src="../assets/illustrations/12-torii-shinmei.png" width="800"/>
 <svg class="torii-marker-svg" viewbox="0 0 1254 1254">
 <g class="torii-marker"><circle cx="1000" cy="170" r="56"></circle><text x="1000" y="192">1</text></g>
 <g class="torii-marker"><circle cx="700" cy="390" r="56"></circle><text x="700" y="412">3</text></g>
@@ -312,7 +316,7 @@
 <div class="diagram-compare-divider"></div>
 <div class="diagram-compare-col">
 <div class="diagram-torii-frame">
-<img alt="Myojin-style torii" class="diagram-illust" src="../assets/illustrations/01-torii-myojin.svg"/>
+<img alt="Myojin-style torii" class="diagram-illust" decoding="async" height="800" loading="lazy" src="../assets/illustrations/01-torii-myojin.svg" width="800"/>
 <svg class="torii-marker-svg" viewbox="0 0 1254 1254">
 <g class="torii-marker"><circle cx="1022" cy="334" r="56"></circle><text x="1022" y="356">1</text></g>
 <g class="torii-marker"><circle cx="934" cy="425" r="56"></circle><text x="934" y="447">2</text></g>
@@ -338,18 +342,18 @@
 <thead><tr><th><span>Type</span></th><th><span>How to recognise it</span></th><th><span>Named after (on the map)</span></th><th><span>Photo</span></th></tr></thead>
 <tbody>
 <tr><td><span>Shinmei torii</span></td><td><span class="cell-label">How to recognise it</span><span>Just pillars, a top lintel (kasagi) and a tie beam (nuki): the plainest form.</span></td><td><span class="cell-label">Named after / example</span><span>(the name of the family)</span></td><td class="type-photo-cell"></td></tr>
-<tr><td><span>Ise torii</span></td><td><span class="cell-label">How to recognise it</span><span>A Shinmei type whose kasagi has its upper surface cut at an angle, so its cross-section is a pentagon or similar.</span></td><td><span class="cell-label">Named after / example</span><a href="../shrines/ise-jingu.html">Ise Jingu</a></td><td class="type-photo-cell"><figure class="type-photo"><img alt="An Ise-style torii (Ise Jingu), seen against the light: no second beam under the top lintel" height="371" loading="lazy" src="../assets/torii-type-ise.jpg" width="720"/></figure></td></tr>
-<tr><td><span>Kashima torii</span></td><td><span class="cell-label">How to recognise it</span><span>A Shinmei type in which the lower beam (nuki) runs through the pillars, sticks out on both sides and is fixed with wedges.</span></td><td><span class="cell-label">Named after / example</span><a href="../shrines/kashima-jingu.html">Kashima Jingu</a></td><td class="type-photo-cell"><figure class="type-photo"><img alt="A Kashima-style torii at Kashima Jingu: the tie beam runs through the pillars" height="440" loading="lazy" src="../assets/torii-type-kashima.jpg" width="720"/></figure></td></tr>
+<tr><td><span>Ise torii</span></td><td><span class="cell-label">How to recognise it</span><span>A Shinmei type whose kasagi has its upper surface cut at an angle, so its cross-section is a pentagon or similar.</span></td><td><span class="cell-label">Named after / example</span><a href="../shrines/ise-jingu.html">Ise Jingu</a></td><td class="type-photo-cell"><figure class="type-photo"><img alt="An Ise-style torii (Ise Jingu), seen against the light: no second beam under the top lintel" decoding="async" height="371" loading="lazy" src="../assets/torii-type-ise.jpg" width="720"/></figure></td></tr>
+<tr><td><span>Kashima torii</span></td><td><span class="cell-label">How to recognise it</span><span>A Shinmei type in which the lower beam (nuki) runs through the pillars, sticks out on both sides and is fixed with wedges.</span></td><td><span class="cell-label">Named after / example</span><a href="../shrines/kashima-jingu.html">Kashima Jingu</a></td><td class="type-photo-cell"><figure class="type-photo"><img alt="A Kashima-style torii at Kashima Jingu: the tie beam runs through the pillars" decoding="async" height="440" loading="lazy" src="../assets/torii-type-kashima.jpg" width="720"/></figure></td></tr>
 </tbody>
 </table></div>
 <p class="type-family">Myojin family</p>
 <div class="table-wrap"><table class="article-table stack-table types-table">
 <thead><tr><th><span>Type</span></th><th><span>How to recognise it</span></th><th><span>Named after (on the map)</span></th><th><span>Photo</span></th></tr></thead>
 <tbody data-region="kanto-tokai">
-<tr><td><span>Myojin torii</span></td><td><span class="cell-label">How to recognise it</span><span>A shimagi below the kasagi, whose ends curve upward. The most common type today; it spread from the Middle Ages onward.</span></td><td><span class="cell-label">Named after / example</span><span>(the name of the family)</span></td><td class="type-photo-cell"><figure class="type-photo"><img alt="The great torii of Meiji Jingu, a wooden Myojin torii: a shimagi under the kasagi, whose ends curve upward" height="465" loading="lazy" src="../assets/torii-type-meiji.jpg" width="720"/></figure></td></tr>
+<tr><td><span>Myojin torii</span></td><td><span class="cell-label">How to recognise it</span><span>A shimagi below the kasagi, whose ends curve upward. The most common type today; it spread from the Middle Ages onward.</span></td><td><span class="cell-label">Named after / example</span><span>(the name of the family)</span></td><td class="type-photo-cell"><figure class="type-photo"><img alt="The great torii of Meiji Jingu, a wooden Myojin torii: a shimagi under the kasagi, whose ends curve upward" decoding="async" height="465" loading="lazy" src="../assets/torii-type-meiji.jpg" width="720"/></figure></td></tr>
 <tr><td><span>Kasuga torii</span></td><td><span class="cell-label">How to recognise it</span><span>Kasagi and shimagi are horizontal, with no upward curve. Often vermilion.</span></td><td><span class="cell-label">Named after / example</span><a href="../map.html?shrine=奈良|春日大社#mock-app">Kasuga Taisha</a></td><td class="type-photo-cell"></td></tr>
-<tr><td><span>Inari torii</span></td><td><span class="cell-label">How to recognise it</span><span>A round seat (daiwa) at the top of each pillar. Often vermilion.</span></td><td><span class="cell-label">Named after / example</span><span>Common at Inari shrines (on this map: </span><a href="../map.html?shrine=京都|伏見稲荷大社#mock-app">Fushimi Inari Taisha</a><span>)</span></td><td class="type-photo-cell"><figure class="type-photo"><img alt="An Inari-style torii at Shirasasa Inari Jinja: round seats (daiwa) at the top of the pillars" height="464" loading="lazy" src="../assets/torii-type-inari.jpg" width="720"/></figure></td></tr>
-<tr><td><span>Sanno torii</span></td><td><span class="cell-label">How to recognise it</span><span>A triangular, roof-shaped gable (a gassho gable) sits on top of the kasagi.</span></td><td><span class="cell-label">Named after / example</span><a href="../map.html?shrine=滋賀|日吉大社#mock-app">Hiyoshi Taisha</a><span> (Shiga); in Tokyo, </span><a href="../shrines/hie-jinja.html">Hie Jinja</a></td><td class="type-photo-cell"><figure class="type-photo"><img alt="A Sanno-style torii at Hie Jinja: a triangular gable on top of the kasagi" height="405" loading="lazy" src="../assets/torii-type-sanno.jpg" width="720"/></figure></td></tr>
+<tr><td><span>Inari torii</span></td><td><span class="cell-label">How to recognise it</span><span>A round seat (daiwa) at the top of each pillar. Often vermilion.</span></td><td><span class="cell-label">Named after / example</span><span>Common at Inari shrines (on this map: </span><a href="../map.html?shrine=京都|伏見稲荷大社#mock-app">Fushimi Inari Taisha</a><span>)</span></td><td class="type-photo-cell"><figure class="type-photo"><img alt="An Inari-style torii at Shirasasa Inari Jinja: round seats (daiwa) at the top of the pillars" decoding="async" height="464" loading="lazy" src="../assets/torii-type-inari.jpg" width="720"/></figure></td></tr>
+<tr><td><span>Sanno torii</span></td><td><span class="cell-label">How to recognise it</span><span>A triangular, roof-shaped gable (a gassho gable) sits on top of the kasagi.</span></td><td><span class="cell-label">Named after / example</span><a href="../map.html?shrine=滋賀|日吉大社#mock-app">Hiyoshi Taisha</a><span> (Shiga); in Tokyo, </span><a href="../shrines/hie-jinja.html">Hie Jinja</a></td><td class="type-photo-cell"><figure class="type-photo"><img alt="A Sanno-style torii at Hie Jinja: a triangular gable on top of the kasagi" decoding="async" height="405" loading="lazy" src="../assets/torii-type-sanno.jpg" width="720"/></figure></td></tr>
 <tr><td><span>Ryobu torii</span></td><td><span class="cell-label">How to recognise it</span><span>Supporting posts (hikae-bashira) stand in front of and behind the pillars, joined to them by tie beams.</span></td><td><span class="cell-label">Named after / example</span><a href="../map.html?shrine=広島|厳島神社#mock-app">Itsukushima Jinja</a><span> (the great torii in the sea)</span></td><td class="type-photo-cell"></td></tr>
 </tbody>
 </table></div>
@@ -414,31 +418,31 @@
 <p class="diagram-title">A route through the grounds</p>
 <div class="diagram-route">
 <div class="diagram-route-node">
-<img alt="Torii gate" class="diagram-illust-route" src="../assets/illustrations/01-torii.png"/>
+<img alt="Torii gate" class="diagram-illust-route" decoding="async" height="800" loading="lazy" src="../assets/illustrations/01-torii.png" width="800"/>
 <span class="diagram-illust-label">First torii</span>
 </div>
 <span class="diagram-path-arrow">→</span>
 <div class="diagram-route-node">
-<img alt="Purification fountain (temizuya)" class="diagram-illust-route" src="../assets/illustrations/03-temizuya.png"/>
+<img alt="Purification fountain (temizuya)" class="diagram-illust-route" decoding="async" height="800" loading="lazy" src="../assets/illustrations/03-temizuya.png" width="800"/>
 <span class="diagram-illust-label">Temizuya (purification)</span>
 </div>
 <span class="diagram-path-arrow">→</span>
 <div class="diagram-route-node diagram-route-node-pair">
 <div class="diagram-route-komainu-pair">
-<img alt="Guardian lion-dog (komainu)" class="diagram-illust-route diagram-illust-flip" src="../assets/illustrations/04-komainu.png"/>
-<img alt="Guardian lion-dog (komainu)" class="diagram-illust-route" src="../assets/illustrations/04-komainu.png"/>
+<img alt="Guardian lion-dog (komainu)" class="diagram-illust-route diagram-illust-flip" decoding="async" height="800" loading="lazy" src="../assets/illustrations/04-komainu.png" width="800"/>
+<img alt="Guardian lion-dog (komainu)" class="diagram-illust-route" decoding="async" height="800" loading="lazy" src="../assets/illustrations/04-komainu.png" width="800"/>
 </div>
 <span class="diagram-illust-label">Komainu guardians</span>
 </div>
 <span class="diagram-path-arrow">→</span>
 <div class="diagram-route-node">
-<img alt="Hall of worship (haiden)" class="diagram-illust-route" src="../assets/illustrations/05-haiden.png"/>
+<img alt="Hall of worship (haiden)" class="diagram-illust-route" decoding="async" height="800" loading="lazy" src="../assets/illustrations/05-haiden.png" width="800"/>
 <span class="diagram-illust-label">Haiden (worship hall)</span>
 </div>
 <div class="diagram-route-limitline" title="Visitors go no further than this"></div>
 <span class="diagram-path-arrow">→</span>
 <div class="diagram-route-node">
-<img alt="Main sanctuary (honden)" class="diagram-illust-route" src="../assets/illustrations/06-honden.png"/>
+<img alt="Main sanctuary (honden)" class="diagram-illust-route" decoding="async" height="800" loading="lazy" src="../assets/illustrations/06-honden.png" width="800"/>
 <span class="diagram-illust-label">Honden (main hall) — off-limits</span>
 </div>
 </div>
@@ -447,16 +451,12 @@
 </div>
 <p class="article-deeper"><a href="beyond-the-basics.html">Go deeper: Beyond the basics →</a></p>
 </div>
-<div class="share-row" data-share=""><span class="share-label">Share this page</span><button class="share-btn" data-goatcounter-click="share" data-share-native="" hidden="" type="button">Share</button><button class="share-btn" data-done="Copied" data-goatcounter-click="share" data-share-copy="" type="button">Copy link</button><a class="share-btn" data-goatcounter-click="share" data-share-pin="" href="https://www.pinterest.com/pin/create/button/?url=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Farticles%2Ftorii-and-grounds.html&amp;media=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fassets%2Fog%2Ftorii-and-grounds.jpg&amp;description=Torii%20Gate%20Types%3A%20Shinmei%2C%20Myojin%20and%20Six%20More%20%E2%80%94%20Chiyo%20no%20Mori" rel="noopener noreferrer" target="_blank">Save to Pinterest</a></div><div class="article-nav">
+<div class="share-row" data-share=""><span class="share-label">Share this page</span><button class="share-btn" data-goatcounter-click="share" data-share-native="" hidden="" type="button">Share</button><button class="share-btn" data-done="Copied" data-goatcounter-click="share" data-share-copy="" type="button">Copy link</button><a class="share-btn" data-goatcounter-click="share" data-share-pin="" href="https://www.pinterest.com/pin/create/button/?url=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Farticles%2Ftorii-and-grounds.html&amp;media=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fassets%2Fog%2Ftorii-and-grounds.jpg&amp;description=Torii%20Gate%20Types%3A%20Shinmei%2C%20Myojin%20and%20Six%20More%20%E2%80%94%20Chiyo%20no%20Mori" rel="noopener noreferrer" target="_blank">Save to Pinterest</a></div><div class="kofi-row"><p class="kofi-reason">Chiyo no Mori is independent and ad-free. If this page helped you plan your visit, you can leave a small tip.</p><a class="share-btn kofi-btn" data-goatcounter-click="kofi-share" href="https://ko-fi.com/chiyonomori" rel="noopener noreferrer" target="_blank"><svg aria-hidden="true" class="tip-glyph" fill="none" stroke="currentColor" stroke-linecap="round" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M2 5.6 Q12 7.92 22 5.6" stroke-width="2"></path><path d="M3.9 9.74 H20.1" stroke-width="1.9"></path><path d="M6.16 7.3 L5.5 18.5" stroke-width="2.3"></path><path d="M17.84 7.3 L18.5 18.5" stroke-width="2.3"></path></svg>Leave a tip on Ko-fi ↗</a></div><div class="article-nav">
 <a class="article-nav-prev" href="how-to-visit.html"><span class="article-nav-label">← Previous article</span><span>How to worship, and what a shrine gives</span></a>
 <a class="article-nav-next" href="kami-and-classification.html"><span class="article-nav-label">Next article →</span><span>The gods and the map's classifications</span></a>
 </div>
 <div class="page-footer">
 <div>Chiyo no Mori — Shrines of Japan</div>
-<div class="footer-support">
-<span>Chiyo no Mori is independent and ad-free. If this guide helped you plan your visit,</span>
-<a data-goatcounter-click="kofi" href="https://ko-fi.com/chiyonomori" rel="noopener noreferrer" target="_blank"><svg aria-hidden="true" class="tip-glyph" fill="none" stroke="currentColor" stroke-linecap="round" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M2 5.6 Q12 7.92 22 5.6" stroke-width="2"></path><path d="M3.9 9.74 H20.1" stroke-width="1.9"></path><path d="M6.16 7.3 L5.5 18.5" stroke-width="2.3"></path><path d="M17.84 7.3 L18.5 18.5" stroke-width="2.3"></path></svg><span>leave a small tip ↗</span></a>
-</div>
 <div class="footer-privacy" style="margin-top:8px;">No cookies. Anonymous visit counts only. <a href="../privacy.html" style="color:var(--tan-text-2);text-decoration:underline;">Privacy</a></div></div>
 <script>
 (function(){

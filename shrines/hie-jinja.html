@@ -136,12 +136,9 @@
   .next-shrine-why { font-size: 12px; line-height: 1.85; color: var(--tan-text); opacity: 0.72; margin: 12px 0 0; }
   .next-shrines .shrine-links { margin: 34px auto 0; }
   .page-footer { text-align: center; padding: 40px; font-size: 11px; color: var(--border-4); }
-  .footer-support { margin-top: 8px; }
   /* 依頼💰収益-8 C（2026-10-19）：フッターの「支援する理由の1文」とプライバシーの行が`.page-footer`の色（#6a5030・約2.5:1）で読めなかった。
      #a89c78（約6.8:1）に。リンクは明るい色（#c9b98a・約9.5:1）＋下線で、文と見分ける。サイト名の行は控えめなまま */
-  .footer-support, .footer-privacy { color: #a89c78; }
-  .footer-support a { color: var(--tan-text-2); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: rgba(201,185,138,0.55); }
-  .footer-support a:hover { color: var(--gold); }
+  .footer-privacy { color: #a89c78; }
   .tip-glyph { width: 1.1em; height: 1.1em; vertical-align: -0.15em; margin-right: 0.15em; }
 
   @media (prefers-reduced-motion: reduce) {
@@ -156,12 +153,19 @@
     border: 1px solid var(--border-4); background: transparent; color: var(--tan-text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
   .share-btn:hover, .share-btn:focus-visible { border-color: var(--gold); color: var(--gold); outline: none; }
   .share-btn[hidden] { display: none; }
+  /* 💰収益-9：共有の行の直後の「理由の文＋Ko-fiのボタン」。形・大きさは共有ボタンと同じ。文字色は金（塗りつぶしにしない）。スマホは高さ44px以上 */
+  .kofi-row { max-width: 860px; margin: 14px auto 0; padding: 0 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+  .kofi-reason { flex: 1 1 260px; margin: 0; font-size: 13px; line-height: 1.7; color: var(--tan-text); }
+  .kofi-row .kofi-btn { color: var(--gold); border-color: rgba(245,208,138,0.55); font-size: 12.5px; }
+  .kofi-row .kofi-btn:hover, .kofi-row .kofi-btn:focus-visible { border-color: var(--gold); background: rgba(245,208,138,0.08); }
+  .kofi-row .tip-glyph { width: 1.1em; height: 1.1em; margin-right: 0.45em; flex-shrink: 0; }
+  @media (max-width: 640px), (pointer: coarse) { .kofi-row .kofi-btn { min-height: 44px; box-sizing: border-box; } }   /* スマホは縦も横も（横向きは幅が640pxを超えるので、タッチの端末でも） */
 </style></head>
 <body>
 <a class="back-link" href="../map.html#mock-app">← Back to map</a>
 <div class="lang-toggle"><a class="lang-btn active" data-goatcounter-click="lang-en" href="https://nocta-works.github.io/chiyonomori/shrines/hie-jinja.html">EN</a><a class="lang-btn" data-goatcounter-click="lang-ja" href="https://nocta-works.github.io/chiyonomori/ja/shrines/hie-jinja.html">日本語</a></div>
 <div class="shrine-hero">
-<img alt="Sanno Otokozaka and the escalator" src="../assets/hie-escalator.jpg"/>
+<img alt="Sanno Otokozaka and the escalator" fetchpriority="high" height="900" src="../assets/hie-escalator.jpg" width="1600"/>
 <div class="shrine-hero-overlay"></div>
 <div class="shrine-hero-content">
 <span class="shrine-badge">Notable shrine</span>
@@ -191,18 +195,18 @@
 <p>Guardian shrine of Edo Castle, now the Imperial Palace. It is said to have begun when the Edo clan enshrined a Sanno shrine here. In 1478 Ota Dokan brought the deity of the Kawagoe Sanno shrine into Edo Castle, and it became the guardian shrine inside the castle for the Tokugawa family. Formerly ranked a Kanpei Taisha (imperial shrine of the first rank). Named a provisional imperial-envoy shrine in 1868.</p>
 </div>
 <div class="photo-block landscape">
-<img alt='The "Sanno Hie Jinja" stone monument beside the road' src="../assets/hie-marker.jpg"/>
+<img alt='The "Sanno Hie Jinja" stone monument beside the road' decoding="async" height="675" loading="lazy" src="../assets/hie-marker.jpg" width="1200"/>
 <p class="photo-block-caption">A stone monument reading "Sanno Hie Jinja" stands beside the road, with a stone lantern.</p>
 </div>
 <div class="photo-block landscape">
-<img alt="The gable of the Sanno torii" src="../assets/hie-sanno-torii.jpg"/>
+<img alt="The gable of the Sanno torii" decoding="async" height="675" loading="lazy" src="../assets/hie-sanno-torii.jpg" width="1200"/>
 </div>
 <div class="photo-block landscape">
-<img alt="Sanno Otokozaka and the escalator" src="../assets/hie-escalator.jpg"/>
+<img alt="Sanno Otokozaka and the escalator" decoding="async" height="900" loading="lazy" src="../assets/hie-escalator.jpg" width="1600"/>
 <p class="photo-block-caption">Sanno Otokozaka. An escalator runs beside the stone steps.</p>
 </div>
 <div class="photo-block landscape">
-<img alt="Torii below the stone steps of the main approach" src="../assets/hie-sandou-torii.jpg"/>
+<img alt="Torii below the stone steps of the main approach" decoding="async" height="675" loading="lazy" src="../assets/hie-sandou-torii.jpg" width="1200"/>
 </div>
 <div class="section">
 <span class="section-label">Highlights</span>
@@ -217,23 +221,23 @@
 <p>Rows of vermilion torii on the Inari approach.</p>
 </div>
 <div class="photo-block landscape">
-<img alt="Romon gate" src="../assets/hie-romon.jpg"/>
+<img alt="Romon gate" decoding="async" height="675" loading="lazy" src="../assets/hie-romon.jpg" width="1200"/>
 </div>
 <div class="photo-block landscape">
-<img alt="Steps in front of the worship hall" src="../assets/hie-haiden-steps.jpg"/>
+<img alt="Steps in front of the worship hall" decoding="async" height="675" loading="lazy" src="../assets/hie-haiden-steps.jpg" width="1200"/>
 </div>
 <div class="photo-block landscape">
-<img alt="Sanno Yume Goten" src="../assets/hie-yumegoten.jpg"/>
+<img alt="Sanno Yume Goten" decoding="async" height="675" loading="lazy" src="../assets/hie-yumegoten.jpg" width="1200"/>
 <p class="photo-block-caption">A shrine building with "Sanno Yume Goten" on its plaque. High-rise buildings press close behind it.</p>
 </div>
 <div class="photo-block portrait">
-<img alt="Plaque on the torii of Sanno Inari shrine" src="../assets/hie-inari-torii.jpg"/>
+<img alt="Plaque on the torii of Sanno Inari shrine" decoding="async" height="1200" loading="lazy" src="../assets/hie-inari-torii.jpg" width="675"/>
 </div>
 <div class="photo-block landscape">
-<img alt="The square in front of the worship hall" src="../assets/hie-haiden.jpg"/>
+<img alt="The square in front of the worship hall" decoding="async" height="675" loading="lazy" src="../assets/hie-haiden.jpg" width="1200"/>
 </div>
 <div class="photo-block landscape">
-<img alt="Wisteria trellis over the corridor" src="../assets/hie-wisteria.jpg"/>
+<img alt="Wisteria trellis over the corridor" decoding="async" height="675" loading="lazy" src="../assets/hie-wisteria.jpg" width="1200"/>
 <p class="photo-block-caption">A wisteria trellis covers the corridor. Green leaves still wrap the whole passage after the flowers have gone.</p>
 </div>
 <div class="section">
@@ -242,7 +246,7 @@
 <p><span>The head shrine is Hiyoshi Taisha in Shiga, regarded as the guardian of Mount Hiei. It is a standard example of Shinto-Buddhist syncretism (→ article </span><a href="../articles/japan-and-shrines.html">Japan and its shrines</a><span>). The Sanno Matsuri is known as a Tenka Matsuri, a festival of the realm.</span></p>
 </div>
 </div>
-<div class="share-row" data-share=""><span class="share-label">Share this page</span><button class="share-btn" data-goatcounter-click="share" data-share-native="" hidden="" type="button">Share</button><button class="share-btn" data-done="Copied" data-goatcounter-click="share" data-share-copy="" type="button">Copy link</button><a class="share-btn" data-goatcounter-click="share" data-share-pin="" href="https://www.pinterest.com/pin/create/button/?url=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fshrines%2Fhie-jinja.html&amp;media=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fassets%2Fog%2Fhie-jinja.jpg&amp;description=Hie%20Shrine%20%28Hie%20Jinja%29%2C%20Tokyo%20%E2%80%94%20Chiyo%20no%20Mori" rel="noopener noreferrer" target="_blank">Save to Pinterest</a></div><div class="next-shrines">
+<div class="share-row" data-share=""><span class="share-label">Share this page</span><button class="share-btn" data-goatcounter-click="share" data-share-native="" hidden="" type="button">Share</button><button class="share-btn" data-done="Copied" data-goatcounter-click="share" data-share-copy="" type="button">Copy link</button><a class="share-btn" data-goatcounter-click="share" data-share-pin="" href="https://www.pinterest.com/pin/create/button/?url=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fshrines%2Fhie-jinja.html&amp;media=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fassets%2Fog%2Fhie-jinja.jpg&amp;description=Hie%20Shrine%20%28Hie%20Jinja%29%2C%20Tokyo%20%E2%80%94%20Chiyo%20no%20Mori" rel="noopener noreferrer" target="_blank">Save to Pinterest</a></div><div class="kofi-row"><p class="kofi-reason">Chiyo no Mori is independent and ad-free. If this page helped you plan your visit, you can leave a small tip.</p><a class="share-btn kofi-btn" data-goatcounter-click="kofi-share" href="https://ko-fi.com/chiyonomori" rel="noopener noreferrer" target="_blank"><svg aria-hidden="true" class="tip-glyph" fill="none" stroke="currentColor" stroke-linecap="round" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M2 5.6 Q12 7.92 22 5.6" stroke-width="2"></path><path d="M3.9 9.74 H20.1" stroke-width="1.9"></path><path d="M6.16 7.3 L5.5 18.5" stroke-width="2.3"></path><path d="M17.84 7.3 L18.5 18.5" stroke-width="2.3"></path></svg>Leave a tip on Ko-fi ↗</a></div><div class="next-shrines">
 <div class="next-shrines-title">Next shrine</div>
 <p class="next-shrines-lead">Another guardian of Edo: Kanda Jinja.</p>
 <div class="next-shrine-grid">
@@ -257,10 +261,6 @@
 </div>
 <div class="page-footer">
 <div>Chiyo no Mori — Shrines of Japan</div>
-<div class="footer-support">
-<span>Chiyo no Mori is independent and ad-free. If this guide helped you plan your visit,</span>
-<a data-goatcounter-click="kofi" href="https://ko-fi.com/chiyonomori" rel="noopener noreferrer" target="_blank"><svg aria-hidden="true" class="tip-glyph" fill="none" stroke="currentColor" stroke-linecap="round" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M2 5.6 Q12 7.92 22 5.6" stroke-width="2"></path><path d="M3.9 9.74 H20.1" stroke-width="1.9"></path><path d="M6.16 7.3 L5.5 18.5" stroke-width="2.3"></path><path d="M17.84 7.3 L18.5 18.5" stroke-width="2.3"></path></svg><span>leave a small tip ↗</span></a>
-</div>
 <div class="footer-privacy" style="margin-top:8px;">No cookies. Anonymous visit counts only. <a href="../privacy.html" style="color:var(--tan-text-2);text-decoration:underline;">Privacy</a></div></div>
 <script>
 (function(){

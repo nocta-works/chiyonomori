@@ -149,12 +149,9 @@
   .next-shrine-why { font-size: 12px; line-height: 1.85; color: var(--tan-text); opacity: 0.72; margin: 12px 0 0; }
   .next-shrines .shrine-links { margin: 34px auto 0; }
   .page-footer { text-align: center; padding: 40px; font-size: 11px; color: var(--border-4); }
-  .footer-support { margin-top: 8px; }
   /* 依頼💰収益-8 C（2026-10-19）：フッターの「支援する理由の1文」とプライバシーの行が`.page-footer`の色（#6a5030・約2.5:1）で読めなかった。
      #a89c78（約6.8:1）に。リンクは明るい色（#c9b98a・約9.5:1）＋下線で、文と見分ける。サイト名の行は控えめなまま */
-  .footer-support, .footer-privacy { color: #a89c78; }
-  .footer-support a { color: var(--tan-text-2); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: rgba(201,185,138,0.55); }
-  .footer-support a:hover { color: var(--gold); }
+  .footer-privacy { color: #a89c78; }
   .tip-glyph { width: 1.1em; height: 1.1em; vertical-align: -0.15em; margin-right: 0.15em; }
 
   /* 依頼CH（2026-10-29）：境内の地図（目安の図）。文字は画像に焼かず、図には番号と記号の札だけを描き、名前は下の凡例（HTML）に置く */
@@ -194,12 +191,19 @@
     border: 1px solid var(--border-4); background: transparent; color: var(--tan-text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
   .share-btn:hover, .share-btn:focus-visible { border-color: var(--gold); color: var(--gold); outline: none; }
   .share-btn[hidden] { display: none; }
+  /* 💰収益-9：共有の行の直後の「理由の文＋Ko-fiのボタン」。形・大きさは共有ボタンと同じ。文字色は金（塗りつぶしにしない）。スマホは高さ44px以上 */
+  .kofi-row { max-width: 860px; margin: 14px auto 0; padding: 0 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+  .kofi-reason { flex: 1 1 260px; margin: 0; font-size: 13px; line-height: 1.7; color: var(--tan-text); }
+  .kofi-row .kofi-btn { color: var(--gold); border-color: rgba(245,208,138,0.55); font-size: 12.5px; }
+  .kofi-row .kofi-btn:hover, .kofi-row .kofi-btn:focus-visible { border-color: var(--gold); background: rgba(245,208,138,0.08); }
+  .kofi-row .tip-glyph { width: 1.1em; height: 1.1em; margin-right: 0.45em; flex-shrink: 0; }
+  @media (max-width: 640px), (pointer: coarse) { .kofi-row .kofi-btn { min-height: 44px; box-sizing: border-box; } }   /* スマホは縦も横も（横向きは幅が640pxを超えるので、タッチの端末でも） */
 </style></head>
 <body>
 <a class="back-link" href="../map.html#mock-app">← Back to Map</a>
 <div class="lang-toggle"><a class="lang-btn active" data-goatcounter-click="lang-en" href="https://nocta-works.github.io/chiyonomori/shrines/meiji-jingu.html">EN</a><a class="lang-btn" data-goatcounter-click="lang-ja" href="https://nocta-works.github.io/chiyonomori/ja/shrines/meiji-jingu.html">日本語</a></div>
 <div class="shrine-hero">
-<img alt="Meiji Jingu Minami-shinmon gate" src="../assets/meiji-hero.jpg"/>
+<img alt="Meiji Jingu Minami-shinmon gate" fetchpriority="high" height="900" src="../assets/meiji-hero.jpg" width="1600"/>
 <div class="shrine-hero-overlay"></div>
 <div class="shrine-hero-content">
 <span class="shrine-badge">Jingu</span>
@@ -226,15 +230,15 @@
 </div>
 <!-- 以下、写真は撮影順（＝実際に参拝した順）に配置。本人指定・2026-09-09 -->
 <div class="photo-block portrait">
-<img alt="A torii near the south entrance of Meiji Jingu" src="../assets/meiji-torii.jpg"/>
+<img alt="A torii near the south entrance of Meiji Jingu" decoding="async" height="1200" loading="lazy" src="../assets/meiji-torii.jpg" width="675"/>
 <p class="photo-block-caption">A torii near the south entrance, on the way in from Harajuku.</p>
 </div>
 <div class="photo-block landscape">
-<img alt="Wine casks donated to the shrine" src="../assets/meiji-wine.jpg"/>
+<img alt="Wine casks donated to the shrine" decoding="async" height="675" loading="lazy" src="../assets/meiji-wine.jpg" width="1200"/>
 <p class="photo-block-caption">Wine casks donated from Burgundy, France, lined up on the grounds — a living reminder of Emperor Meiji's spirit of wakon-yosai, "Japanese soul, Western learning."</p>
 </div>
 <div class="photo-block landscape">
-<img alt="The great torii where the north and south approaches meet" src="../assets/meiji-torii2.jpg"/>
+<img alt="The great torii where the north and south approaches meet" decoding="async" height="675" loading="lazy" src="../assets/meiji-torii2.jpg" width="1200"/>
 <p class="photo-block-caption">The great torii, where the north and south approaches meet. Built from Taiwanese cypress, it is about 12 meters tall — the stream of visitors passing beneath it gives a sense of its scale.</p>
 </div>
 <div class="section">
@@ -288,15 +292,15 @@
 <p>Within the Meiji Jingu Inner Garden lies Kiyomasa's Well, known as a spot for good fortune in love.</p>
 </div>
 <div class="photo-block portrait">
-<img alt="A torii glimpsed through the branches" src="../assets/meiji-branch.jpg"/>
+<img alt="A torii glimpsed through the branches" decoding="async" height="1200" loading="lazy" src="../assets/meiji-branch.jpg" width="675"/>
 <p class="photo-block-caption">Beyond a sweeping branch, a torii on the approach appears small in the distance.</p>
 </div>
 <div class="photo-block landscape">
-<img alt="The plaza before the main hall, with the Meoto Kusu" src="../assets/meiji-plaza.jpg"/>
+<img alt="The plaza before the main hall, with the Meoto Kusu" decoding="async" height="675" loading="lazy" src="../assets/meiji-plaza.jpg" width="1200"/>
 <p class="photo-block-caption">Beyond the Minami-shinmon gate, the main hall comes into view — seen here past the Meoto Kusu camphors, across the most open plaza on the grounds.</p>
 </div>
 <div class="photo-block landscape">
-<img alt="Shrine buildings glimpsed past a great tree trunk" src="../assets/meiji-annex.jpg"/>
+<img alt="Shrine buildings glimpsed past a great tree trunk" decoding="async" height="675" loading="lazy" src="../assets/meiji-annex.jpg" width="1200"/>
 <p class="photo-block-caption">Shrine buildings glimpsed past a great tree trunk, with an accessible ramp in the foreground and the forest rising behind.</p>
 </div>
 <div class="section">
@@ -306,7 +310,7 @@
 <p>About a 1-minute walk from JR Harajuku Station or Tokyo Metro's Meiji-jingumae ⟨Harajuku⟩ Station. The approach to the main hall takes roughly 10 minutes each way; visiting the Inner Garden (Kiyomasa's Well) requires a separate admission fee.</p>
 </div>
 <div class="photo-block portrait">
-<img alt="The Meoto Kusu, a pair of joined camphor trees" src="../assets/meiji-meotokusu.jpg"/>
+<img alt="The Meoto Kusu, a pair of joined camphor trees" decoding="async" height="1200" loading="lazy" src="../assets/meiji-meotokusu.jpg" width="972"/>
 <p class="photo-block-caption">Meoto Kusu, two camphor trees joined by a sacred shimenawa rope — beloved as a symbol of marital bonds.</p>
 </div>
 <div class="section">
@@ -320,11 +324,11 @@
 <p>In the air raids of April 1945, most of the shrine buildings burned down. The forest, however, became a place of refuge and did not suffer major damage.</p>
 </div>
 <div class="photo-block landscape">
-<img alt="The forest canopy of Meiji Jingu" src="../assets/meiji-canopy.jpg"/>
+<img alt="The forest canopy of Meiji Jingu" decoding="async" height="675" loading="lazy" src="../assets/meiji-canopy.jpg" width="1200"/>
 <p class="photo-block-caption">The canopy of a forest a century in the making, filtering light in a way that feels nothing like the city around it.</p>
 </div>
 <div class="photo-block landscape">
-<img alt="Looking up through the trees along the approach" src="../assets/meiji-treetops.jpg"/>
+<img alt="Looking up through the trees along the approach" decoding="async" height="675" loading="lazy" src="../assets/meiji-treetops.jpg" width="1200"/>
 <p class="photo-block-caption">Looking straight up through the trees along the approach, light spilling through the gaps in the canopy.</p>
 </div>
 <div class="section">
@@ -333,11 +337,11 @@
 <p>Meiji Jingu is a defining example of a modern shrine as "sacred forest within a city." Because it enshrines an emperor of the modern era, its origins differ from shrines like Ise Jingu, which honor deities from ancient myth — making it, in a sense, a jingu that embodies the Meiji era itself.</p>
 </div>
 <div class="photo-block landscape">
-<img alt="Sake casks donated to the shrine" src="../assets/meiji-barrels.jpg"/>
+<img alt="Sake casks donated to the shrine" decoding="async" height="675" loading="lazy" src="../assets/meiji-barrels.jpg" width="1200"/>
 <p class="photo-block-caption">Sake casks donated by breweries from across Japan, stacked along the approach — a sight unique to Meiji Jingu.</p>
 </div>
 <div class="photo-block landscape">
-<img alt="A building believed to be the Sanshuden reception hall" src="../assets/meiji-sanshuden.jpg"/>
+<img alt="A building believed to be the Sanshuden reception hall" decoding="async" height="675" loading="lazy" src="../assets/meiji-sanshuden.jpg" width="1200"/>
 <p class="photo-block-caption">A building believed to be the Sanshuden reception hall, its shrine banner raised on a flagpole above a neatly tended forecourt.</p>
 </div>
 <div class="section">
@@ -350,7 +354,7 @@
 <p><span>The Gaien is visited as a place of its own, separate from the shrine. For directions, see the </span><a href="https://www.meijijingugaien.jp/" rel="noopener noreferrer" target="_blank">official Meiji Jingu Gaien site</a><span>.</span></p>
 </div>
 </div>
-<div class="share-row" data-share=""><span class="share-label">Share this page</span><button class="share-btn" data-goatcounter-click="share" data-share-native="" hidden="" type="button">Share</button><button class="share-btn" data-done="Copied" data-goatcounter-click="share" data-share-copy="" type="button">Copy link</button><a class="share-btn" data-goatcounter-click="share" data-share-pin="" href="https://www.pinterest.com/pin/create/button/?url=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fshrines%2Fmeiji-jingu.html&amp;media=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fassets%2Fog%2Fmeiji-jingu.jpg&amp;description=Meiji%20Shrine%20%28Meiji%20Jingu%29%3A%20Map%2C%20Forest%20and%20Gaien%20%E2%80%94%20Chiyo%20no%20Mori" rel="noopener noreferrer" target="_blank">Save to Pinterest</a></div><div class="next-shrines">
+<div class="share-row" data-share=""><span class="share-label">Share this page</span><button class="share-btn" data-goatcounter-click="share" data-share-native="" hidden="" type="button">Share</button><button class="share-btn" data-done="Copied" data-goatcounter-click="share" data-share-copy="" type="button">Copy link</button><a class="share-btn" data-goatcounter-click="share" data-share-pin="" href="https://www.pinterest.com/pin/create/button/?url=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fshrines%2Fmeiji-jingu.html&amp;media=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fassets%2Fog%2Fmeiji-jingu.jpg&amp;description=Meiji%20Shrine%20%28Meiji%20Jingu%29%3A%20Map%2C%20Forest%20and%20Gaien%20%E2%80%94%20Chiyo%20no%20Mori" rel="noopener noreferrer" target="_blank">Save to Pinterest</a></div><div class="kofi-row"><p class="kofi-reason">Chiyo no Mori is independent and ad-free. If this page helped you plan your visit, you can leave a small tip.</p><a class="share-btn kofi-btn" data-goatcounter-click="kofi-share" href="https://ko-fi.com/chiyonomori" rel="noopener noreferrer" target="_blank"><svg aria-hidden="true" class="tip-glyph" fill="none" stroke="currentColor" stroke-linecap="round" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M2 5.6 Q12 7.92 22 5.6" stroke-width="2"></path><path d="M3.9 9.74 H20.1" stroke-width="1.9"></path><path d="M6.16 7.3 L5.5 18.5" stroke-width="2.3"></path><path d="M17.84 7.3 L18.5 18.5" stroke-width="2.3"></path></svg>Leave a tip on Ko-fi ↗</a></div><div class="next-shrines">
 <div class="next-shrines-title">WHERE TO GO NEXT</div>
 <p class="next-shrines-lead">A notable shrine you can visit the same day, and a Jingu that takes half a day.</p>
 <div class="next-shrine-grid">
@@ -381,10 +385,6 @@
 </div>
 <div class="page-footer">
 <div>Chiyo no Mori — Shrines of Japan</div>
-<div class="footer-support">
-<span>Chiyo no Mori is independent and ad-free. If this guide helped you plan your visit,</span>
-<a data-goatcounter-click="kofi" href="https://ko-fi.com/chiyonomori" rel="noopener noreferrer" target="_blank"><svg aria-hidden="true" class="tip-glyph" fill="none" stroke="currentColor" stroke-linecap="round" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M2 5.6 Q12 7.92 22 5.6" stroke-width="2"></path><path d="M3.9 9.74 H20.1" stroke-width="1.9"></path><path d="M6.16 7.3 L5.5 18.5" stroke-width="2.3"></path><path d="M17.84 7.3 L18.5 18.5" stroke-width="2.3"></path></svg><span>leave a small tip ↗</span></a>
-</div>
 <div class="footer-privacy" style="margin-top:8px;">No cookies. Anonymous visit counts only. <a href="../privacy.html" style="color:var(--tan-text-2);text-decoration:underline;">Privacy</a></div></div>
 <script>
 (function(){

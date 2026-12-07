@@ -149,12 +149,9 @@
   .next-shrine-why { font-size: 12px; line-height: 1.85; color: var(--tan-text); opacity: 0.72; margin: 12px 0 0; }
   .next-shrines .shrine-links { margin: 34px auto 0; }
   .page-footer { text-align: center; padding: 40px; font-size: 11px; color: var(--border-4); }
-  .footer-support { margin-top: 8px; }
   /* 依頼💰収益-8 C（2026-10-19）：フッターの「支援する理由の1文」とプライバシーの行が`.page-footer`の色（#6a5030・約2.5:1）で読めなかった。
      #a89c78（約6.8:1）に。リンクは明るい色（#c9b98a・約9.5:1）＋下線で、文と見分ける。サイト名の行は控えめなまま */
-  .footer-support, .footer-privacy { color: #a89c78; }
-  .footer-support a { color: var(--tan-text-2); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: rgba(201,185,138,0.55); }
-  .footer-support a:hover { color: var(--gold); }
+  .footer-privacy { color: #a89c78; }
   .tip-glyph { width: 1.1em; height: 1.1em; vertical-align: -0.15em; margin-right: 0.15em; }
 
   /* 依頼CH（2026-10-29）：境内の地図（目安の図）。文字は画像に焼かず、図には番号と記号の札だけを描き、名前は下の凡例（HTML）に置く */
@@ -194,12 +191,19 @@
     border: 1px solid var(--border-4); background: transparent; color: var(--tan-text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
   .share-btn:hover, .share-btn:focus-visible { border-color: var(--gold); color: var(--gold); outline: none; }
   .share-btn[hidden] { display: none; }
+  /* 💰収益-9：共有の行の直後の「理由の文＋Ko-fiのボタン」。形・大きさは共有ボタンと同じ。文字色は金（塗りつぶしにしない）。スマホは高さ44px以上 */
+  .kofi-row { max-width: 860px; margin: 14px auto 0; padding: 0 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+  .kofi-reason { flex: 1 1 260px; margin: 0; font-size: 13px; line-height: 1.7; color: var(--tan-text); }
+  .kofi-row .kofi-btn { color: var(--gold); border-color: rgba(245,208,138,0.55); font-size: 12.5px; }
+  .kofi-row .kofi-btn:hover, .kofi-row .kofi-btn:focus-visible { border-color: var(--gold); background: rgba(245,208,138,0.08); }
+  .kofi-row .tip-glyph { width: 1.1em; height: 1.1em; margin-right: 0.45em; flex-shrink: 0; }
+  @media (max-width: 640px), (pointer: coarse) { .kofi-row .kofi-btn { min-height: 44px; box-sizing: border-box; } }   /* スマホは縦も横も（横向きは幅が640pxを超えるので、タッチの端末でも） */
 </style></head>
 <body>
 <a class="back-link" href="../map.html#mock-app">← 地図に戻る</a>
 <div class="lang-toggle"><a class="lang-btn" data-goatcounter-click="lang-en" href="https://nocta-works.github.io/chiyonomori/shrines/meiji-jingu.html">EN</a><a class="lang-btn active" data-goatcounter-click="lang-ja" href="https://nocta-works.github.io/chiyonomori/ja/shrines/meiji-jingu.html">日本語</a></div>
 <div class="shrine-hero">
-<img alt="明治神宮 南神門" src="../../assets/meiji-hero.jpg"/>
+<img alt="明治神宮 南神門" fetchpriority="high" height="900" src="../../assets/meiji-hero.jpg" width="1600"/>
 <div class="shrine-hero-overlay"></div>
 <div class="shrine-hero-content">
 <span class="shrine-badge">神宮</span>
@@ -226,15 +230,15 @@
 </div>
 <!-- 以下、写真は撮影順（＝実際に参拝した順）に配置。本人指定・2026-09-09 -->
 <div class="photo-block portrait">
-<img alt="明治神宮の南の入口近くの鳥居" src="../../assets/meiji-torii.jpg"/>
+<img alt="明治神宮の南の入口近くの鳥居" decoding="async" height="1200" loading="lazy" src="../../assets/meiji-torii.jpg" width="675"/>
 <p class="photo-block-caption">原宿の側の、南の入口近くの鳥居。</p>
 </div>
 <div class="photo-block landscape">
-<img alt="奉納されたワイン樽" src="../../assets/meiji-wine.jpg"/>
+<img alt="奉納されたワイン樽" decoding="async" height="675" loading="lazy" src="../../assets/meiji-wine.jpg" width="1200"/>
 <p class="photo-block-caption">境内に並ぶ、フランス・ブルゴーニュから奉納されたワイン樽。「和魂洋才」を掲げた明治天皇の御精神を今に伝える。</p>
 </div>
 <div class="photo-block landscape">
-<img alt="南参道と北参道が合わさる所の大鳥居" src="../../assets/meiji-torii2.jpg"/>
+<img alt="南参道と北参道が合わさる所の大鳥居" decoding="async" height="675" loading="lazy" src="../../assets/meiji-torii2.jpg" width="1200"/>
 <p class="photo-block-caption">南参道と北参道が合わさる所に立つ大鳥居。台湾産ヒノキで、高さ約12メートル。行き交う参拝者の姿がその大きさを物語る。</p>
 </div>
 <div class="section">
@@ -288,15 +292,15 @@
 <p>明治神宮御苑には縁結びのパワースポットとして知られる「清正井」もある。</p>
 </div>
 <div class="photo-block portrait">
-<img alt="枝越しに見える鳥居" src="../../assets/meiji-branch.jpg"/>
+<img alt="枝越しに見える鳥居" decoding="async" height="1200" loading="lazy" src="../../assets/meiji-branch.jpg" width="675"/>
 <p class="photo-block-caption">大きく張り出した枝の向こうに、参道の鳥居が小さく見える。</p>
 </div>
 <div class="photo-block landscape">
-<img alt="本殿前の広場と夫婦楠" src="../../assets/meiji-plaza.jpg"/>
+<img alt="本殿前の広場と夫婦楠" decoding="async" height="675" loading="lazy" src="../../assets/meiji-plaza.jpg" width="1200"/>
 <p class="photo-block-caption">南神門をくぐった先に本殿が現れる。夫婦楠越しに望む、境内でもっとも開けた広場。</p>
 </div>
 <div class="photo-block landscape">
-<img alt="大木越しに見る社殿群" src="../../assets/meiji-annex.jpg"/>
+<img alt="大木越しに見る社殿群" decoding="async" height="675" loading="lazy" src="../../assets/meiji-annex.jpg" width="1200"/>
 <p class="photo-block-caption">大木の幹越しに見る社殿群。バリアフリーのスロープが整備され、背後には杜が広がる。</p>
 </div>
 <div class="section">
@@ -306,7 +310,7 @@
 <p>JR「原宿駅」または東京メトロ「明治神宮前〈原宿〉駅」から徒歩約1分。参道は本殿まで片道約10分あり、御苑（清正井）に立ち寄る場合は別途拝観料が必要。</p>
 </div>
 <div class="photo-block portrait">
-<img alt="夫婦楠" src="../../assets/meiji-meotokusu.jpg"/>
+<img alt="夫婦楠" decoding="async" height="1200" loading="lazy" src="../../assets/meiji-meotokusu.jpg" width="972"/>
 <p class="photo-block-caption">2本の楠を注連縄で結んだ「夫婦楠」。縁結びの象徴として親しまれる。</p>
 </div>
 <div class="section">
@@ -320,11 +324,11 @@
 <p>1945年4月の空襲で、社殿の多くが焼けた。だが森は避難の場になり、大きな被害は無かった。</p>
 </div>
 <div class="photo-block landscape">
-<img alt="明治神宮の杜の梢" src="../../assets/meiji-canopy.jpg"/>
+<img alt="明治神宮の杜の梢" decoding="async" height="675" loading="lazy" src="../../assets/meiji-canopy.jpg" width="1200"/>
 <p class="photo-block-caption">100年をかけて育った杜の梢。都心とは思えない木漏れ日が差し込む。</p>
 </div>
 <div class="photo-block landscape">
-<img alt="参道の木々を見上げた様子" src="../../assets/meiji-treetops.jpg"/>
+<img alt="参道の木々を見上げた様子" decoding="async" height="675" loading="lazy" src="../../assets/meiji-treetops.jpg" width="1200"/>
 <p class="photo-block-caption">参道の木々を見上げた一枚。空へ伸びる枝々の隙間から光が差し込む。</p>
 </div>
 <div class="section">
@@ -333,11 +337,11 @@
 <p>「都市の中の鎮守の森」という近代神社の代表例。祭神が近代の天皇であるという点で、古代から続く神々を祀る伊勢神宮などとは成り立ちが異なる、明治という時代そのものを象徴する神宮といえる。</p>
 </div>
 <div class="photo-block landscape">
-<img alt="奉納された酒樽" src="../../assets/meiji-barrels.jpg"/>
+<img alt="奉納された酒樽" decoding="async" height="675" loading="lazy" src="../../assets/meiji-barrels.jpg" width="1200"/>
 <p class="photo-block-caption">全国の蔵元から奉納された酒樽が参道脇に並ぶ、明治神宮ならではの光景。</p>
 </div>
 <div class="photo-block landscape">
-<img alt="参集殿と見られる建物" src="../../assets/meiji-sanshuden.jpg"/>
+<img alt="参集殿と見られる建物" decoding="async" height="675" loading="lazy" src="../../assets/meiji-sanshuden.jpg" width="1200"/>
 <p class="photo-block-caption">参集殿と見られる建物。旗竿に掲げられた社旗と、手入れされた植込みが並ぶ前庭。</p>
 </div>
 <div class="section">
@@ -350,7 +354,7 @@
 <p><span>外苑は、神社とは別の場所として訪ねる。行き方は、</span><a href="https://www.meijijingugaien.jp/" rel="noopener noreferrer" target="_blank">外苑の公式サイト</a><span>で。</span></p>
 </div>
 </div>
-<div class="share-row" data-share=""><span class="share-label">このページを共有</span><button class="share-btn" data-goatcounter-click="share" data-share-native="" hidden="" type="button">共有</button><button class="share-btn" data-done="コピーしました" data-goatcounter-click="share" data-share-copy="" type="button">リンクをコピー</button><a class="share-btn" data-goatcounter-click="share" data-share-pin="" href="https://www.pinterest.com/pin/create/button/?url=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fja%2Fshrines%2Fmeiji-jingu.html&amp;media=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fassets%2Fog%2Fmeiji-jingu.jpg&amp;description=%E6%98%8E%E6%B2%BB%E7%A5%9E%E5%AE%AE%EF%BC%88%E6%9D%B1%E4%BA%AC%EF%BC%89%EF%BD%9C%E5%8D%83%E4%BB%A3%E3%81%AE%E6%9D%9C" rel="noopener noreferrer" target="_blank">Pinterestに保存</a></div><div class="next-shrines">
+<div class="share-row" data-share=""><span class="share-label">このページを共有</span><button class="share-btn" data-goatcounter-click="share" data-share-native="" hidden="" type="button">共有</button><button class="share-btn" data-done="コピーしました" data-goatcounter-click="share" data-share-copy="" type="button">リンクをコピー</button><a class="share-btn" data-goatcounter-click="share" data-share-pin="" href="https://www.pinterest.com/pin/create/button/?url=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fja%2Fshrines%2Fmeiji-jingu.html&amp;media=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fassets%2Fog%2Fmeiji-jingu.jpg&amp;description=%E6%98%8E%E6%B2%BB%E7%A5%9E%E5%AE%AE%EF%BC%88%E6%9D%B1%E4%BA%AC%EF%BC%89%EF%BD%9C%E5%8D%83%E4%BB%A3%E3%81%AE%E6%9D%9C" rel="noopener noreferrer" target="_blank">Pinterestに保存</a></div><div class="kofi-row"><p class="kofi-reason">千代の杜は広告のない独立したガイドです。旅の計画に役立ったら、チップを送ることができます。</p><a class="share-btn kofi-btn" data-goatcounter-click="kofi-share" href="https://ko-fi.com/chiyonomori" rel="noopener noreferrer" target="_blank"><svg aria-hidden="true" class="tip-glyph" fill="none" stroke="currentColor" stroke-linecap="round" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M2 5.6 Q12 7.92 22 5.6" stroke-width="2"></path><path d="M3.9 9.74 H20.1" stroke-width="1.9"></path><path d="M6.16 7.3 L5.5 18.5" stroke-width="2.3"></path><path d="M17.84 7.3 L18.5 18.5" stroke-width="2.3"></path></svg>Ko-fiでチップを送る ↗</a></div><div class="next-shrines">
 <div class="next-shrines-title">次の一社</div>
 <p class="next-shrines-lead">同じ日に回れる名社と、半日かけて行く神宮。</p>
 <div class="next-shrine-grid">
@@ -381,10 +385,6 @@
 </div>
 <div class="page-footer">
 <div>千代の杜</div>
-<div class="footer-support">
-<span>千代の杜は広告のない独立したガイドです。旅の計画に役立ったら、</span>
-<a data-goatcounter-click="kofi" href="https://ko-fi.com/chiyonomori" rel="noopener noreferrer" target="_blank"><svg aria-hidden="true" class="tip-glyph" fill="none" stroke="currentColor" stroke-linecap="round" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M2 5.6 Q12 7.92 22 5.6" stroke-width="2"></path><path d="M3.9 9.74 H20.1" stroke-width="1.9"></path><path d="M6.16 7.3 L5.5 18.5" stroke-width="2.3"></path><path d="M17.84 7.3 L18.5 18.5" stroke-width="2.3"></path></svg><span>チップを送る ↗</span></a>
-</div>
 <div class="footer-privacy" style="margin-top:8px;">Cookieは使用していません。匿名の訪問数のみ集計します。 <a href="../privacy.html" style="color:var(--tan-text-2);text-decoration:underline;">プライバシー</a></div></div>
 <script>
 (function(){

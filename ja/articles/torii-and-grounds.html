@@ -181,12 +181,9 @@
   .article-nav-label { display: block; font-size: 10px; letter-spacing: 0.12em; color: var(--gold); opacity: 0.75; margin-bottom: 6px; }
 
   .page-footer { text-align: center; padding: 56px 24px 44px; margin-top: 20px; font-size: 11px; color: var(--border-4); }
-  .footer-support { margin-top: 8px; }
   /* 依頼💰収益-8 C（2026-10-19）：フッターの「支援する理由の1文」とプライバシーの行が`.page-footer`の色（#6a5030・約2.5:1）で読めなかった。
      #a89c78（約6.8:1）に。リンクは明るい色（#c9b98a・約9.5:1）＋下線で、文と見分ける。サイト名の行は控えめなまま */
-  .footer-support, .footer-privacy { color: #a89c78; }
-  .footer-support a { color: var(--tan-text-2); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: rgba(201,185,138,0.55); }
-  .footer-support a:hover { color: var(--gold); }
+  .footer-privacy { color: #a89c78; }
   .tip-glyph { width: 1.1em; height: 1.1em; vertical-align: -0.15em; margin-right: 0.15em; }
 
   @media (max-width: 600px) {
@@ -262,6 +259,13 @@
     border: 1px solid var(--border-4); background: transparent; color: var(--tan-text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
   .share-btn:hover, .share-btn:focus-visible { border-color: var(--gold); color: var(--gold); outline: none; }
   .share-btn[hidden] { display: none; }
+  /* 💰収益-9：共有の行の直後の「理由の文＋Ko-fiのボタン」。形・大きさは共有ボタンと同じ。文字色は金（塗りつぶしにしない）。スマホは高さ44px以上 */
+  .kofi-row { max-width: 860px; margin: 14px auto 0; padding: 0 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+  .kofi-reason { flex: 1 1 260px; margin: 0; font-size: 13px; line-height: 1.7; color: var(--tan-text); }
+  .kofi-row .kofi-btn { color: var(--gold); border-color: rgba(245,208,138,0.55); font-size: 12.5px; }
+  .kofi-row .kofi-btn:hover, .kofi-row .kofi-btn:focus-visible { border-color: var(--gold); background: rgba(245,208,138,0.08); }
+  .kofi-row .tip-glyph { width: 1.1em; height: 1.1em; margin-right: 0.45em; flex-shrink: 0; }
+  @media (max-width: 640px), (pointer: coarse) { .kofi-row .kofi-btn { min-height: 44px; box-sizing: border-box; } }   /* スマホは縦も横も（横向きは幅が640pxを超えるので、タッチの端末でも） */
 </style></head>
 <body>
 <a class="back-link" href="../map.html#mock-app" id="back-link">← 地図に戻る</a>
@@ -300,7 +304,7 @@
 <div class="diagram-compare diagram-compare-torii">
 <div class="diagram-compare-col">
 <div class="diagram-torii-frame">
-<img alt="神明鳥居" class="diagram-illust" src="../../assets/illustrations/12-torii-shinmei.png"/>
+<img alt="神明鳥居" class="diagram-illust" height="800" src="../../assets/illustrations/12-torii-shinmei.png" width="800"/>
 <svg class="torii-marker-svg" viewbox="0 0 1254 1254">
 <g class="torii-marker"><circle cx="1000" cy="170" r="56"></circle><text x="1000" y="192">1</text></g>
 <g class="torii-marker"><circle cx="700" cy="390" r="56"></circle><text x="700" y="412">3</text></g>
@@ -312,7 +316,7 @@
 <div class="diagram-compare-divider"></div>
 <div class="diagram-compare-col">
 <div class="diagram-torii-frame">
-<img alt="明神鳥居" class="diagram-illust" src="../../assets/illustrations/01-torii-myojin.svg"/>
+<img alt="明神鳥居" class="diagram-illust" decoding="async" height="800" loading="lazy" src="../../assets/illustrations/01-torii-myojin.svg" width="800"/>
 <svg class="torii-marker-svg" viewbox="0 0 1254 1254">
 <g class="torii-marker"><circle cx="1022" cy="334" r="56"></circle><text x="1022" y="356">1</text></g>
 <g class="torii-marker"><circle cx="934" cy="425" r="56"></circle><text x="934" y="447">2</text></g>
@@ -338,18 +342,18 @@
 <thead><tr><th><span>型</span></th><th><span>見分け方</span></th><th><span>名前の元・代表の社</span></th><th><span>写真</span></th></tr></thead>
 <tbody>
 <tr><td><span>神明鳥居</span></td><td><span class="cell-label">見分け方</span><span>柱・笠木・貫だけの、一番素朴な形。</span></td><td><span class="cell-label">名前の元・代表の社</span><span>（系統の名前）</span></td><td class="type-photo-cell"></td></tr>
-<tr><td><span>伊勢鳥居</span></td><td><span class="cell-label">見分け方</span><span>神明系で、笠木の上の面が角に削られ、断面が五角形などになる。</span></td><td><span class="cell-label">名前の元・代表の社</span><a href="../shrines/ise-jingu.html">伊勢神宮</a></td><td class="type-photo-cell"><figure class="type-photo"><img alt="伊勢鳥居（伊勢神宮）。逆光。笠木の下に島木は無い" height="371" loading="lazy" src="../../assets/torii-type-ise.jpg" width="720"/></figure></td></tr>
-<tr><td><span>鹿島鳥居</span></td><td><span class="cell-label">見分け方</span><span>神明系で、下の横木（貫）の両端が柱の外に突き出て、くさびで留める。</span></td><td><span class="cell-label">名前の元・代表の社</span><a href="../shrines/kashima-jingu.html">鹿島神宮</a></td><td class="type-photo-cell"><figure class="type-photo"><img alt="鹿島神宮の鹿島鳥居。貫が柱を貫いて突き出ている" height="440" loading="lazy" src="../../assets/torii-type-kashima.jpg" width="720"/></figure></td></tr>
+<tr><td><span>伊勢鳥居</span></td><td><span class="cell-label">見分け方</span><span>神明系で、笠木の上の面が角に削られ、断面が五角形などになる。</span></td><td><span class="cell-label">名前の元・代表の社</span><a href="../shrines/ise-jingu.html">伊勢神宮</a></td><td class="type-photo-cell"><figure class="type-photo"><img alt="伊勢鳥居（伊勢神宮）。逆光。笠木の下に島木は無い" decoding="async" height="371" loading="lazy" src="../../assets/torii-type-ise.jpg" width="720"/></figure></td></tr>
+<tr><td><span>鹿島鳥居</span></td><td><span class="cell-label">見分け方</span><span>神明系で、下の横木（貫）の両端が柱の外に突き出て、くさびで留める。</span></td><td><span class="cell-label">名前の元・代表の社</span><a href="../shrines/kashima-jingu.html">鹿島神宮</a></td><td class="type-photo-cell"><figure class="type-photo"><img alt="鹿島神宮の鹿島鳥居。貫が柱を貫いて突き出ている" decoding="async" height="440" loading="lazy" src="../../assets/torii-type-kashima.jpg" width="720"/></figure></td></tr>
 </tbody>
 </table></div>
 <p class="type-family">明神系</p>
 <div class="table-wrap"><table class="article-table stack-table types-table">
 <thead><tr><th><span>型</span></th><th><span>見分け方</span></th><th><span>名前の元・代表の社</span></th><th><span>写真</span></th></tr></thead>
 <tbody data-region="kanto-tokai">
-<tr><td><span>明神鳥居</span></td><td><span class="cell-label">見分け方</span><span>笠木の下に島木。笠木の端が反り上がる。今いちばん多い型（中世以後に広まった）。</span></td><td><span class="cell-label">名前の元・代表の社</span><span>（系統の名前）</span></td><td class="type-photo-cell"><figure class="type-photo"><img alt="明治神宮の大鳥居（明神鳥居）。笠木の下に島木があり、笠木の端が反る" height="465" loading="lazy" src="../../assets/torii-type-meiji.jpg" width="720"/></figure></td></tr>
+<tr><td><span>明神鳥居</span></td><td><span class="cell-label">見分け方</span><span>笠木の下に島木。笠木の端が反り上がる。今いちばん多い型（中世以後に広まった）。</span></td><td><span class="cell-label">名前の元・代表の社</span><span>（系統の名前）</span></td><td class="type-photo-cell"><figure class="type-photo"><img alt="明治神宮の大鳥居（明神鳥居）。笠木の下に島木があり、笠木の端が反る" decoding="async" height="465" loading="lazy" src="../../assets/torii-type-meiji.jpg" width="720"/></figure></td></tr>
 <tr><td><span>春日鳥居</span></td><td><span class="cell-label">見分け方</span><span>笠木と島木が水平で反りが無い。多くは朱塗り。</span></td><td><span class="cell-label">名前の元・代表の社</span><a href="../map.html?shrine=奈良|春日大社#mock-app">春日大社</a></td><td class="type-photo-cell"></td></tr>
-<tr><td><span>稲荷鳥居</span></td><td><span class="cell-label">見分け方</span><span>柱の上端に丸い座（台輪）がある。朱塗りが多い。</span></td><td><span class="cell-label">名前の元・代表の社</span><span>稲荷神社に多い（地図＝</span><a href="../map.html?shrine=京都|伏見稲荷大社#mock-app">伏見稲荷大社</a><span>）</span></td><td class="type-photo-cell"><figure class="type-photo"><img alt="白笹稲荷神社の稲荷鳥居。柱の上端に丸い座（台輪）がある" height="464" loading="lazy" src="../../assets/torii-type-inari.jpg" width="720"/></figure></td></tr>
-<tr><td><span>山王鳥居</span></td><td><span class="cell-label">見分け方</span><span>笠木の上に、三角の屋根形（合掌の破風）が乗る。</span></td><td><span class="cell-label">名前の元・代表の社</span><a href="../map.html?shrine=滋賀|日吉大社#mock-app">日吉大社</a><span>（滋賀）／東京なら</span><a href="../shrines/hie-jinja.html">日枝神社</a></td><td class="type-photo-cell"><figure class="type-photo"><img alt="日枝神社の山王鳥居。笠木の上に三角の破風が乗る" height="405" loading="lazy" src="../../assets/torii-type-sanno.jpg" width="720"/></figure></td></tr>
+<tr><td><span>稲荷鳥居</span></td><td><span class="cell-label">見分け方</span><span>柱の上端に丸い座（台輪）がある。朱塗りが多い。</span></td><td><span class="cell-label">名前の元・代表の社</span><span>稲荷神社に多い（地図＝</span><a href="../map.html?shrine=京都|伏見稲荷大社#mock-app">伏見稲荷大社</a><span>）</span></td><td class="type-photo-cell"><figure class="type-photo"><img alt="白笹稲荷神社の稲荷鳥居。柱の上端に丸い座（台輪）がある" decoding="async" height="464" loading="lazy" src="../../assets/torii-type-inari.jpg" width="720"/></figure></td></tr>
+<tr><td><span>山王鳥居</span></td><td><span class="cell-label">見分け方</span><span>笠木の上に、三角の屋根形（合掌の破風）が乗る。</span></td><td><span class="cell-label">名前の元・代表の社</span><a href="../map.html?shrine=滋賀|日吉大社#mock-app">日吉大社</a><span>（滋賀）／東京なら</span><a href="../shrines/hie-jinja.html">日枝神社</a></td><td class="type-photo-cell"><figure class="type-photo"><img alt="日枝神社の山王鳥居。笠木の上に三角の破風が乗る" decoding="async" height="405" loading="lazy" src="../../assets/torii-type-sanno.jpg" width="720"/></figure></td></tr>
 <tr><td><span>両部鳥居</span></td><td><span class="cell-label">見分け方</span><span>柱の前後に支えの柱（控柱）が立ち、貫でつながる。</span></td><td><span class="cell-label">名前の元・代表の社</span><a href="../map.html?shrine=広島|厳島神社#mock-app">厳島神社</a><span>（海の中の大鳥居）</span></td><td class="type-photo-cell"></td></tr>
 </tbody>
 </table></div>
@@ -414,31 +418,31 @@
 <p class="diagram-title">境内の順路</p>
 <div class="diagram-route">
 <div class="diagram-route-node">
-<img alt="鳥居" class="diagram-illust-route" src="../../assets/illustrations/01-torii.png"/>
+<img alt="鳥居" class="diagram-illust-route" decoding="async" height="800" loading="lazy" src="../../assets/illustrations/01-torii.png" width="800"/>
 <span class="diagram-illust-label">一の鳥居</span>
 </div>
 <span class="diagram-path-arrow">→</span>
 <div class="diagram-route-node">
-<img alt="手水舎" class="diagram-illust-route" src="../../assets/illustrations/03-temizuya.png"/>
+<img alt="手水舎" class="diagram-illust-route" decoding="async" height="800" loading="lazy" src="../../assets/illustrations/03-temizuya.png" width="800"/>
 <span class="diagram-illust-label">手水舎</span>
 </div>
 <span class="diagram-path-arrow">→</span>
 <div class="diagram-route-node diagram-route-node-pair">
 <div class="diagram-route-komainu-pair">
-<img alt="狛犬" class="diagram-illust-route diagram-illust-flip" src="../../assets/illustrations/04-komainu.png"/>
-<img alt="狛犬" class="diagram-illust-route" src="../../assets/illustrations/04-komainu.png"/>
+<img alt="狛犬" class="diagram-illust-route diagram-illust-flip" decoding="async" height="800" loading="lazy" src="../../assets/illustrations/04-komainu.png" width="800"/>
+<img alt="狛犬" class="diagram-illust-route" decoding="async" height="800" loading="lazy" src="../../assets/illustrations/04-komainu.png" width="800"/>
 </div>
 <span class="diagram-illust-label">狛犬</span>
 </div>
 <span class="diagram-path-arrow">→</span>
 <div class="diagram-route-node">
-<img alt="拝殿" class="diagram-illust-route" src="../../assets/illustrations/05-haiden.png"/>
+<img alt="拝殿" class="diagram-illust-route" decoding="async" height="800" loading="lazy" src="../../assets/illustrations/05-haiden.png" width="800"/>
 <span class="diagram-illust-label">拝殿</span>
 </div>
 <div class="diagram-route-limitline" title="Visitors go no further than this"></div>
 <span class="diagram-path-arrow">→</span>
 <div class="diagram-route-node">
-<img alt="本殿" class="diagram-illust-route" src="../../assets/illustrations/06-honden.png"/>
+<img alt="本殿" class="diagram-illust-route" decoding="async" height="800" loading="lazy" src="../../assets/illustrations/06-honden.png" width="800"/>
 <span class="diagram-illust-label">本殿<br/>（入れない）</span>
 </div>
 </div>
@@ -447,16 +451,12 @@
 </div>
 <p class="article-deeper"><a href="beyond-the-basics.html">もっと深く：基礎の先に →</a></p>
 </div>
-<div class="share-row" data-share=""><span class="share-label">このページを共有</span><button class="share-btn" data-goatcounter-click="share" data-share-native="" hidden="" type="button">共有</button><button class="share-btn" data-done="コピーしました" data-goatcounter-click="share" data-share-copy="" type="button">リンクをコピー</button><a class="share-btn" data-goatcounter-click="share" data-share-pin="" href="https://www.pinterest.com/pin/create/button/?url=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fja%2Farticles%2Ftorii-and-grounds.html&amp;media=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fassets%2Fog%2Ftorii-and-grounds.jpg&amp;description=%E9%B3%A5%E5%B1%85%E3%81%AE%E5%9E%8B%E2%80%94%E2%80%94%E7%A5%9E%E6%98%8E%E3%83%BB%E6%98%8E%E7%A5%9E%E3%81%8B%E3%82%89%E5%B1%B1%E7%8E%8B%E3%81%BE%E3%81%A7%E3%80%81%E8%A6%8B%E5%88%86%E3%81%91%E6%96%B9%EF%BD%9C%E5%8D%83%E4%BB%A3%E3%81%AE%E6%9D%9C" rel="noopener noreferrer" target="_blank">Pinterestに保存</a></div><div class="article-nav">
+<div class="share-row" data-share=""><span class="share-label">このページを共有</span><button class="share-btn" data-goatcounter-click="share" data-share-native="" hidden="" type="button">共有</button><button class="share-btn" data-done="コピーしました" data-goatcounter-click="share" data-share-copy="" type="button">リンクをコピー</button><a class="share-btn" data-goatcounter-click="share" data-share-pin="" href="https://www.pinterest.com/pin/create/button/?url=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fja%2Farticles%2Ftorii-and-grounds.html&amp;media=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fassets%2Fog%2Ftorii-and-grounds.jpg&amp;description=%E9%B3%A5%E5%B1%85%E3%81%AE%E5%9E%8B%E2%80%94%E2%80%94%E7%A5%9E%E6%98%8E%E3%83%BB%E6%98%8E%E7%A5%9E%E3%81%8B%E3%82%89%E5%B1%B1%E7%8E%8B%E3%81%BE%E3%81%A7%E3%80%81%E8%A6%8B%E5%88%86%E3%81%91%E6%96%B9%EF%BD%9C%E5%8D%83%E4%BB%A3%E3%81%AE%E6%9D%9C" rel="noopener noreferrer" target="_blank">Pinterestに保存</a></div><div class="kofi-row"><p class="kofi-reason">千代の杜は広告のない独立したガイドです。旅の計画に役立ったら、チップを送ることができます。</p><a class="share-btn kofi-btn" data-goatcounter-click="kofi-share" href="https://ko-fi.com/chiyonomori" rel="noopener noreferrer" target="_blank"><svg aria-hidden="true" class="tip-glyph" fill="none" stroke="currentColor" stroke-linecap="round" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M2 5.6 Q12 7.92 22 5.6" stroke-width="2"></path><path d="M3.9 9.74 H20.1" stroke-width="1.9"></path><path d="M6.16 7.3 L5.5 18.5" stroke-width="2.3"></path><path d="M17.84 7.3 L18.5 18.5" stroke-width="2.3"></path></svg>Ko-fiでチップを送る ↗</a></div><div class="article-nav">
 <a class="article-nav-prev" href="how-to-visit.html"><span class="article-nav-label">← 前の記事</span><span>参拝の作法と、授かりもの</span></a>
 <a class="article-nav-next" href="kami-and-classification.html"><span class="article-nav-label">次の記事 →</span><span>神々と、この地図の分類</span></a>
 </div>
 <div class="page-footer">
 <div>千代の杜</div>
-<div class="footer-support">
-<span>千代の杜は広告のない独立したガイドです。旅の計画に役立ったら、</span>
-<a data-goatcounter-click="kofi" href="https://ko-fi.com/chiyonomori" rel="noopener noreferrer" target="_blank"><svg aria-hidden="true" class="tip-glyph" fill="none" stroke="currentColor" stroke-linecap="round" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M2 5.6 Q12 7.92 22 5.6" stroke-width="2"></path><path d="M3.9 9.74 H20.1" stroke-width="1.9"></path><path d="M6.16 7.3 L5.5 18.5" stroke-width="2.3"></path><path d="M17.84 7.3 L18.5 18.5" stroke-width="2.3"></path></svg><span>チップを送る ↗</span></a>
-</div>
 <div class="footer-privacy" style="margin-top:8px;">Cookieは使用していません。匿名の訪問数のみ集計します。 <a href="../privacy.html" style="color:var(--tan-text-2);text-decoration:underline;">プライバシー</a></div></div>
 <script>
 (function(){
