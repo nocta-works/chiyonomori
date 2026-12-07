@@ -160,9 +160,34 @@
   .kofi-row .kofi-btn:hover, .kofi-row .kofi-btn:focus-visible { border-color: var(--gold); background: rgba(245,208,138,0.08); }
   .kofi-row .tip-glyph { width: 1.1em; height: 1.1em; margin-right: 0.45em; flex-shrink: 0; }
   @media (max-width: 640px), (pointer: coarse) { .kofi-row .kofi-btn { min-height: 44px; box-sizing: border-box; } }   /* スマホは縦も横も（横向きは幅が640pxを超えるので、タッチの端末でも） */
-</style></head>
+</style><style>
+  .site-bar { position: fixed; top: 10px; left: 12px; z-index: 11; display: flex; align-items: stretch; gap: 4px; max-width: calc(100% - 24px); }
+  .site-bar a, .site-bar span { min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; padding: 4px 14px;
+    border: 1px solid var(--border-4); border-radius: 24px; background: rgba(0,0,0,0.55); color: var(--tan-text); font-size: 13px; line-height: 1.2; text-decoration: none; text-align: center; white-space: nowrap; }
+  .site-bar a:hover, .site-bar a:focus-visible { border-color: var(--gold); color: var(--gold); }
+  .site-bar .site-bar-area { white-space: normal; min-width: 0; }
+  .site-bar .is-current { background: rgba(60,42,10,0.88); border-color: var(--gold); color: var(--gold); }
+  .lang-toggle { top: 10px; right: 12px; }
+  .lang-toggle .lang-btn { min-height: 44px; min-width: 44px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; text-decoration: none; }
+  @media (max-width: 640px) {
+    .site-bar { left: 8px; max-width: calc(100% - 16px); }
+    .site-bar a, .site-bar span { padding: 4px 11px; font-size: 12.5px; }
+    .lang-toggle { position: absolute; top: 62px; right: 8px; }   /* 狭い幅では帯と1行に収まらないので、言語ボタンは帯の下に置き、ページと一緒に流す */
+  }
+  .share-label, .page-footer { font-size: 12px; }
+  .article-title, .area-name { text-wrap: balance; }
+
+  .section p { font-size: 16px; line-height: 1.75; }
+  .section h3 { font-size: 17px; }
+  .section-label, .shrine-badge, .shrine-meta span b, .quick-fact-label, .getting-there-title, .getting-there-label, .next-shrine-set, .next-shrine-en { font-size: 12px; }
+  .shrine-meta, .photo-block-caption, .next-shrine-why { font-size: 13px; }
+  .quick-fact-value, .getting-there-value, .gm-legend li { font-size: 14px; }
+  .next-shrines-lead { font-size: 14px; }
+  .grounds-map figcaption, .gm-key { font-size: 13px; }
+  #grounds-map { scroll-margin-top: 64px; }
+</style><noscript><style>.section,.photo-block{opacity:1!important;transform:none!important}</style></noscript><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Chiyo no Mori", "item": "https://nocta-works.github.io/chiyonomori/"}, {"@type": "ListItem", "position": 2, "name": "Tokyo", "item": "https://nocta-works.github.io/chiyonomori/areas/tokyo.html"}, {"@type": "ListItem", "position": 3, "name": "Okunitama Shrine (Okunitama Jinja)", "item": "https://nocta-works.github.io/chiyonomori/shrines/okunitama-jinja.html"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TouristAttraction", "name": "Okunitama Shrine (Okunitama Jinja)", "description": "Okunitama Shrine in Tokyo: the soja of Musashi Province, enshrining its first to sixth ichinomiya. The Baba Daimon zelkova avenue. Photos from a visit.", "url": "https://nocta-works.github.io/chiyonomori/shrines/okunitama-jinja.html", "image": "https://nocta-works.github.io/chiyonomori/assets/og/okunitama-jinja.jpg", "alternateName": "大国魂神社", "address": {"@type": "PostalAddress", "addressCountry": "JP", "addressRegion": "Tokyo", "addressLocality": "Fuchu"}, "geo": {"@type": "GeoCoordinates", "latitude": 35.66733, "longitude": 139.479}, "sameAs": "https://www.ookunitamajinja.or.jp/"}</script></head>
 <body>
-<a class="back-link" href="../map.html#mock-app">← Back to map</a>
+<nav aria-label="Site" class="site-bar"><a class="site-bar-home" data-goatcounter-click="nav-home" href="../index.html">Chiyo no Mori</a><a class="site-bar-area" data-goatcounter-click="nav-area" href="../areas/tokyo.html">Tokyo</a><a class="site-bar-map" data-goatcounter-click="nav-map" href="../map.html#mock-app">Map</a></nav>
 <div class="lang-toggle"><a class="lang-btn active" data-goatcounter-click="lang-en" href="https://nocta-works.github.io/chiyonomori/shrines/okunitama-jinja.html">EN</a><a class="lang-btn" data-goatcounter-click="lang-ja" href="https://nocta-works.github.io/chiyonomori/ja/shrines/okunitama-jinja.html">日本語</a></div>
 <div class="shrine-hero">
 <img alt="Worship hall" fetchpriority="high" height="900" src="../assets/okunitama-haiden.jpg" width="1600"/>

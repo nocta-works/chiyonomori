@@ -197,6 +197,8 @@
   .article-body ol li { line-height: 1.95; opacity: 0.9; margin-bottom: 12px; }
   .article-body a { text-underline-offset: 2px; text-decoration-color: rgba(245,208,138,0.45); }
   .type-family { margin: 26px 0 8px; font-size: 12px; letter-spacing: 0.14em; color: var(--gold-muted); text-transform: uppercase; }
+  h5.type-family { font-weight: 400; }
+  .types-table h6.tt-h { margin: 0; font: inherit; color: inherit; letter-spacing: inherit; }   /* 依頼CR-2：型の名前を見出しに（見た目は表の文字のまま） */
   .types-table td:first-child { white-space: normal; font-weight: 600; }
   .types-table th { white-space: normal; }
   @media (min-width: 601px) {
@@ -266,9 +268,39 @@
   .kofi-row .kofi-btn:hover, .kofi-row .kofi-btn:focus-visible { border-color: var(--gold); background: rgba(245,208,138,0.08); }
   .kofi-row .tip-glyph { width: 1.1em; height: 1.1em; margin-right: 0.45em; flex-shrink: 0; }
   @media (max-width: 640px), (pointer: coarse) { .kofi-row .kofi-btn { min-height: 44px; box-sizing: border-box; } }   /* スマホは縦も横も（横向きは幅が640pxを超えるので、タッチの端末でも） */
-</style></head>
+</style><style>
+  .site-bar { position: fixed; top: 10px; left: 12px; z-index: 11; display: flex; align-items: stretch; gap: 4px; max-width: calc(100% - 24px); }
+  .site-bar a, .site-bar span { min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; padding: 4px 14px;
+    border: 1px solid var(--border-4); border-radius: 24px; background: rgba(0,0,0,0.55); color: var(--tan-text); font-size: 13px; line-height: 1.2; text-decoration: none; text-align: center; white-space: nowrap; }
+  .site-bar a:hover, .site-bar a:focus-visible { border-color: var(--gold); color: var(--gold); }
+  .site-bar .site-bar-area { white-space: normal; min-width: 0; }
+  .site-bar .is-current { background: rgba(60,42,10,0.88); border-color: var(--gold); color: var(--gold); }
+  .lang-toggle { top: 10px; right: 12px; }
+  .lang-toggle .lang-btn { min-height: 44px; min-width: 44px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; text-decoration: none; }
+  @media (max-width: 640px) {
+    .site-bar { left: 8px; max-width: calc(100% - 16px); }
+    .site-bar a, .site-bar span { padding: 4px 11px; font-size: 12.5px; }
+    .lang-toggle { position: absolute; top: 62px; right: 8px; }   /* 狭い幅では帯と1行に収まらないので、言語ボタンは帯の下に置き、ページと一緒に流す */
+  }
+  .share-label, .page-footer { font-size: 12px; }
+  .article-title, .area-name { text-wrap: balance; }
+
+  .article-body, .article-lead { font-size: 16px; }
+  .article-body h3 { font-size: 17px; }
+  .article-nav-label, .article-index-item::before, .beyond-label, .torii-legend-num, .type-family, .rank-count { font-size: 12px; }
+  .article-body .beyond-basics a::before, .stack-table td .cell-label { font-size: 12px; }
+  .article-note, .diagram-note, .tt-feat, .emblem-shrines, .rank-name, .flow-branch { font-size: 13px; }
+  .article-body .beyond-basics a, .article-body .flow-outs li, .article-bridge, .article-table, .article-deeper, .beyond-desc, .flow-step, .torii-legend-row, .tt-name { font-size: 14px; }
+  .stack-table td:first-child { font-size: 15px; }
+  .article-index { top: 62px; }
+  .article-index-item { font-size: 12px; }
+  html { scroll-padding-top: 122px; }
+  .article-hero { padding-top: 128px; }
+  @media (min-width: 1200px) { .article-index { top: 14px; } .article-hero { padding-top: 110px; } }
+  @media (max-width: 640px) { .lang-toggle { top: 120px; } .article-hero { padding-top: 176px; } .article-index-item { padding: 6px 2px; } }
+</style><noscript><style>.section,.photo-block{opacity:1!important;transform:none!important}</style></noscript><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Chiyo no Mori", "item": "https://nocta-works.github.io/chiyonomori/"}, {"@type": "ListItem", "position": 2, "name": "Torii gate types and shrine grounds — what to look at", "item": "https://nocta-works.github.io/chiyonomori/articles/torii-and-grounds.html"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Torii gate types and shrine grounds — what to look at", "description": "Eight torii gate types, from the plain Shinmei and common Myojin to the gabled Sanno: how to tell them apart, and the shrines they are named after.", "image": "https://nocta-works.github.io/chiyonomori/assets/og/torii-and-grounds.jpg", "inLanguage": "en", "url": "https://nocta-works.github.io/chiyonomori/articles/torii-and-grounds.html", "mainEntityOfPage": "https://nocta-works.github.io/chiyonomori/articles/torii-and-grounds.html", "publisher": {"@type": "Organization", "name": "Chiyo no Mori", "url": "https://nocta-works.github.io/chiyonomori/"}}</script></head>
 <body>
-<a class="back-link" href="../map.html#mock-app" id="back-link">← Back to map</a>
+<nav aria-label="Site" class="site-bar"><a class="site-bar-home" data-goatcounter-click="nav-home" href="../index.html">Chiyo no Mori</a><a class="site-bar-area" data-goatcounter-click="nav-area" href="../areas/tokyo.html">Tokyo</a><a class="site-bar-map" data-goatcounter-click="nav-map" href="../map.html#mock-app" id="back-link">Map</a></nav>
 <div class="lang-toggle"><a class="lang-btn active" data-goatcounter-click="lang-en" href="https://nocta-works.github.io/chiyonomori/articles/torii-and-grounds.html">EN</a><a class="lang-btn" data-goatcounter-click="lang-ja" href="https://nocta-works.github.io/chiyonomori/ja/articles/torii-and-grounds.html">日本語</a></div>
 <nav aria-label="神社の基礎知識 / Basics" class="article-index">
 <ol class="article-index-list" role="list">
@@ -280,7 +312,7 @@
 </nav>
 <div class="article-hero">
 <span class="article-eyebrow">Beginner · Article 3 of 4</span>
-<h1 class="article-title">Torii and shrine grounds — what to look at</h1>
+<h1 class="article-title">Torii gate types and shrine grounds — what to look at</h1>
 <p class="article-lead">A torii is not a gate. It marks a boundary. Beyond it is the realm of the gods, and the torii has no further function. Two sections look at outside and inside the boundary — torii, then the shrine grounds.</p>
 </div>
 <div class="article-body">
@@ -337,24 +369,24 @@
 </div>
 <h4 id="named-after">Each type is named after a shrine, and every one of those shrines is on this map</h4>
 <p><span>Many torii types take their names from </span><strong>the shrine best known for that form</strong><span>, and all of those shrines are on this map. Learn a type, then go and see the shrine it comes from.</span></p>
-<p class="type-family">Shinmei family</p>
+<h5 class="type-family">Shinmei family</h5>
 <div class="table-wrap"><table class="article-table stack-table types-table">
 <thead><tr><th><span>Type</span></th><th><span>How to recognise it</span></th><th><span>Named after (on the map)</span></th><th><span>Photo</span></th></tr></thead>
 <tbody>
-<tr><td><span>Shinmei torii</span></td><td><span class="cell-label">How to recognise it</span><span>Just pillars, a top lintel (kasagi) and a tie beam (nuki): the plainest form.</span></td><td><span class="cell-label">Named after / example</span><span>(the name of the family)</span></td><td class="type-photo-cell"></td></tr>
-<tr><td><span>Ise torii</span></td><td><span class="cell-label">How to recognise it</span><span>A Shinmei type whose kasagi has its upper surface cut at an angle, so its cross-section is a pentagon or similar.</span></td><td><span class="cell-label">Named after / example</span><a href="../shrines/ise-jingu.html">Ise Jingu</a></td><td class="type-photo-cell"><figure class="type-photo"><img alt="An Ise-style torii (Ise Jingu), seen against the light: no second beam under the top lintel" decoding="async" height="371" loading="lazy" src="../assets/torii-type-ise.jpg" width="720"/></figure></td></tr>
-<tr><td><span>Kashima torii</span></td><td><span class="cell-label">How to recognise it</span><span>A Shinmei type in which the lower beam (nuki) runs through the pillars, sticks out on both sides and is fixed with wedges.</span></td><td><span class="cell-label">Named after / example</span><a href="../shrines/kashima-jingu.html">Kashima Jingu</a></td><td class="type-photo-cell"><figure class="type-photo"><img alt="A Kashima-style torii at Kashima Jingu: the tie beam runs through the pillars" decoding="async" height="440" loading="lazy" src="../assets/torii-type-kashima.jpg" width="720"/></figure></td></tr>
+<tr><td><h6 class="tt-h" id="shinmei-torii">Shinmei torii</h6></td><td><span class="cell-label">How to recognise it</span><span>Just pillars, a top lintel (kasagi) and a tie beam (nuki): the plainest form.</span></td><td><span class="cell-label">Named after / example</span><span>(the name of the family)</span></td><td class="type-photo-cell"></td></tr>
+<tr><td><h6 class="tt-h" id="ise-torii">Ise torii</h6></td><td><span class="cell-label">How to recognise it</span><span>A Shinmei type whose kasagi has its upper surface cut at an angle, so its cross-section is a pentagon or similar.</span></td><td><span class="cell-label">Named after / example</span><a href="../shrines/ise-jingu.html">Ise Jingu</a></td><td class="type-photo-cell"><figure class="type-photo"><img alt="An Ise-style torii (Ise Jingu), seen against the light: no second beam under the top lintel" decoding="async" height="371" loading="lazy" src="../assets/torii-type-ise.jpg" width="720"/></figure></td></tr>
+<tr><td><h6 class="tt-h" id="kashima-torii">Kashima torii</h6></td><td><span class="cell-label">How to recognise it</span><span>A Shinmei type in which the lower beam (nuki) runs through the pillars, sticks out on both sides and is fixed with wedges.</span></td><td><span class="cell-label">Named after / example</span><a href="../shrines/kashima-jingu.html">Kashima Jingu</a></td><td class="type-photo-cell"><figure class="type-photo"><img alt="A Kashima-style torii at Kashima Jingu: the tie beam runs through the pillars" decoding="async" height="440" loading="lazy" src="../assets/torii-type-kashima.jpg" width="720"/></figure></td></tr>
 </tbody>
 </table></div>
-<p class="type-family">Myojin family</p>
+<h5 class="type-family">Myojin family</h5>
 <div class="table-wrap"><table class="article-table stack-table types-table">
 <thead><tr><th><span>Type</span></th><th><span>How to recognise it</span></th><th><span>Named after (on the map)</span></th><th><span>Photo</span></th></tr></thead>
 <tbody data-region="kanto-tokai">
-<tr><td><span>Myojin torii</span></td><td><span class="cell-label">How to recognise it</span><span>A shimagi below the kasagi, whose ends curve upward. The most common type today; it spread from the Middle Ages onward.</span></td><td><span class="cell-label">Named after / example</span><span>(the name of the family)</span></td><td class="type-photo-cell"><figure class="type-photo"><img alt="The great torii of Meiji Jingu, a wooden Myojin torii: a shimagi under the kasagi, whose ends curve upward" decoding="async" height="465" loading="lazy" src="../assets/torii-type-meiji.jpg" width="720"/></figure></td></tr>
-<tr><td><span>Kasuga torii</span></td><td><span class="cell-label">How to recognise it</span><span>Kasagi and shimagi are horizontal, with no upward curve. Often vermilion.</span></td><td><span class="cell-label">Named after / example</span><a href="../map.html?shrine=奈良|春日大社#mock-app">Kasuga Taisha</a></td><td class="type-photo-cell"></td></tr>
-<tr><td><span>Inari torii</span></td><td><span class="cell-label">How to recognise it</span><span>A round seat (daiwa) at the top of each pillar. Often vermilion.</span></td><td><span class="cell-label">Named after / example</span><span>Common at Inari shrines (on this map: </span><a href="../map.html?shrine=京都|伏見稲荷大社#mock-app">Fushimi Inari Taisha</a><span>)</span></td><td class="type-photo-cell"><figure class="type-photo"><img alt="An Inari-style torii at Shirasasa Inari Jinja: round seats (daiwa) at the top of the pillars" decoding="async" height="464" loading="lazy" src="../assets/torii-type-inari.jpg" width="720"/></figure></td></tr>
-<tr><td><span>Sanno torii</span></td><td><span class="cell-label">How to recognise it</span><span>A triangular, roof-shaped gable (a gassho gable) sits on top of the kasagi.</span></td><td><span class="cell-label">Named after / example</span><a href="../map.html?shrine=滋賀|日吉大社#mock-app">Hiyoshi Taisha</a><span> (Shiga); in Tokyo, </span><a href="../shrines/hie-jinja.html">Hie Jinja</a></td><td class="type-photo-cell"><figure class="type-photo"><img alt="A Sanno-style torii at Hie Jinja: a triangular gable on top of the kasagi" decoding="async" height="405" loading="lazy" src="../assets/torii-type-sanno.jpg" width="720"/></figure></td></tr>
-<tr><td><span>Ryobu torii</span></td><td><span class="cell-label">How to recognise it</span><span>Supporting posts (hikae-bashira) stand in front of and behind the pillars, joined to them by tie beams.</span></td><td><span class="cell-label">Named after / example</span><a href="../map.html?shrine=広島|厳島神社#mock-app">Itsukushima Jinja</a><span> (the great torii in the sea)</span></td><td class="type-photo-cell"></td></tr>
+<tr><td><h6 class="tt-h" id="myojin-torii">Myojin torii</h6></td><td><span class="cell-label">How to recognise it</span><span>A shimagi below the kasagi, whose ends curve upward. The most common type today; it spread from the Middle Ages onward.</span></td><td><span class="cell-label">Named after / example</span><span>(the name of the family)</span></td><td class="type-photo-cell"><figure class="type-photo"><img alt="The great torii of Meiji Jingu, a wooden Myojin torii: a shimagi under the kasagi, whose ends curve upward" decoding="async" height="465" loading="lazy" src="../assets/torii-type-meiji.jpg" width="720"/></figure></td></tr>
+<tr><td><h6 class="tt-h" id="kasuga-torii">Kasuga torii</h6></td><td><span class="cell-label">How to recognise it</span><span>Kasagi and shimagi are horizontal, with no upward curve. Often vermilion.</span></td><td><span class="cell-label">Named after / example</span><a href="../map.html?shrine=奈良|春日大社#mock-app">Kasuga Taisha</a></td><td class="type-photo-cell"></td></tr>
+<tr><td><h6 class="tt-h" id="inari-torii">Inari torii</h6></td><td><span class="cell-label">How to recognise it</span><span>A round seat (daiwa) at the top of each pillar. Often vermilion.</span></td><td><span class="cell-label">Named after / example</span><span>Common at Inari shrines (on this map: </span><a href="../map.html?shrine=京都|伏見稲荷大社#mock-app">Fushimi Inari Taisha</a><span>)</span></td><td class="type-photo-cell"><figure class="type-photo"><img alt="An Inari-style torii at Shirasasa Inari Jinja: round seats (daiwa) at the top of the pillars" decoding="async" height="464" loading="lazy" src="../assets/torii-type-inari.jpg" width="720"/></figure></td></tr>
+<tr><td><h6 class="tt-h" id="sanno-torii">Sanno torii</h6></td><td><span class="cell-label">How to recognise it</span><span>A triangular, roof-shaped gable (a gassho gable) sits on top of the kasagi.</span></td><td><span class="cell-label">Named after / example</span><a href="../map.html?shrine=滋賀|日吉大社#mock-app">Hiyoshi Taisha</a><span> (Shiga); in Tokyo, </span><a href="../shrines/hie-jinja.html">Hie Jinja</a></td><td class="type-photo-cell"><figure class="type-photo"><img alt="A Sanno-style torii at Hie Jinja: a triangular gable on top of the kasagi" decoding="async" height="405" loading="lazy" src="../assets/torii-type-sanno.jpg" width="720"/></figure></td></tr>
+<tr><td><h6 class="tt-h" id="ryobu-torii">Ryobu torii</h6></td><td><span class="cell-label">How to recognise it</span><span>Supporting posts (hikae-bashira) stand in front of and behind the pillars, joined to them by tie beams.</span></td><td><span class="cell-label">Named after / example</span><a href="../map.html?shrine=広島|厳島神社#mock-app">Itsukushima Jinja</a><span> (the great torii in the sea)</span></td><td class="type-photo-cell"></td></tr>
 </tbody>
 </table></div>
 <!-- region: kansai 住吉鳥居（住吉大社）・三輪鳥居（大神神社）は、辞典の記述が薄いか食い違うので今回は入れていない。京都・大阪版が入ったら、住吉を公式で確かめて、上の表の後ろに足す（【地域】）。宇佐鳥居・八幡鳥居は名前の元の社の記述が無い／一つの辞典だけなので入れない。 -->

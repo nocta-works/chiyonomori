@@ -197,6 +197,8 @@
   .article-body ol li { line-height: 1.95; opacity: 0.9; margin-bottom: 12px; }
   .article-body a { text-underline-offset: 2px; text-decoration-color: rgba(245,208,138,0.45); }
   .type-family { margin: 26px 0 8px; font-size: 12px; letter-spacing: 0.14em; color: var(--gold-muted); text-transform: uppercase; }
+  h5.type-family { font-weight: 400; }
+  .types-table h6.tt-h { margin: 0; font: inherit; color: inherit; letter-spacing: inherit; }   /* 依頼CR-2：型の名前を見出しに（見た目は表の文字のまま） */
   .types-table td:first-child { white-space: normal; font-weight: 600; }
   .types-table th { white-space: normal; }
   @media (min-width: 601px) {
@@ -266,9 +268,39 @@
   .kofi-row .kofi-btn:hover, .kofi-row .kofi-btn:focus-visible { border-color: var(--gold); background: rgba(245,208,138,0.08); }
   .kofi-row .tip-glyph { width: 1.1em; height: 1.1em; margin-right: 0.45em; flex-shrink: 0; }
   @media (max-width: 640px), (pointer: coarse) { .kofi-row .kofi-btn { min-height: 44px; box-sizing: border-box; } }   /* スマホは縦も横も（横向きは幅が640pxを超えるので、タッチの端末でも） */
-</style></head>
+</style><style>
+  .site-bar { position: fixed; top: 10px; left: 12px; z-index: 11; display: flex; align-items: stretch; gap: 4px; max-width: calc(100% - 24px); }
+  .site-bar a, .site-bar span { min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; padding: 4px 14px;
+    border: 1px solid var(--border-4); border-radius: 24px; background: rgba(0,0,0,0.55); color: var(--tan-text); font-size: 13px; line-height: 1.2; text-decoration: none; text-align: center; white-space: nowrap; }
+  .site-bar a:hover, .site-bar a:focus-visible { border-color: var(--gold); color: var(--gold); }
+  .site-bar .site-bar-area { white-space: normal; min-width: 0; }
+  .site-bar .is-current { background: rgba(60,42,10,0.88); border-color: var(--gold); color: var(--gold); }
+  .lang-toggle { top: 10px; right: 12px; }
+  .lang-toggle .lang-btn { min-height: 44px; min-width: 44px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; text-decoration: none; }
+  @media (max-width: 640px) {
+    .site-bar { left: 8px; max-width: calc(100% - 16px); }
+    .site-bar a, .site-bar span { padding: 4px 11px; font-size: 12.5px; }
+    .lang-toggle { position: absolute; top: 62px; right: 8px; }   /* 狭い幅では帯と1行に収まらないので、言語ボタンは帯の下に置き、ページと一緒に流す */
+  }
+  .share-label, .page-footer { font-size: 12px; }
+  .article-title, .area-name { text-wrap: balance; }
+
+  .article-body, .article-lead { font-size: 16px; }
+  .article-body h3 { font-size: 17px; }
+  .article-nav-label, .article-index-item::before, .beyond-label, .torii-legend-num, .type-family, .rank-count { font-size: 12px; }
+  .article-body .beyond-basics a::before, .stack-table td .cell-label { font-size: 12px; }
+  .article-note, .diagram-note, .tt-feat, .emblem-shrines, .rank-name, .flow-branch { font-size: 13px; }
+  .article-body .beyond-basics a, .article-body .flow-outs li, .article-bridge, .article-table, .article-deeper, .beyond-desc, .flow-step, .torii-legend-row, .tt-name { font-size: 14px; }
+  .stack-table td:first-child { font-size: 15px; }
+  .article-index { top: 62px; }
+  .article-index-item { font-size: 12px; }
+  html { scroll-padding-top: 122px; }
+  .article-hero { padding-top: 128px; }
+  @media (min-width: 1200px) { .article-index { top: 14px; } .article-hero { padding-top: 110px; } }
+  @media (max-width: 640px) { .lang-toggle { top: 120px; } .article-hero { padding-top: 176px; } .article-index-item { padding: 6px 2px; } }
+</style><noscript><style>.section,.photo-block{opacity:1!important;transform:none!important}</style></noscript><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "千代の杜", "item": "https://nocta-works.github.io/chiyonomori/ja/"}, {"@type": "ListItem", "position": 2, "name": "鳥居の型と境内——何を見るか", "item": "https://nocta-works.github.io/chiyonomori/ja/articles/torii-and-grounds.html"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "鳥居の型と境内——何を見るか", "description": "鳥居は門ではない。境界の印。くぐった先は神の領域という合図で、それ以上の機能を持たない。境界の外側と内側、鳥居と境内——2つの節で見る。", "image": "https://nocta-works.github.io/chiyonomori/assets/og/torii-and-grounds.jpg", "inLanguage": "ja", "url": "https://nocta-works.github.io/chiyonomori/ja/articles/torii-and-grounds.html", "mainEntityOfPage": "https://nocta-works.github.io/chiyonomori/ja/articles/torii-and-grounds.html", "publisher": {"@type": "Organization", "name": "Chiyo no Mori", "url": "https://nocta-works.github.io/chiyonomori/ja/"}}</script></head>
 <body>
-<a class="back-link" href="../map.html#mock-app" id="back-link">← 地図に戻る</a>
+<nav aria-label="サイト内の移動" class="site-bar"><a class="site-bar-home" data-goatcounter-click="nav-home" href="../index.html">千代の杜</a><a class="site-bar-area" data-goatcounter-click="nav-area" href="../areas/tokyo.html">東京</a><a class="site-bar-map" data-goatcounter-click="nav-map" href="../map.html#mock-app" id="back-link">地図</a></nav>
 <div class="lang-toggle"><a class="lang-btn" data-goatcounter-click="lang-en" href="https://nocta-works.github.io/chiyonomori/articles/torii-and-grounds.html">EN</a><a class="lang-btn active" data-goatcounter-click="lang-ja" href="https://nocta-works.github.io/chiyonomori/ja/articles/torii-and-grounds.html">日本語</a></div>
 <nav aria-label="神社の基礎知識 / Basics" class="article-index">
 <ol class="article-index-list" role="list">
@@ -280,7 +312,7 @@
 </nav>
 <div class="article-hero">
 <span class="article-eyebrow">初心者向け・記事3／全4本</span>
-<h1 class="article-title">鳥居と境内——何を見るか</h1>
+<h1 class="article-title">鳥居の型と境内——何を見るか</h1>
 <p class="article-lead">鳥居は門ではない。<strong>境界の印。</strong>くぐった先は神の領域という合図で、それ以上の機能を持たない。境界の外側と内側、鳥居と境内——2つの節で見る。</p>
 </div>
 <div class="article-body">
@@ -337,24 +369,24 @@
 </div>
 <h4 id="named-after">型ごとに、名前の元の社がある——そして、その社は全部この地図にある</h4>
 <p><span>鳥居の型の多くは、</span><strong>その形で知られる社の名前</strong><span>で呼ばれる。この地図には、その社が全部載っている。型を覚えたら、地図で元の社を見に行ける。</span></p>
-<p class="type-family">神明系</p>
+<h5 class="type-family">神明系</h5>
 <div class="table-wrap"><table class="article-table stack-table types-table">
 <thead><tr><th><span>型</span></th><th><span>見分け方</span></th><th><span>名前の元・代表の社</span></th><th><span>写真</span></th></tr></thead>
 <tbody>
-<tr><td><span>神明鳥居</span></td><td><span class="cell-label">見分け方</span><span>柱・笠木・貫だけの、一番素朴な形。</span></td><td><span class="cell-label">名前の元・代表の社</span><span>（系統の名前）</span></td><td class="type-photo-cell"></td></tr>
-<tr><td><span>伊勢鳥居</span></td><td><span class="cell-label">見分け方</span><span>神明系で、笠木の上の面が角に削られ、断面が五角形などになる。</span></td><td><span class="cell-label">名前の元・代表の社</span><a href="../shrines/ise-jingu.html">伊勢神宮</a></td><td class="type-photo-cell"><figure class="type-photo"><img alt="伊勢鳥居（伊勢神宮）。逆光。笠木の下に島木は無い" decoding="async" height="371" loading="lazy" src="../../assets/torii-type-ise.jpg" width="720"/></figure></td></tr>
-<tr><td><span>鹿島鳥居</span></td><td><span class="cell-label">見分け方</span><span>神明系で、下の横木（貫）の両端が柱の外に突き出て、くさびで留める。</span></td><td><span class="cell-label">名前の元・代表の社</span><a href="../shrines/kashima-jingu.html">鹿島神宮</a></td><td class="type-photo-cell"><figure class="type-photo"><img alt="鹿島神宮の鹿島鳥居。貫が柱を貫いて突き出ている" decoding="async" height="440" loading="lazy" src="../../assets/torii-type-kashima.jpg" width="720"/></figure></td></tr>
+<tr><td><h6 class="tt-h" id="shinmei-torii">神明鳥居</h6></td><td><span class="cell-label">見分け方</span><span>柱・笠木・貫だけの、一番素朴な形。</span></td><td><span class="cell-label">名前の元・代表の社</span><span>（系統の名前）</span></td><td class="type-photo-cell"></td></tr>
+<tr><td><h6 class="tt-h" id="ise-torii">伊勢鳥居</h6></td><td><span class="cell-label">見分け方</span><span>神明系で、笠木の上の面が角に削られ、断面が五角形などになる。</span></td><td><span class="cell-label">名前の元・代表の社</span><a href="../shrines/ise-jingu.html">伊勢神宮</a></td><td class="type-photo-cell"><figure class="type-photo"><img alt="伊勢鳥居（伊勢神宮）。逆光。笠木の下に島木は無い" decoding="async" height="371" loading="lazy" src="../../assets/torii-type-ise.jpg" width="720"/></figure></td></tr>
+<tr><td><h6 class="tt-h" id="kashima-torii">鹿島鳥居</h6></td><td><span class="cell-label">見分け方</span><span>神明系で、下の横木（貫）の両端が柱の外に突き出て、くさびで留める。</span></td><td><span class="cell-label">名前の元・代表の社</span><a href="../shrines/kashima-jingu.html">鹿島神宮</a></td><td class="type-photo-cell"><figure class="type-photo"><img alt="鹿島神宮の鹿島鳥居。貫が柱を貫いて突き出ている" decoding="async" height="440" loading="lazy" src="../../assets/torii-type-kashima.jpg" width="720"/></figure></td></tr>
 </tbody>
 </table></div>
-<p class="type-family">明神系</p>
+<h5 class="type-family">明神系</h5>
 <div class="table-wrap"><table class="article-table stack-table types-table">
 <thead><tr><th><span>型</span></th><th><span>見分け方</span></th><th><span>名前の元・代表の社</span></th><th><span>写真</span></th></tr></thead>
 <tbody data-region="kanto-tokai">
-<tr><td><span>明神鳥居</span></td><td><span class="cell-label">見分け方</span><span>笠木の下に島木。笠木の端が反り上がる。今いちばん多い型（中世以後に広まった）。</span></td><td><span class="cell-label">名前の元・代表の社</span><span>（系統の名前）</span></td><td class="type-photo-cell"><figure class="type-photo"><img alt="明治神宮の大鳥居（明神鳥居）。笠木の下に島木があり、笠木の端が反る" decoding="async" height="465" loading="lazy" src="../../assets/torii-type-meiji.jpg" width="720"/></figure></td></tr>
-<tr><td><span>春日鳥居</span></td><td><span class="cell-label">見分け方</span><span>笠木と島木が水平で反りが無い。多くは朱塗り。</span></td><td><span class="cell-label">名前の元・代表の社</span><a href="../map.html?shrine=奈良|春日大社#mock-app">春日大社</a></td><td class="type-photo-cell"></td></tr>
-<tr><td><span>稲荷鳥居</span></td><td><span class="cell-label">見分け方</span><span>柱の上端に丸い座（台輪）がある。朱塗りが多い。</span></td><td><span class="cell-label">名前の元・代表の社</span><span>稲荷神社に多い（地図＝</span><a href="../map.html?shrine=京都|伏見稲荷大社#mock-app">伏見稲荷大社</a><span>）</span></td><td class="type-photo-cell"><figure class="type-photo"><img alt="白笹稲荷神社の稲荷鳥居。柱の上端に丸い座（台輪）がある" decoding="async" height="464" loading="lazy" src="../../assets/torii-type-inari.jpg" width="720"/></figure></td></tr>
-<tr><td><span>山王鳥居</span></td><td><span class="cell-label">見分け方</span><span>笠木の上に、三角の屋根形（合掌の破風）が乗る。</span></td><td><span class="cell-label">名前の元・代表の社</span><a href="../map.html?shrine=滋賀|日吉大社#mock-app">日吉大社</a><span>（滋賀）／東京なら</span><a href="../shrines/hie-jinja.html">日枝神社</a></td><td class="type-photo-cell"><figure class="type-photo"><img alt="日枝神社の山王鳥居。笠木の上に三角の破風が乗る" decoding="async" height="405" loading="lazy" src="../../assets/torii-type-sanno.jpg" width="720"/></figure></td></tr>
-<tr><td><span>両部鳥居</span></td><td><span class="cell-label">見分け方</span><span>柱の前後に支えの柱（控柱）が立ち、貫でつながる。</span></td><td><span class="cell-label">名前の元・代表の社</span><a href="../map.html?shrine=広島|厳島神社#mock-app">厳島神社</a><span>（海の中の大鳥居）</span></td><td class="type-photo-cell"></td></tr>
+<tr><td><h6 class="tt-h" id="myojin-torii">明神鳥居</h6></td><td><span class="cell-label">見分け方</span><span>笠木の下に島木。笠木の端が反り上がる。今いちばん多い型（中世以後に広まった）。</span></td><td><span class="cell-label">名前の元・代表の社</span><span>（系統の名前）</span></td><td class="type-photo-cell"><figure class="type-photo"><img alt="明治神宮の大鳥居（明神鳥居）。笠木の下に島木があり、笠木の端が反る" decoding="async" height="465" loading="lazy" src="../../assets/torii-type-meiji.jpg" width="720"/></figure></td></tr>
+<tr><td><h6 class="tt-h" id="kasuga-torii">春日鳥居</h6></td><td><span class="cell-label">見分け方</span><span>笠木と島木が水平で反りが無い。多くは朱塗り。</span></td><td><span class="cell-label">名前の元・代表の社</span><a href="../map.html?shrine=奈良|春日大社#mock-app">春日大社</a></td><td class="type-photo-cell"></td></tr>
+<tr><td><h6 class="tt-h" id="inari-torii">稲荷鳥居</h6></td><td><span class="cell-label">見分け方</span><span>柱の上端に丸い座（台輪）がある。朱塗りが多い。</span></td><td><span class="cell-label">名前の元・代表の社</span><span>稲荷神社に多い（地図＝</span><a href="../map.html?shrine=京都|伏見稲荷大社#mock-app">伏見稲荷大社</a><span>）</span></td><td class="type-photo-cell"><figure class="type-photo"><img alt="白笹稲荷神社の稲荷鳥居。柱の上端に丸い座（台輪）がある" decoding="async" height="464" loading="lazy" src="../../assets/torii-type-inari.jpg" width="720"/></figure></td></tr>
+<tr><td><h6 class="tt-h" id="sanno-torii">山王鳥居</h6></td><td><span class="cell-label">見分け方</span><span>笠木の上に、三角の屋根形（合掌の破風）が乗る。</span></td><td><span class="cell-label">名前の元・代表の社</span><a href="../map.html?shrine=滋賀|日吉大社#mock-app">日吉大社</a><span>（滋賀）／東京なら</span><a href="../shrines/hie-jinja.html">日枝神社</a></td><td class="type-photo-cell"><figure class="type-photo"><img alt="日枝神社の山王鳥居。笠木の上に三角の破風が乗る" decoding="async" height="405" loading="lazy" src="../../assets/torii-type-sanno.jpg" width="720"/></figure></td></tr>
+<tr><td><h6 class="tt-h" id="ryobu-torii">両部鳥居</h6></td><td><span class="cell-label">見分け方</span><span>柱の前後に支えの柱（控柱）が立ち、貫でつながる。</span></td><td><span class="cell-label">名前の元・代表の社</span><a href="../map.html?shrine=広島|厳島神社#mock-app">厳島神社</a><span>（海の中の大鳥居）</span></td><td class="type-photo-cell"></td></tr>
 </tbody>
 </table></div>
 <!-- region: kansai 住吉鳥居（住吉大社）・三輪鳥居（大神神社）は、辞典の記述が薄いか食い違うので今回は入れていない。京都・大阪版が入ったら、住吉を公式で確かめて、上の表の後ろに足す（【地域】）。宇佐鳥居・八幡鳥居は名前の元の社の記述が無い／一つの辞典だけなので入れない。 -->

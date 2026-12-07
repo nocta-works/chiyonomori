@@ -258,15 +258,37 @@
   .kofi-row .kofi-btn:hover, .kofi-row .kofi-btn:focus-visible { border-color: var(--gold); background: rgba(245,208,138,0.08); }
   .kofi-row .tip-glyph { width: 1.1em; height: 1.1em; margin-right: 0.45em; flex-shrink: 0; }
   @media (max-width: 640px), (pointer: coarse) { .kofi-row .kofi-btn { min-height: 44px; box-sizing: border-box; } }   /* スマホは縦も横も（横向きは幅が640pxを超えるので、タッチの端末でも） */
-</style></head>
+</style><style>
+  .site-bar { position: fixed; top: 10px; left: 12px; z-index: 11; display: flex; align-items: stretch; gap: 4px; max-width: calc(100% - 24px); }
+  .site-bar a, .site-bar span { min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; padding: 4px 14px;
+    border: 1px solid var(--border-4); border-radius: 24px; background: rgba(0,0,0,0.55); color: var(--tan-text); font-size: 13px; line-height: 1.2; text-decoration: none; text-align: center; white-space: nowrap; }
+  .site-bar a:hover, .site-bar a:focus-visible { border-color: var(--gold); color: var(--gold); }
+  .site-bar .site-bar-area { white-space: normal; min-width: 0; }
+  .site-bar .is-current { background: rgba(60,42,10,0.88); border-color: var(--gold); color: var(--gold); }
+  .lang-toggle { top: 10px; right: 12px; }
+  .lang-toggle .lang-btn { min-height: 44px; min-width: 44px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; text-decoration: none; }
+  @media (max-width: 640px) {
+    .site-bar { left: 8px; max-width: calc(100% - 16px); }
+    .site-bar a, .site-bar span { padding: 4px 11px; font-size: 12.5px; }
+    .lang-toggle { position: absolute; top: 62px; right: 8px; }   /* 狭い幅では帯と1行に収まらないので、言語ボタンは帯の下に置き、ページと一緒に流す */
+  }
+  .share-label, .page-footer { font-size: 12px; }
+  .article-title, .area-name { text-wrap: balance; }
+
+  .area-tagline { font-size: 16px; }
+  .section-lead { font-size: 14px; }
+  .section-title { font-size: 14px; }
+  .lv-desc .section-title, .shrine-card-tag, .lv-card-sub, .shrine-card-en, .layer-num, .lv-card-place, .lv-group-name { font-size: 12px; }
+  .shrine-card-why, .shrine-notes li, .lv-card-axis, .lv-row-count { font-size: 13px; }
+</style><noscript><style>.section,.photo-block{opacity:1!important;transform:none!important}</style></noscript><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Chiyo no Mori", "item": "https://nocta-works.github.io/chiyonomori/"}, {"@type": "ListItem", "position": 2, "name": "Tokyo", "item": "https://nocta-works.github.io/chiyonomori/areas/tokyo.html"}]}</script></head>
 <body>
-<a class="back-link" href="../map.html#mock-app">← Back to map</a>
+<nav aria-label="Site" class="site-bar"><a class="site-bar-home" data-goatcounter-click="nav-home" href="../index.html">Chiyo no Mori</a><span aria-current="page" class="site-bar-area is-current">Tokyo</span><a class="site-bar-map" data-goatcounter-click="nav-map" href="../map.html#mock-app">Map</a></nav>
 <div class="lang-toggle"><a class="lang-btn active" data-goatcounter-click="lang-en" href="https://nocta-works.github.io/chiyonomori/areas/tokyo.html">EN</a><a class="lang-btn" data-goatcounter-click="lang-ja" href="https://nocta-works.github.io/chiyonomori/ja/areas/tokyo.html">日本語</a></div>
 <div class="area-hero">
 <div class="area-hero-overlay"></div>
 <div class="area-hero-content">
 <span class="area-label">A city in concentric rings</span>
-<h1 class="area-name">Tokyo</h1>
+<h1 class="area-name">Shrines in Tokyo</h1>
 <p class="area-tagline">Some central shrines are within walking distance. Others sit an hour away by train, or half a day out in the mountains and by the sea. Tokyo is not one point. It spreads in concentric rings. Longer stays make the outer rings possible.</p>
 </div>
 </div>
