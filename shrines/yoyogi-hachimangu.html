@@ -9,7 +9,7 @@
 <title>Yoyogi Hachimangu Shrine, Tokyo — Chiyo no Mori</title>
 <link href="../assets/favicon.svg" rel="icon" type="image/svg+xml"/>
 <style>
-  /* design-lab/shrines/yoyogi-hachimangu.html — 依頼Y-4（2026-09-13）：幹の
+  /* design-lab/shrines/yoyogi-hachimangu.html — 依頼Y-4（2026-09-13）・依頼DA（2026-12-24に写真を追加）：幹の
      データ変更（東京3社追加）を海外版へ反映。武蔵一宮氷川神社.html と同じ
      「写真なし」テンプレート（採用済み写真が無いため模様背景のまま）。 */
   :root {
@@ -47,8 +47,6 @@
   .shrine-hero {
     position: relative; height: 78vh; min-height: 460px;
     display: flex; align-items: flex-end;
-    background: radial-gradient(ellipse at 30% 15%, rgba(var(--gold-glow-rgb),0.10), transparent 55%),
-                repeating-linear-gradient(135deg, #241a0f 0 18px, #1c1309 18px 36px);
   }
   .shrine-hero img {
     position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
@@ -97,6 +95,40 @@
   .shrine-link.wiki { background: rgba(150,150,165,0.16); border: 1px solid rgba(150,150,165,0.4); color: #b8b8c8; }
   .shrine-link.wiki:hover { background: rgba(150,150,165,0.3); color: #d8d8e8; }
 
+  /* 依頼CO（2026-11-10）：Quick Factsの直後に置く「行き方／Getting there」の欄。枠・文字・余白はQuick Factsと同じ。
+     行は「駅から／目印／段差」。広い画面はラベルと文を横に並べ、狭い画面（520px以下）は縦に積む（文が長くても横スクロールを出さない） */
+  .getting-there {
+    max-width: 760px; margin: 0 auto 56px; padding: 20px 24px;
+    border: 1px solid var(--border-4); border-radius: 4px; background: rgba(255,255,255,0.02);
+  }
+  .quick-facts + .getting-there { margin-top: -32px; }
+  .getting-there-title { display: block; font-size: 10px; letter-spacing: 0.14em; color: var(--gold); opacity: 0.75; text-transform: uppercase; margin-bottom: 12px; }
+  .getting-there-row { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 0 16px; padding: 10px 0; border-top: 1px solid var(--border-4); }
+  .getting-there-title + .getting-there-row { border-top: 0; padding-top: 0; }
+  .getting-there-row:last-child { padding-bottom: 0; }
+  .getting-there-label { font-size: 10px; letter-spacing: 0.14em; color: var(--gold); opacity: 0.75; text-transform: uppercase; padding-top: 3px; }
+  .getting-there-value { font-size: 13.5px; color: var(--tan-text); line-height: 1.7; overflow-wrap: anywhere; }
+  @media (max-width: 520px) {
+    .getting-there-row { grid-template-columns: minmax(0, 1fr); gap: 4px 0; }
+    .getting-there-label { padding-top: 0; }
+  }
+
+  .shrine-links { display: flex; gap: 8px; margin-top: 20px; max-width: 360px; }
+  .shrine-link {
+    display: flex; align-items: center; justify-content: center; gap: 5px; flex: 1;
+    padding: 8px 10px; border-radius: 8px; font-size: 12px; text-decoration: none;
+    letter-spacing: 0.03em; white-space: nowrap; transition: background 0.15s ease, color 0.15s ease;
+  }
+  .shrine-link.gmaps { background: rgba(66,133,244,0.16); border: 1px solid rgba(66,133,244,0.4); color: #7eb8ff; }
+  .shrine-link.gmaps:hover { background: rgba(66,133,244,0.3); color: #aad4ff; }
+  .shrine-link.official { background: rgba(var(--gold-glow-rgb),0.16); border: 1px solid rgba(var(--gold-glow-rgb),0.4); color: var(--gold); }
+  .shrine-link.official:hover { background: rgba(var(--gold-glow-rgb),0.3); }
+  /* 依頼BT-3（2026-10-18）：公式サイトを確かめていない社は、名前を「Search official site／公式サイトを検索」に変えた（行き先は従来どおりGoogle検索）。
+     長い名前は2行に折り返してよい（3つのボタンが狭い幅に並ぶため） */
+  .shrine-link.official.search { white-space: normal; text-align: center; line-height: 1.25; }
+  .shrine-link.wiki { background: rgba(150,150,165,0.16); border: 1px solid rgba(150,150,165,0.4); color: #b8b8c8; }
+  .shrine-link.wiki:hover { background: rgba(150,150,165,0.3); color: #d8d8e8; }
+
   .content { max-width: 760px; margin: 0 auto; padding: 70px var(--pad-x, 6vw); }
   .section { margin-bottom: 64px; opacity: 0; transform: translateY(30px); transition: opacity 1.1s ease, transform 1.1s ease; }
   .section.revealed { opacity: 1; transform: translateY(0); }
@@ -111,6 +143,16 @@
   .section p { font-size: 14.5px; color: var(--tan-text); opacity: 0.92; margin: 0 0 12px; }
   /* 依頼CB（2026-10-23）：見どころの中の物ごとの小見出し */
   .section h3 { font-size: 15px; font-weight: 600; color: var(--gold); opacity: 0.95; margin: 22px 0 6px; letter-spacing: 0.04em; scroll-margin-top: 80px; }
+
+  .photo-block { margin: 0 auto 64px; text-align: center; opacity: 0; transform: translateY(30px); transition: opacity 1.1s ease, transform 1.1s ease; }
+  .photo-block.revealed { opacity: 1; transform: translateY(0); }
+  .photo-block img { display: block; margin: 0 auto; width: 100%; height: auto; filter: saturate(0.92) contrast(1.05); }
+  .photo-block.landscape { position: relative; left: 50%; width: min(1100px, 92vw); margin-left: calc(min(1100px, 92vw) / -2); }
+  .photo-block.portrait { max-width: 420px; }
+  .photo-block-caption {
+    max-width: 620px; margin: 16px auto 0; padding: 0 6vw;
+    font-size: 12.5px; color: var(--gold-muted); text-align: center; line-height: 1.7; letter-spacing: 0.02em;
+  }
 
   .next-shrines { max-width: 860px; margin: 72px auto 0; padding: 0 24px; }
   .next-shrines-title { font-size: 13px; letter-spacing: 0.18em; color: var(--gold); opacity: 0.8; margin-bottom: 6px; }
@@ -137,7 +179,7 @@
     .section, .photo-block { opacity: 1 !important; transform: none !important; transition: none !important; }
   }
 </style>
-<link href="https://nocta-works.github.io/chiyonomori/shrines/yoyogi-hachimangu.html" rel="canonical"/><link href="https://nocta-works.github.io/chiyonomori/shrines/yoyogi-hachimangu.html" hreflang="en" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/ja/shrines/yoyogi-hachimangu.html" hreflang="ja" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/de/shrines/yoyogi-hachimangu.html" hreflang="de" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/shrines/yoyogi-hachimangu.html" hreflang="x-default" rel="alternate"/><meta content="Yoyogi Hachimangu Shrine in Tokyo: traditionally founded in 1212. The remains of a Jomon-period settlement and a reconstructed dwelling, near Harajuku." name="description"/><meta content="article" property="og:type"/><meta content="Chiyo no Mori" property="og:site_name"/><meta content="Yoyogi Hachimangu Shrine, Tokyo — Chiyo no Mori" property="og:title"/><meta content="Yoyogi Hachimangu Shrine in Tokyo: traditionally founded in 1212. The remains of a Jomon-period settlement and a reconstructed dwelling, near Harajuku." property="og:description"/><meta content="https://nocta-works.github.io/chiyonomori/shrines/yoyogi-hachimangu.html" property="og:url"/><meta content="https://nocta-works.github.io/chiyonomori/assets/og-image.jpg" property="og:image"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta content="Yoyogi Hachimangu Shrine, Tokyo — Chiyo no Mori" property="og:image:alt"/><meta content="en_US" property="og:locale"/><meta content="ja_JP" property="og:locale:alternate"/><meta content="summary_large_image" name="twitter:card"/><meta content="Yoyogi Hachimangu Shrine, Tokyo — Chiyo no Mori" name="twitter:title"/><meta content="Yoyogi Hachimangu Shrine in Tokyo: traditionally founded in 1212. The remains of a Jomon-period settlement and a reconstructed dwelling, near Harajuku." name="twitter:description"/><meta content="https://nocta-works.github.io/chiyonomori/assets/og-image.jpg" name="twitter:image"/><style>
+<link href="https://nocta-works.github.io/chiyonomori/shrines/yoyogi-hachimangu.html" rel="canonical"/><link href="https://nocta-works.github.io/chiyonomori/shrines/yoyogi-hachimangu.html" hreflang="en" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/ja/shrines/yoyogi-hachimangu.html" hreflang="ja" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/de/shrines/yoyogi-hachimangu.html" hreflang="de" rel="alternate"/><link href="https://nocta-works.github.io/chiyonomori/shrines/yoyogi-hachimangu.html" hreflang="x-default" rel="alternate"/><meta content="Yoyogi Hachimangu Shrine in Tokyo: traditionally founded in 1212. The remains of a Jomon-period settlement and a reconstructed dwelling, near Harajuku." name="description"/><meta content="article" property="og:type"/><meta content="Chiyo no Mori" property="og:site_name"/><meta content="Yoyogi Hachimangu Shrine, Tokyo — Chiyo no Mori" property="og:title"/><meta content="Yoyogi Hachimangu Shrine in Tokyo: traditionally founded in 1212. The remains of a Jomon-period settlement and a reconstructed dwelling, near Harajuku." property="og:description"/><meta content="https://nocta-works.github.io/chiyonomori/shrines/yoyogi-hachimangu.html" property="og:url"/><meta content="https://nocta-works.github.io/chiyonomori/assets/og/yoyogi-hachimangu.jpg" property="og:image"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta content="Yoyogi Hachimangu Shrine, Tokyo — Chiyo no Mori" property="og:image:alt"/><meta content="en_US" property="og:locale"/><meta content="ja_JP" property="og:locale:alternate"/><meta content="summary_large_image" name="twitter:card"/><meta content="Yoyogi Hachimangu Shrine, Tokyo — Chiyo no Mori" name="twitter:title"/><meta content="Yoyogi Hachimangu Shrine in Tokyo: traditionally founded in 1212. The remains of a Jomon-period settlement and a reconstructed dwelling, near Harajuku." name="twitter:description"/><meta content="https://nocta-works.github.io/chiyonomori/assets/og/yoyogi-hachimangu.jpg" name="twitter:image"/><style>
   /* 依頼BP-2：共有のボタン（外部の部品は使わない） */
   .share-row { max-width: 860px; margin: 56px auto 0; padding: 0 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   .share-label { font-size: 11px; letter-spacing: 0.14em; color: var(--gold); opacity: 0.75; margin-right: 6px; }
@@ -180,11 +222,12 @@
   #grounds-map { scroll-margin-top: 64px; }
   .quick-facts .qf-festivals { grid-column: 1 / -1; }
   .qf-more { display: block; margin-top: 6px; font-size: 13px; }
-</style><noscript><style>.section,.photo-block{opacity:1!important;transform:none!important}</style></noscript><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Chiyo no Mori", "item": "https://nocta-works.github.io/chiyonomori/"}, {"@type": "ListItem", "position": 2, "name": "Tokyo", "item": "https://nocta-works.github.io/chiyonomori/areas/tokyo.html"}, {"@type": "ListItem", "position": 3, "name": "Yoyogi Hachimangu Shrine", "item": "https://nocta-works.github.io/chiyonomori/shrines/yoyogi-hachimangu.html"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TouristAttraction", "name": "Yoyogi Hachimangu Shrine", "description": "Yoyogi Hachimangu Shrine in Tokyo: traditionally founded in 1212. The remains of a Jomon-period settlement and a reconstructed dwelling, near Harajuku.", "url": "https://nocta-works.github.io/chiyonomori/shrines/yoyogi-hachimangu.html", "image": "https://nocta-works.github.io/chiyonomori/assets/og-image.jpg", "alternateName": "代々木八幡宮", "address": {"@type": "PostalAddress", "addressCountry": "JP", "addressRegion": "Tokyo", "addressLocality": "Shibuya"}, "geo": {"@type": "GeoCoordinates", "latitude": 35.67199, "longitude": 139.68897}, "sameAs": "https://www.yoyogihachimangu.or.jp/"}</script></head>
+</style><noscript><style>.section,.photo-block{opacity:1!important;transform:none!important}</style></noscript><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Chiyo no Mori", "item": "https://nocta-works.github.io/chiyonomori/"}, {"@type": "ListItem", "position": 2, "name": "Tokyo", "item": "https://nocta-works.github.io/chiyonomori/areas/tokyo.html"}, {"@type": "ListItem", "position": 3, "name": "Yoyogi Hachimangu Shrine", "item": "https://nocta-works.github.io/chiyonomori/shrines/yoyogi-hachimangu.html"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TouristAttraction", "name": "Yoyogi Hachimangu Shrine", "description": "Yoyogi Hachimangu Shrine in Tokyo: traditionally founded in 1212. The remains of a Jomon-period settlement and a reconstructed dwelling, near Harajuku.", "url": "https://nocta-works.github.io/chiyonomori/shrines/yoyogi-hachimangu.html", "image": "https://nocta-works.github.io/chiyonomori/assets/og/yoyogi-hachimangu.jpg", "alternateName": "代々木八幡宮", "address": {"@type": "PostalAddress", "addressCountry": "JP", "addressRegion": "Tokyo", "addressLocality": "Shibuya"}, "geo": {"@type": "GeoCoordinates", "latitude": 35.67199, "longitude": 139.68897}, "sameAs": "https://www.yoyogihachimangu.or.jp/"}</script></head>
 <body>
 <nav aria-label="Site" class="site-bar"><a class="site-bar-home" data-goatcounter-click="nav-home" href="../index.html">Chiyo no Mori</a><a class="site-bar-area" data-goatcounter-click="nav-area" href="../areas/tokyo.html">Tokyo</a><a class="site-bar-map" data-goatcounter-click="nav-map" href="../map.html#mock-app">Map</a></nav>
 <div class="lang-toggle"><a class="lang-btn active" data-goatcounter-click="lang-en" href="https://nocta-works.github.io/chiyonomori/shrines/yoyogi-hachimangu.html">EN</a><a class="lang-btn" data-goatcounter-click="lang-ja" href="https://nocta-works.github.io/chiyonomori/ja/shrines/yoyogi-hachimangu.html">日本語</a><a class="lang-btn" data-goatcounter-click="lang-de" href="https://nocta-works.github.io/chiyonomori/de/shrines/yoyogi-hachimangu.html">DE</a></div>
 <div class="shrine-hero">
+<img alt="The stone torii and the paved approach curving into the trees." fetchpriority="high" height="1234" src="../assets/yoyogi-torii.jpg" width="1600"/>
 <div class="shrine-hero-overlay"></div>
 <div class="shrine-hero-content">
 <span class="shrine-badge">Notable shrine</span>
@@ -204,25 +247,82 @@
 <div class="content">
 <div class="quick-facts">
 <div class="qf-festivals"><span class="quick-fact-label">Main festivals</span><span class="quick-fact-value">Reisai — 22–23 September</span><a class="qf-more" href="../articles/shrine-festivals-by-month.html">Festivals month by month →</a></div>
+</div><p class="shrine-provenance" style="max-width:760px;margin:-40px auto 44px;font-size:11.5px;letter-spacing:0.06em;color:var(--gold-muted);text-align:center;">Visited in person · Original photography</p>
+<div class="getting-there">
+<span class="getting-there-title">Getting there</span>
+<div class="getting-there-row"><span class="getting-there-label">By train</span><span class="getting-there-value"><span>5 minutes on foot from Yoyogi-Hachiman Station (Odakyu Line), or from Yoyogi-koen Station (Chiyoda Line; use the exit toward Yoyogi-Uehara). </span><span>You can also walk from the </span><a href="../shrines/meiji-jingu.html#west-exit">west approach of Meiji Jingu</a><span>.</span></span></div>
 </div>
 <div class="section">
 <span class="section-label">History</span>
 <h2 class="section-title">Origins and founding</h2>
 <p>Traditionally founded in 1212. Guardian shrine of Yoyogi.</p>
+<p>The story goes that a man named Arai Geki Tomoaki received a message from the kami Hachiman and a mirror in a dream, and built a small shrine with the deity invited from Tsurugaoka Hachimangu. It later moved from that first site, called Moto-Hachiman, to this hill.</p>
+</div>
+<div class="photo-block landscape">
+<img alt="The stone steps up from the street." decoding="async" height="900" loading="lazy" src="../assets/yoyogi-ishidan.jpg" width="1600"/>
+<p class="photo-block-caption">The stone steps up from the street.</p>
+</div>
+<div class="photo-block portrait">
+<img alt="The approach, enclosed by trees." decoding="async" height="1600" loading="lazy" src="../assets/yoyogi-sando.jpg" width="900"/>
+<p class="photo-block-caption">The approach, enclosed by trees.</p>
+</div>
+<div class="photo-block portrait">
+<img alt="The second torii, partway along the approach." decoding="async" height="1600" loading="lazy" src="../assets/yoyogi-ni-torii.jpg" width="900"/>
+<p class="photo-block-caption">The second torii, partway along the approach.</p>
+</div>
+<div class="photo-block landscape">
+<img alt="A cat on the paving of the approach." decoding="async" height="900" loading="lazy" src="../assets/yoyogi-neko.jpg" width="1600"/>
+<p class="photo-block-caption">A cat on the paving of the approach.</p>
+</div>
+<div class="photo-block portrait">
+<img alt="The grass ring and the shrine building at the end of the approach." decoding="async" height="1600" loading="lazy" src="../assets/yoyogi-sando-chinowa.jpg" width="900"/>
+<p class="photo-block-caption">The grass ring and the shrine building at the end of the approach.</p>
 </div>
 <div class="section">
 <span class="section-label">Highlights</span>
 <h2 class="section-title">What to see</h2>
 <h3 id="yoyogi-hachiman-site">Yoyogi Hachiman site — a Jomon-period settlement</h3>
-<p>The grounds contain the remains of a Jomon-period settlement, the Yoyogi Hachiman site. A reconstructed dwelling is open to visitors. Harajuku and Meiji Jingu are within walking distance.</p>
+<p>An excavation in 1950 found the remains of a Jomon-period dwelling, along with much pottery and many stone tools. About 5,000 years ago, a settlement is thought to have stood on this hill, 32 meters above sea level. A reconstructed dwelling stands inside a fence beside the approach.</p>
+</div>
+<div class="photo-block landscape">
+<img alt="The reconstructed Jomon-period dwelling." decoding="async" height="900" loading="lazy" src="../assets/yoyogi-jukyo.jpg" width="1600"/>
+<p class="photo-block-caption">The reconstructed Jomon-period dwelling.</p>
+</div>
+<div class="photo-block landscape">
+<img alt="The dwelling behind autumn leaves." decoding="async" height="900" loading="lazy" src="../assets/yoyogi-jukyo-momiji.jpg" width="1600"/>
+<p class="photo-block-caption">The dwelling behind autumn leaves.</p>
+</div>
+<div class="section">
+<h3 id="chinowa">The chinowa, a great ring of grass — June and December</h3>
+<p>In mid-June and mid-December, a large ring of grass is set up in front of the shrine building. It is for the Oharae, the rite that clears away half a year's impurities (June 30 and December 30). People step through it to be purified.</p>
+</div>
+<div class="photo-block landscape">
+<img alt="The grass ring in front of the shrine building, in December." decoding="async" height="1146" loading="lazy" src="../assets/yoyogi-chinowa.jpg" width="1600"/>
+<p class="photo-block-caption">The grass ring in front of the shrine building, in December.</p>
+</div>
+<div class="photo-block landscape">
+<img alt="The shrine building." decoding="async" height="1197" loading="lazy" src="../assets/yoyogi-shaden.jpg" width="1600"/>
+<p class="photo-block-caption">The shrine building.</p>
+</div>
+<div class="section">
+<h3 id="shusse-inari">Shusse Inari</h3>
+<p>The shrine lined with red banners, beside the main building. It brought together the neighbourhood Inari shrines that burned in the war and were no longer tended. People pray here for success in work and business.</p>
+</div>
+<div class="photo-block portrait">
+<img alt="A great tree ringed with paper streamers." decoding="async" height="1600" loading="lazy" src="../assets/yoyogi-oki.jpg" width="773"/>
+<p class="photo-block-caption">A great tree ringed with paper streamers.</p>
+</div>
+<div class="photo-block portrait">
+<img alt="The grounds, red with fallen leaves." decoding="async" height="1600" loading="lazy" src="../assets/yoyogi-ochiba.jpg" width="900"/>
+<p class="photo-block-caption">The grounds, red with fallen leaves.</p>
 </div>
 <div class="section">
 <span class="section-label">Background</span>
 <h2 class="section-title">Cultural context</h2>
-<p>The shrine grounds show continuity of settlement since Jomon times. Water and high ground suited both Jomon communities and later shrines. The terrain answers why a shrine stands here.</p>
+<p>On a hill where people lived 5,000 years ago stands a shrine that began 800 years ago. Water and high ground suited both Jomon communities and later shrines. The terrain answers why a shrine stands here.</p>
 </div>
 </div>
-<div class="share-row" data-share=""><span class="share-label">Share this page</span><button class="share-btn" data-goatcounter-click="share" data-share-native="" hidden="" type="button">Share</button><button class="share-btn" data-done="Copied" data-goatcounter-click="share" data-share-copy="" type="button">Copy link</button><a class="share-btn" data-goatcounter-click="share" data-share-pin="" href="https://www.pinterest.com/pin/create/button/?url=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fshrines%2Fyoyogi-hachimangu.html&amp;media=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fassets%2Fog-image.jpg&amp;description=Yoyogi%20Hachimangu%20Shrine%2C%20Tokyo%20%E2%80%94%20Chiyo%20no%20Mori" rel="noopener noreferrer" target="_blank">Save to Pinterest</a></div><div class="kofi-row"><p class="kofi-reason">Chiyo no Mori is independent and ad-free. If this page helped you plan your visit, you can leave a small tip.</p><a class="share-btn kofi-btn" data-goatcounter-click="kofi-share" href="https://ko-fi.com/chiyonomori" rel="noopener noreferrer" target="_blank"><svg aria-hidden="true" class="tip-glyph" fill="none" stroke="currentColor" stroke-linecap="round" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M2 5.6 Q12 7.92 22 5.6" stroke-width="2"></path><path d="M3.9 9.74 H20.1" stroke-width="1.9"></path><path d="M6.16 7.3 L5.5 18.5" stroke-width="2.3"></path><path d="M17.84 7.3 L18.5 18.5" stroke-width="2.3"></path></svg>Leave a tip on Ko-fi ↗</a></div><div class="next-shrines">
+<div class="share-row" data-share=""><span class="share-label">Share this page</span><button class="share-btn" data-goatcounter-click="share" data-share-native="" hidden="" type="button">Share</button><button class="share-btn" data-done="Copied" data-goatcounter-click="share" data-share-copy="" type="button">Copy link</button><a class="share-btn" data-goatcounter-click="share" data-share-pin="" href="https://www.pinterest.com/pin/create/button/?url=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fshrines%2Fyoyogi-hachimangu.html&amp;media=https%3A%2F%2Fnocta-works.github.io%2Fchiyonomori%2Fassets%2Fog%2Fyoyogi-hachimangu.jpg&amp;description=Yoyogi%20Hachimangu%20Shrine%2C%20Tokyo%20%E2%80%94%20Chiyo%20no%20Mori" rel="noopener noreferrer" target="_blank">Save to Pinterest</a></div><div class="kofi-row"><p class="kofi-reason">Chiyo no Mori is independent and ad-free. If this page helped you plan your visit, you can leave a small tip.</p><a class="share-btn kofi-btn" data-goatcounter-click="kofi-share" href="https://ko-fi.com/chiyonomori" rel="noopener noreferrer" target="_blank"><svg aria-hidden="true" class="tip-glyph" fill="none" stroke="currentColor" stroke-linecap="round" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M2 5.6 Q12 7.92 22 5.6" stroke-width="2"></path><path d="M3.9 9.74 H20.1" stroke-width="1.9"></path><path d="M6.16 7.3 L5.5 18.5" stroke-width="2.3"></path><path d="M17.84 7.3 L18.5 18.5" stroke-width="2.3"></path></svg>Leave a tip on Ko-fi ↗</a></div><div class="next-shrines">
 <div class="next-shrines-title">Next shrine</div>
 <p class="next-shrines-lead">Meiji Jingu is within walking distance; another Hachimangu is an hour away by train.</p>
 <div class="next-shrine-grid">
