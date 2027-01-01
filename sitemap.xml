@@ -266,6 +266,31 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://nocta-works.github.io/chiyonomori/shrines/kasuga-taisha.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://nocta-works.github.io/chiyonomori/shrines/isonokami-jingu.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://nocta-works.github.io/chiyonomori/shrines/omiwa-jinja.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://nocta-works.github.io/chiyonomori/shrines/kashihara-jingu.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://nocta-works.github.io/chiyonomori/shrines/kasuga-jinja-imai.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://nocta-works.github.io/chiyonomori/de/</loc>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
@@ -512,6 +537,31 @@
   </url>
   <url>
     <loc>https://nocta-works.github.io/chiyonomori/de/shrines/suwa-taisha.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://nocta-works.github.io/chiyonomori/de/shrines/kasuga-taisha.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://nocta-works.github.io/chiyonomori/de/shrines/isonokami-jingu.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://nocta-works.github.io/chiyonomori/de/shrines/omiwa-jinja.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://nocta-works.github.io/chiyonomori/de/shrines/kashihara-jingu.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://nocta-works.github.io/chiyonomori/de/shrines/kasuga-jinja-imai.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>

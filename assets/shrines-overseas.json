@@ -213,12 +213,12 @@
     "province": "大和国",
     "lat": 34.48802,
     "lng": 135.78758,
-    "deity": "神武天皇・媛蹈韛五十鈴媛命",
+    "deity": "神武天皇・媛蹈韛五十鈴媛皇后",
     "reason": "明治23年（1890）、神武天皇の橿原宮跡に官幣大社として創建。京都御所の内侍所を本殿として明治天皇から下賜された。",
     "nameEn": "Kashihara Jingu",
     "prefEn": "Nara",
     "provinceEn": "Yamato Province",
-    "deityEn": "Emperor Jinmu and Himetataraisuzuhime",
+    "deityEn": "Emperor Jinmu and Empress Himetataraisuzuhime",
     "reasonEn": "Founded in 1890 as an imperial shrine on the site of Emperor Jinmu's Kashihara palace. Emperor Meiji granted the Naishidokoro hall of the Kyoto Imperial Palace to serve as its main hall."
   },
   {
@@ -642,15 +642,18 @@
     "tags": [
       "taisha"
     ],
+    "sets": [
+      "nijuni"
+    ],
     "province": "大和国",
     "lat": 34.68134,
     "lng": 135.84835,
-    "deity": "天児屋根命・比売神・経津主命・武甕槌命",
+    "deity": "武甕槌命・経津主命・天児屋根命・比売神",
     "reason": "藤原氏の氏神として神護景雲2年（768）に現在地へ創建されたと伝わる。春日山原始林とともに世界遺産を構成する古社。",
     "nameEn": "Kasuga Taisha",
     "prefEn": "Nara",
     "provinceEn": "Yamato Province",
-    "deityEn": "Amenokoyane, Himegami, Futsunushi and Takemikazuchi",
+    "deityEn": "Takemikazuchi, Futsunushi, Amenokoyane and Himegami",
     "reasonEn": "Said to have been founded on its present site in 768 as the tutelary shrine of the Fujiwara clan. It forms part of a World Heritage Site together with the ancient forest of Mount Kasuga."
   },
   {
@@ -3402,5 +3405,22 @@
     "provinceEn": "Shimosa Province",
     "deityEn": "Tamayorihime (Yamato Takeru enshrined alongside)",
     "reasonEn": "Held by one theory to be the ninomiya of Shimosa Province, a rival claimant alongside Ninomiya Jinja in Funabashi. A former district shrine (gosha)."
+  },
+  {
+    "pref": "奈良",
+    "name": "春日神社",
+    "tags": [
+      "meisha"
+    ],
+    "province": "大和国",
+    "lat": 34.506,
+    "lng": 135.78391,
+    "deity": "天児屋根命",
+    "reason": "今井町の南西の隅にある社。創建は不詳。江戸時代には常福寺を守る神として祀られていたという。廃された寺の観音堂・行者堂・門が境内に残る。",
+    "nameEn": "Kasuga Jinja (Imai)",
+    "prefEn": "Nara",
+    "provinceEn": "Yamato Province",
+    "deityEn": "Amenokoyane",
+    "reasonEn": "A shrine in the south-west corner of Imaicho, an old merchant town. Its founding date is unknown. In the Edo period, the shrine’s deity is said to have been worshipped as the guardian of Jofukuji. The temple was abolished, but its Kannon hall, Gyoja hall and gate remain in the shrine grounds."
   }
 ]

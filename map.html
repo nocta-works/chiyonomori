@@ -1135,6 +1135,12 @@
     '南宮大社': 'shrines/nangu-taisha.html',
     '伊奈波神社': 'shrines/inaba-jinja.html',
     '諏訪大社本宮': 'shrines/suwa-taisha.html',
+    // 依頼DE-2（2027-01-01）：奈良の5社（春日神社は橿原市今井町）
+    '春日大社': 'shrines/kasuga-taisha.html',
+    '石上神宮': 'shrines/isonokami-jingu.html',
+    '大神神社': 'shrines/omiwa-jinja.html',
+    '橿原神宮': 'shrines/kashihara-jingu.html',
+    '春日神社': 'shrines/kasuga-jinja-imai.html',
   };
   // 依頼CA-1（2026-10-23）：詳細ページの引き方。以前は社名だけで引いていた＝同名の社（住吉神社・吉備津神社・小野神社）があると
   // 誤って別の県の社にも出し得た。今は、上のDETAIL_PAGESに`'県|社名'`のキーがあればそれを優先し、
@@ -1332,7 +1338,9 @@
     // 英訳を用意し（provinceEn/deityEn/reasonEn）、EN表示ではそちらを使う
     var displayReason = currentLang === 'en' ? s.reasonEn : s.reason;
     var reasonHtml = displayReason ? '<div class="popup-reason">' + displayReason + '</div>' : '';
-    var gmapsUrl = 'https://www.google.com/maps/search/' + encodeURIComponent(s.name);
+    // 依頼DE-2（2027-01-01）：同じ名前の社が各地にある社は、地図の検索に住所を足す。公式サイトと Wiki は社名だけの検索だと別の社に着くので、個別ページと同じく出さない
+    var place = { '奈良|春日神社': '奈良県橿原市今井町' }[s.pref + '|' + s.name];
+    var gmapsUrl = 'https://www.google.com/maps/search/' + encodeURIComponent(s.name + (place ? ' ' + place : ''));
     var officialUrl = 'https://www.google.com/search?q=' + encodeURIComponent(s.name + ' 公式');
     var wikiUrl = 'https://ja.wikipedia.org/w/index.php?search=' + encodeURIComponent(s.name) + '&title=特別:検索&go=Go';
     // 詳細ページ（巡礼記録層）がある社だけ、外部3本より上に内部リンクを出す
@@ -1367,8 +1375,8 @@
       detailHtml +
       '<div class="popup-links">' +
         '<a href="' + gmapsUrl + '" target="_blank" rel="noopener" class="popup-link gmaps"><span class="popup-link-icon">📍</span>' + t.map + '</a>' +
-        '<a href="' + officialUrl + '" target="_blank" rel="noopener" class="popup-link official"><span class="popup-link-icon">🌐</span>' + t.official + '</a>' +
-        '<a href="' + wikiUrl + '" target="_blank" rel="noopener" class="popup-link wiki"><span class="popup-link-icon">📖</span>' + t.wiki + '</a>' +
+        (place ? '' : '<a href="' + officialUrl + '" target="_blank" rel="noopener" class="popup-link official"><span class="popup-link-icon">🌐</span>' + t.official + '</a>') +
+        (place ? '' : '<a href="' + wikiUrl + '" target="_blank" rel="noopener" class="popup-link wiki"><span class="popup-link-icon">📖</span>' + t.wiki + '</a>') +
       '</div></div>';
   }
 
